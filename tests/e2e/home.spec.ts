@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { aiScore } from "@/content/ai-score";
+import { dimensoes } from "@/content/ai-score-questionario";
+import { clientes } from "@/content/clientes";
 import { home } from "@/content/home";
 import { site } from "@/content/site";
 import { waGeral } from "@/lib/whatsapp";
@@ -9,13 +11,15 @@ test.describe("home: abertura, demonstração e ordem das seções", () => {
     await page.goto("/");
   });
 
-  test("a abertura fala das dores, explica o produto e deixa gratuidade, tempo e contato junto do botão", async ({
+  test("a abertura mantém o título de 18/11, fala das dores, explica o produto e deixa gratuidade, tempo e contato junto do botão", async ({
     page,
   }) => {
     const hero = page.locator("section").first();
+    // O título é o que o Diego escolheu em 18/11; a abertura pelas dores (01/11) fica no texto logo abaixo.
     await expect(page.getByRole("heading", { level: 1 })).toContainText(
-      "Descubra onde a IA pode ajudar o seu negócio primeiro.",
+      "IA aplicada a Marketing, Vendas e Customer Success.",
     );
+    await expect(hero).toContainText(site.assinatura);
     for (const dor of ["Trabalho manual", "ferramentas de IA paradas", "processos soltos", "por onde começar"])
       await expect(hero).toContainText(dor);
     // O nome do produto vem com a explicação em português, e o aprofundamento é dito à parte, sem tempo.
@@ -61,7 +65,7 @@ test.describe("home: abertura, demonstração e ordem das seções", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });
 
-  test("a demonstração do diagnóstico vem logo depois da primeira prova, com nota, leitura e próximo passo", async ({
+  test("a demonstração do diagnóstico vem logo depois da faixa de clientes, com nota, leitura e próximo passo, sem a lista das dimensões", async ({
     page,
   }) => {
     const topo = (seletor: string) =>
@@ -69,7 +73,7 @@ test.describe("home: abertura, demonstração e ordem das seções", () => {
         .locator(seletor)
         .first()
         .evaluate((e) => e.getBoundingClientRect().top + window.scrollY);
-    const prova = page.getByText(home.prova.antes);
+    const prova = page.getByText(clientes.faixa, { exact: true });
     const demo = page.locator("[data-demonstracao]");
     await expect(demo).toBeVisible();
     await expect(demo).toContainText(home.scan.demo.rotulo);
@@ -81,20 +85,17 @@ test.describe("home: abertura, demonstração e ordem das seções", () => {
       "href",
       "/ai-score/exemplo/",
     );
-    // Ordem: prova → demonstração → dores por área → Reset 360 → soluções → tecnologias → equipe.
+    // O detalhe das seis dimensões fica na página do AI Score (decisão de 18/11).
+    for (const d of dimensoes)
+      await expect(page.locator("#ai-score").getByText(d.nome, { exact: true })).toHaveCount(0);
+    // Ordem: faixa de clientes → demonstração → problema → soluções → exemplos por área → equipe. A home enxuta de
+    // 18/11 não tem "O que é a RESET 360" em bloco próprio nem Tecnologias.
     const posicoes = await Promise.all([
       prova.evaluate((e) => e.getBoundingClientRect().top + window.scrollY),
       topo("[data-demonstracao]"),
       page.getByText(home.problema.kicker).evaluate((e) => e.getBoundingClientRect().top + window.scrollY),
-      page.getByText(home.areas.kicker).evaluate((e) => e.getBoundingClientRect().top + window.scrollY),
-      page
-        .getByText(home.reset360.kicker, { exact: true })
-        .evaluate((e) => e.getBoundingClientRect().top + window.scrollY),
       topo("#solucoes"),
-      page
-        .getByText(home.tecnologias.kicker)
-        .first()
-        .evaluate((e) => e.getBoundingClientRect().top + window.scrollY),
+      page.getByText(home.areas.kicker).evaluate((e) => e.getBoundingClientRect().top + window.scrollY),
       page.getByText(home.quemSomos.kicker).evaluate((e) => e.getBoundingClientRect().top + window.scrollY),
     ]);
     expect(posicoes).toEqual([...posicoes].sort((a, b) => a - b));

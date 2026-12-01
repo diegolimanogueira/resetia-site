@@ -1,5 +1,6 @@
 -- Teste de segurança das migrações 0001 a 0004 do RESET AI Score num Postgres local (sem Supabase): o comportamento
--- original, como foi validado em 28/10. A cadeia completa (0001 a 0008) é testada em captura.sql.
+-- original, como foi validado em 28/10. A cadeia completa, na ordem de produção, é testada em captura.sql, e os
+-- materiais, em materiais.sql.
 -- Rodar com: npm run test:banco (sobe um cluster temporário; precisa de initdb/pg_ctl/psql no PATH).
 -- Simula o que o Supabase já traz: os papéis da API (anon, authenticated) com tudo concedido por padrão
 -- nas tabelas novas, auth.users e auth.uid() lendo o sub do JWT. Saída esperada nos comentários "esperado".
@@ -103,4 +104,3 @@ select responsavel, proximo_contato from public.leads where id = 'bbbbbbbb-bbbb-
 set request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
 insert into public.atividades (lead_id, tipo, texto) values ('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'nota', 'x');
 reset role;
-

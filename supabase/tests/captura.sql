@@ -1,4 +1,6 @@
--- Teste da cadeia completa de migrações (0001 a 0010) num Postgres local, com asserções que FALHAM com exceção
+-- Teste da cadeia completa de migrações num Postgres local, na ordem em que estão (ou estarão) em produção: 0001 a
+-- 0010, a de materiais (0013 no repositório, aplicada em 25/11 depois da 0010) e, no fim, as pendentes 0011 e 0012.
+-- As asserções FALHAM com exceção
 -- (nada de comparar texto de saída). Rodar com: npm run test:banco. Cobre o que as migrações novas prometem:
 -- inventário de privilégios do anônimo e do logado, o caminho antigo ainda funcionando e mais apertado, as funções de
 -- captura (idempotência, conflito, atomicidade, chave errada, revisão fora de ordem), as tarefas do servidor, os
@@ -54,6 +56,8 @@ insert into public.leads (id, avaliacao_id, nome, email, empresa, whatsapp, pedi
 \i supabase/migrations/0008_captura.sql
 \i supabase/migrations/0009_tokens.sql
 \i supabase/migrations/0010_crm_marcos_preferencias.sql
+-- Materiais para baixar: em produção entrou depois da 0010 (25/11). O inventário abaixo confere o banco como ele está.
+\i supabase/migrations/0013_materiais.sql
 
 \echo '--- retroativo: só o que foi marcado'
 select teste.afirmar('retroativo: quem só viu o resultado não ganha consentimento',
@@ -75,10 +79,14 @@ select teste.afirmar('anon: nenhum privilégio de tabela em nenhuma tabela',
   (select count(*) = 0 from pg_class c join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r'
      and has_table_privilege('anon', c.oid, 'SELECT, INSERT, UPDATE, DELETE, TRUNCATE, REFERENCES, TRIGGER')));
-select teste.afirmar('anon: nenhuma coluna legível, alterável ou referenciável',
+select teste.afirmar('anon: nenhuma coluna alterável ou referenciável; legíveis, só as seis da página de materiais',
   (select count(*) = 0 from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped
-     and has_column_privilege('anon', c.oid, a.attnum, 'SELECT, UPDATE, REFERENCES')));
+     and has_column_privilege('anon', c.oid, a.attnum, 'UPDATE, REFERENCES'))
+  and (select string_agg(c.relname || '.' || a.attname, ',' order by c.relname, a.attname) from pg_attribute a join pg_class c on c.oid = a.attrelid join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public' and c.relkind = 'r' and a.attnum > 0 and not a.attisdropped
+         and has_column_privilege('anon', c.oid, a.attnum, 'SELECT'))
+      = 'materiais.arquivo,materiais.descricao,materiais.palavra,materiais.publicado,materiais.tamanho,materiais.titulo');
 select teste.afirmar('anon: insere em avaliacoes só as 17 colunas que o site antigo enviava',
   (select array_agg(a.attname::text order by a.attname) from pg_attribute a
    where a.attrelid = 'public.avaliacoes'::regclass and a.attnum > 0 and not a.attisdropped
@@ -89,19 +97,19 @@ select teste.afirmar('anon: insere em leads só as 10 colunas que o site antigo 
    where a.attrelid = 'public.leads'::regclass and a.attnum > 0 and not a.attisdropped
      and has_column_privilege('anon', 'public.leads', a.attname, 'INSERT'))
   = (select array_agg(x order by x) from unnest(array['id','avaliacao_id','nome','email','email_pessoal','empresa','whatsapp','pediu_contato','consentimento_marketing','ambiente']) x));
-select teste.afirmar('anon: executa só ping, completar_lead, lead_liberado e ler_relatorio',
+select teste.afirmar('anon: executa só ping, completar_lead, lead_liberado, ler_relatorio e registrar_material',
   (select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'EXECUTE'))
-  = 'completar_lead,lead_liberado,ler_relatorio,ping');
+  = 'completar_lead,lead_liberado,ler_relatorio,ping,registrar_material');
 select teste.afirmar('logado: executa só as funções de leitura pública e as de admin (conferem eh_admin por dentro)',
   (select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('authenticated', p.oid, 'EXECUTE'))
-  = 'completar_lead,contatos_permitidos,eh_admin,lead_liberado,ler_relatorio,ping,reprocessar_tarefa,revogar_tokens');
-select teste.afirmar('logado: tabelas só para leitura (e atividades para registrar); alteração só por coluna',
+  = 'completar_lead,contatos_permitidos,eh_admin,lead_liberado,ler_relatorio,ping,registrar_material,reprocessar_tarefa,revogar_tokens');
+select teste.afirmar('logado: tabelas só para leitura (atividades para registrar, marcos e materiais para apagar); alteração só por coluna',
   (select string_agg(c.relname || ':' || p, ',' order by c.relname, p) from pg_class c cross join unnest(array['SELECT','INSERT','UPDATE','DELETE','TRUNCATE']) p
    join pg_namespace n on n.oid = c.relnamespace
    where n.nspname = 'public' and c.relkind = 'r' and has_table_privilege('authenticated', c.oid, p))
-  = 'aprofundamentos:SELECT,atividades:INSERT,atividades:SELECT,avaliacoes:SELECT,consentimentos:SELECT,dicas:SELECT,emails:SELECT,leads:SELECT,marcos:DELETE,marcos:INSERT,marcos:SELECT,relatorios:SELECT,tarefas:SELECT');
+  = 'aprofundamentos:SELECT,atividades:INSERT,atividades:SELECT,avaliacoes:SELECT,consentimentos:SELECT,dicas:SELECT,emails:SELECT,leads:SELECT,marcos:DELETE,marcos:INSERT,marcos:SELECT,materiais:DELETE,materiais:SELECT,relatorios:SELECT,tarefas:SELECT');
 select teste.afirmar('service_role executa as funções de captura, de tarefas, de consentimento e de token',
   (select count(*) = 11 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
    where n.nspname = 'public' and p.proname in ('registrar_avaliacao','registrar_captura','completar_captura','gravar_aprofundamento','pegar_tarefas','concluir_tarefa','consumir_limite','limpar_expirados','elegivel','criar_token','preferencias_do_token')
@@ -585,7 +593,7 @@ create temp table total_consentimentos as select count(*) as n from public.conse
 \i supabase/pendentes/atualizar_consentimentos_legado.sql
 select teste.afirmar('atualização: rodar de novo não insere nada', (select count(*) = (select n from total_consentimentos) from public.consentimentos));
 
-\echo '--- verificação geral (supabase/verificar_migracoes.sql) no estado 0001 a 0010, o de produção antes das pendentes'
+\echo '--- verificação geral (supabase/verificar_migracoes.sql) no estado de produção antes das pendentes (0001 a 0010 e materiais)'
 \set grade `cat supabase/verificar_migracoes.sql`
 create temp table grade_resultado as :grade
 select teste.afirmar('verificação geral: nenhuma linha DIFERENTE (' || coalesce(string_agg(item, '; '), '') || ')', count(*) = 0)
@@ -619,5 +627,27 @@ select teste.negar($q$select public.lead_liberado(gen_random_uuid(), gen_random_
 reset role;
 select teste.afirmar('0012: a função de captura (service_role) continua funcionando depois de fechar o caminho antigo',
   (select count(*) = 1 from public.avaliacoes where id = 'a1a1a1a1-a1a1-4a1a-8a1a-a1a1a1a1a1a1'));
+
+\echo '--- materiais: intactos depois das pendentes 0011 e 0012'
+select teste.afirmar('materiais: o anônimo segue lendo só as seis colunas da página e contando pela função',
+  (select string_agg(a.attname::text, ',' order by a.attname) from pg_attribute a
+   where a.attrelid = 'public.materiais'::regclass and a.attnum > 0 and not a.attisdropped
+     and has_column_privilege('anon', 'public.materiais', a.attname, 'SELECT')) = 'arquivo,descricao,palavra,publicado,tamanho,titulo'
+  and has_function_privilege('anon', 'public.registrar_material(text, text)', 'EXECUTE')
+  and not has_table_privilege('anon', 'public.materiais', 'INSERT, UPDATE, DELETE'));
+select teste.afirmar('materiais: depois de fechar o caminho antigo, o anônimo executa só ping, ler_relatorio e registrar_material',
+  (select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'public' and p.prokind = 'f' and has_function_privilege('anon', p.oid, 'EXECUTE'))
+  = 'ler_relatorio,ping,registrar_material');
+set role authenticated;
+set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+insert into public.materiais (palavra, titulo, arquivo, publicado) values ('depois', 'Depois das pendentes', 'ffffffff-ffff-4fff-8fff-ffffffffffff/depois.pdf', true);
+reset role;
+set role anon;
+select teste.afirmar('materiais: o admin publica e o anônimo lê e conta o acesso',
+  (select titulo = 'Depois das pendentes' from public.materiais where palavra = 'depois') and public.registrar_material('depois', 'acesso'));
+select teste.negar($q$select acessos from public.materiais$q$);
+reset role;
+select teste.afirmar('materiais: o acesso foi contado', (select acessos = 1 from public.materiais where palavra = 'depois'));
 
 \echo 'CAPTURA_OK'

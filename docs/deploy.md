@@ -1,6 +1,6 @@
 # Deploy — DigitalOcean App Platform (Static Site)
 
-O site é um export estático (`out/`). Vai para o App Platform como componente `static_site`, no tier gratuito (até 3 apps estáticos, 1 GiB de saída por app/mês; excedente US$ 0,02/GiB). CDN e TLS automáticos. O spec está em `.do/app.yaml`. A DO publica sozinha a cada push na `main` (`deploy_on_push: true`), sem token; o CI protege a `main` no GitHub. O `deploy.yml` com token é opcional e fica dormente sem o secret.
+O site é um export estático (`out/`). Vai para o App Platform como componente `static_site`, no tier gratuito (até 3 apps estáticos, 1 GiB de saída por app/mês; excedente US$ 0,02/GiB). CDN e TLS automáticos. O spec está em `.do/app.yaml`. A DO publica sozinha a cada push na `main` (`deploy_on_push: true`), sem token; o CI protege a `main` no GitHub. O `deploy.yml` com token é opcional e fica dormente sem o secret (conferido em 25/11: o secret não existe e o workflow termina verde sem fazer nada). **Sem ele, mudar `.do/app.yaml` não muda a hospedagem:** a DO segue com o spec guardado no app. Para aplicar um spec novo é preciso o token (passo 1 abaixo) ou colar o spec no painel (App → Settings → App Spec).
 
 ## Staging já no ar (GitHub Pages)
 
@@ -52,10 +52,12 @@ Checar, nesta ordem, em Apps → resetia-site → Settings → componente:
 
 Configurado em 28/10/2026 no projeto **`site_resetia`** (`pjjzjbjamalwkjtlifgm`, South America / São Paulo, plano gratuito; o `projetosunimed` foi pausado para liberar a vaga).
 
-- **Migrações aplicadas em produção (28/10): só 0001 a 0004.** As `0005` a `0010` estão no repositório e **não foram aplicadas**; as pendentes `0011` e `0012` (`supabase/pendentes/`) têm condição própria. Ordem e verificação em "Publicar a evolução do AI Score", mais abaixo. As quatro primeiras: `supabase/migrations/0001_ai_score.sql` (tabelas, RLS, permissões, `ping()`), `0002_cadastro_fechado.sql` (um gatilho em `auth.users` recusa qualquer cadastro novo; também tira da API a função `rls_auto_enable` do RLS automático do Supabase), `0003_captura_em_duas_etapas.sql` (`completar_lead`) e `0004_crm_email_dicas.sql` (CRM, e-mails, dicas e `lead_liberado`). Conferido pela API pública: o anônimo só insere, cadastro por e-mail e anônimo recusados, o admin lê e só muda os campos do CRM.
+- **Migrações em produção, conferidas em 01/12/2026:** `0001` a `0004` (28/10, pelo MCP do Supabase), `0005` a `0010` (começo de novembro, pelo SQL Editor; por isso não aparecem em `supabase_migrations.schema_migrations`) e a de materiais (25/11, pelo MCP; no histórico do Supabase ela se chama `0005_materiais`, no repositório é a `0013_materiais.sql` desde 01/12, ver `docs/decisions.md`). A grade de `supabase/verificar_migracoes.sql` deu `ok` em todas as linhas. **Não aplicadas:** as pendentes `0011` e `0012` (`supabase/pendentes/`), que têm condição própria. Ordem e verificação em "Publicar a evolução do AI Score", mais abaixo. As quatro primeiras: `supabase/migrations/0001_ai_score.sql` (tabelas, RLS, permissões, `ping()`), `0002_cadastro_fechado.sql` (um gatilho em `auth.users` recusa qualquer cadastro novo; também tira da API a função `rls_auto_enable` do RLS automático do Supabase), `0003_captura_em_duas_etapas.sql` (`completar_lead`) e `0004_crm_email_dicas.sql` (CRM, e-mails, dicas e `lead_liberado`). Conferido pela API pública: o anônimo só insere, cadastro por e-mail e anônimo recusados, o admin lê e só muda os campos do CRM.
 - **Admin:** `contato@resetia.com.br`, criado direto no banco e já em `public.admins`. A senha foi entregue ao Diego; a recuperação por e-mail passa a funcionar quando a caixa existir.
 - **Chaves no site:** `.env.production` (versionado) traz a URL e a chave `sb_publishable_…`. O `next build` lê esse arquivo na DigitalOcean, sem configurar o painel. O CI sobrescreve com um Supabase fictício e o staging com valores vazios (modo demonstração). Não declarar essas variáveis no painel da DO: um valor vazio lá venceria o arquivo.
 - **Keep-alive:** as variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` estão em GitHub → Settings → Variables; o `keepalive.yml` chama `public.ping()` a cada dois dias.
+
+- **Materiais (`0013_materiais.sql`; aplicada com o nome `0005_materiais`):** tabela `materiais`, as políticas e o bucket público `materiais` do Storage (só PDF, até 20 MB). Aplicada em 25/11 pelo MCP do Supabase e conferida pela API pública: o anônimo lê só os publicados, não lê contadores, não insere e não envia arquivo. Num projeto novo, aplicar **antes** de publicar o site: sem a tabela, a página `/materiais` mostra o aviso de erro e a área Materiais do admin não carrega.
 
 **Cadastrar outro admin.** Com o cadastro fechado, o usuário nasce pelo SQL Editor (troque e-mail e senha):
 
@@ -120,25 +122,27 @@ Os logs ficam em Supabase → Edge Functions → ai-score → Logs. No admin, a 
 
 ## Publicar a evolução do AI Score (fases 3 a 6)
 
-**Nada deste roteiro foi executado.** O código está na branch `feat/ai-score-evolucao`; migrações, função, agendador e site vão a produção só com aprovação do Diego, nesta ordem. A ordem existe por um motivo concreto: **a DigitalOcean publica o site assim que a `main` recebe o merge** (`deploy_on_push`), e o site novo chama ações da função (`registrar`, `completar`, `aprofundar`, `preferencias`) e tabelas que o ambiente atual não tem. Os passos 1 a 3 são compatíveis com o site antigo (as migrações só acrescentam, e a função mantém o caminho dos clientes antigos, apertado), então o ambiente continua funcionando entre um passo e outro. O merge é o passo 5.
+**Situação em 01/12/2026 (conferida só com leitura):** o passo 1 está feito e a grade deu `ok`; os passos 2 a 8 não foram executados. A função no ar é a da `main` (versão 5, publicada em 24/11 com o telefone novo): só conhece `dicas`, `enviar-relatorio` e `email-reset`. `pg_cron` e `pg_net` não estão instalados e não há `processador_segredo` no Vault. O único e-mail registrado está como "não configurado" (sem `RESEND_API_KEY` na época) e não há dica gerada por IA. O código está na branch `feat/ai-score-evolucao`, já atualizada com a `main`; função, agendador e site vão a produção só com aprovação do Diego, nesta ordem. A ordem existe por um motivo concreto: **a DigitalOcean publica o site assim que a `main` recebe o merge** (`deploy_on_push`), e o site novo chama ações da função (`registrar`, `completar`, `aprofundar`, `preferencias`) e tabelas que o ambiente atual não tem. Os passos 1 a 3 são compatíveis com o site antigo (as migrações só acrescentam, e a função mantém o caminho dos clientes antigos, apertado), então o ambiente continua funcionando entre um passo e outro. O merge é o passo 5.
 
-| #   | Passo                                                     | Quem faz | Reversível                       |
-| --- | --------------------------------------------------------- | -------- | -------------------------------- |
-| 0   | Conferir o estado e guardar uma cópia dos dados           | Diego    | n/a (só leitura)                 |
-| 1   | Aplicar as migrações `0005` a `0010`, uma por vez         | Diego    | sim (aditivas; ver "Reversão")   |
-| 2   | Definir os segredos e publicar a função                   | Diego    | sim (publicar o commit anterior) |
-| 3   | Ligar o agendador (pg_cron, pg_net, Vault)                | Diego    | sim (`cron.unschedule`)          |
-| 4   | Rodar o smoke contra a função, antes do site              | Diego    | n/a                              |
-| 5   | Merge da branch na `main` (publica o site)                | Diego    | sim (Rollback na DO)             |
-| 6   | Smoke completo em produção, com a sua própria caixa       | Diego    | n/a                              |
-| 7   | Aplicar `supabase/pendentes/0011`                         | Diego    | sim (um `grant`)                 |
-| 8   | Aplicar `supabase/pendentes/0012`, só com o contador zero | Diego    | sim (os `grant` ao contrário)    |
+| #   | Passo                                                      | Quem faz | Reversível                       |
+| --- | ---------------------------------------------------------- | -------- | -------------------------------- |
+| 0   | Conferir o estado e guardar uma cópia dos dados            | Diego    | n/a (só leitura)                 |
+| 1   | Aplicar as migrações `0005` a `0010` (**feito**, grade ok) | Diego    | sim (aditivas; ver "Reversão")   |
+| 2   | Definir os segredos e publicar a função                    | Diego    | sim (publicar o commit anterior) |
+| 3   | Ligar o agendador (pg_cron, pg_net, Vault)                 | Diego    | sim (`cron.unschedule`)          |
+| 4   | Rodar o smoke contra a função, antes do site               | Diego    | n/a                              |
+| 5   | Merge da branch na `main` (publica o site)                 | Diego    | sim (Rollback na DO)             |
+| 6   | Smoke completo em produção, com a sua própria caixa        | Diego    | n/a                              |
+| 7   | Aplicar `supabase/pendentes/0011`                          | Diego    | sim (um `grant`)                 |
+| 8   | Aplicar `supabase/pendentes/0012`, só com o contador zero  | Diego    | sim (os `grant` ao contrário)    |
 
 ### 0. Conferir e guardar uma cópia
 
 Rode as consultas Q1 em diante de `docs/ai-score-evolucao.md` ("Consultas de produção", só leitura) e anote os totais de `avaliacoes` e `leads`. Guarde uma cópia dos dados antes de mexer: Supabase → Table Editor → `avaliacoes`, `leads`, `atividades`, `emails`, `dicas` → Export (CSV). Não conte com backup automático no plano gratuito: sem essa cópia, não há como desfazer uma alteração de dados.
 
 ### 1. Migrações `0005` a `0010`
+
+**Feito.** Em 01/12/2026 a grade abaixo deu `ok` em todas as linhas (5 avaliações, 4 leads, todos `legado`), com a de materiais já no banco. O texto a seguir fica como registro e para um projeto novo; num projeto novo, a `0013_materiais.sql` entra depois da `0010`.
 
 No SQL Editor do projeto `site_resetia`, cole **um arquivo por vez**, na ordem, e confira o resultado antes do seguinte. Se algum falhar, **pare**: não rode o próximo e guarde a mensagem de erro. Um script que falha no SQL Editor é desfeito inteiro (visto em produção em 01/11/2026: a 0009 falhou por falta da 0005 e não deixou nem a tabela), então o estado fica como estava. Todas só acrescentam colunas, tabelas e funções (o cabeçalho de cada arquivo diz a reversão).
 

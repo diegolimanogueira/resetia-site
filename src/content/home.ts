@@ -2,13 +2,16 @@ import { site } from "./site";
 import type { AreaId, Link } from "./types";
 
 /**
- * Home do RESET 360 (brief de 26/10): o que a Reset faz, que problemas resolve e como começar.
+ * Home do RESET 360 (brief de 26/10, enxugada em 18/11): o que a Reset faz, que problemas resolve e como começar.
  * Títulos em linhas; *trecho* = destaque verde.
  */
 export const home = {
   hero: {
-    eyebrow: "IA aplicada a Marketing, Vendas e Customer Success",
-    titulo: ["Descubra onde a IA pode", "*ajudar o seu negócio primeiro.*"],
+    /** A assinatura da marca: o rótulo antigo ("IA aplicada ao crescimento do negócio") repetiria o título. */
+    eyebrow: site.assinatura,
+    /** Escolhido pelo Diego em 18/11: diz o que a Reset faz e para quem. */
+    titulo: ["IA aplicada a *Marketing, Vendas e Customer Success.*"],
+    /** Abertura pelas dores (01/11): as quatro dores do pedido e só então o RESET AI Score. */
     lead: "Trabalho manual demais, ferramentas de IA paradas, processos soltos e dúvida sobre por onde começar: é aí que a Reset entra. Comece pelo RESET AI Score, a avaliação gratuita da maturidade em IA da sua empresa.",
     /** Perto do botão: o que a pessoa precisa saber antes de clicar. O aprofundamento é à parte, sem promessa de tempo. */
     garantias: ["Gratuito", "Cerca de 5 minutos", "Resultado na hora", "Nome e e-mail só no fim"],
@@ -19,13 +22,11 @@ export const home = {
     ctaPrimario: site.ctaAiScore,
     ctaSecundario: { label: "Conhecer nossas soluções", href: "#solucoes" } satisfies Link,
     pilulas: ["Marketing", "Vendas", "Customer Success"],
-    legenda: "Inteligência em toda a jornada de receita",
-    rodape: [site.assinatura, "Pessoas → Processos → Agentes → Resultado", "Scroll ↓"],
   },
   /** Prova de credibilidade validada pelo Diego (equipes treinadas). */
   prova: {
     antes: "Equipes treinadas em empresas como",
-    empresas: ["IEL", "Fortes Tecnologia", "FortesPay", "Longevidade Saudável"],
+    empresas: ["IEL", "Fortes Tecnologia", "FortesPay", "Somapay", "Longevidade Saudável"],
     depois: "entre outras.",
   },
   problema: {
@@ -37,38 +38,10 @@ export const home = {
       antes: "Na Reset, começamos pela pergunta certa:",
       destaque: "onde a IA pode remover desperdício e gerar crescimento mensurável?",
     },
-    ajudamos: "Ajudamos empresas a",
-    itens: [
-      "Capacitar gestores e equipes para trabalhar com IA.",
-      "Redesenhar processos e melhorar a eficiência operacional.",
-      "Desenvolver agentes inteligentes personalizados.",
-      "Reduzir a dependência de ferramentas redundantes.",
-      "Estruturar a governança de inteligência artificial.",
-      "Mensurar ganhos de produtividade, eficiência e resultados de negócio.",
-      "Identificar oportunidades para ampliar aquisição, conversão, retenção e receita.",
-    ],
   },
-  reset360: {
-    kicker: "O que é a RESET 360",
-    titulo: ["Uma transformação completa.", "*Do potencial da IA ao resultado do negócio.*"],
-    paragrafos: [
-      "Acreditamos que a inteligência artificial só gera valor quando conecta as pessoas certas, processos eficientes e soluções tecnológicas aplicadas aos desafios reais da empresa.",
-      "Por isso, desenvolvemos uma atuação 360°, que combina capacitação, transformação operacional, agentes inteligentes, governança e evolução contínua.",
-      "Nosso foco é ajudar empresas a trabalhar melhor, reduzir desperdícios e desenvolver novas oportunidades de crescimento.",
-    ],
-    diagrama: {
-      rotulo: "A jornada de receita conectada às cinco soluções da Reset",
-      hub: "RESET 360",
-      jornada: [
-        { area: "marketing", papel: "Atrair e gerar oportunidades." },
-        { area: "vendas", papel: "Converter e aumentar receita." },
-        { area: "customer-success", papel: "Reter, fidelizar e expandir." },
-      ] satisfies Array<{ area: AreaId; papel: string }>,
-      legenda: "Cinco soluções atendem uma necessidade pontual ou uma transformação integrada de toda a jornada.",
-    },
-  },
+  /** A RESET 360 é apresentada uma vez só, pelas cinco soluções; cada card diz o que a empresa recebe. */
   solucoes: {
-    kicker: "Portfólio RESET 360",
+    kicker: "O que é a RESET 360",
     titulo: ["Cinco soluções.", "*Uma transformação.*"],
     lead: "Contrate uma solução específica ou combine as cinco em um programa de transformação. Cada empresa entra pela solução adequada à sua maturidade.",
     depois: "Não sabe por onde começar?",
@@ -105,7 +78,6 @@ export const home = {
     titulo: ["Veja o que a avaliação entrega,", "*antes de começar.*"],
     lead: "O RESET AI Score avalia gratuitamente a maturidade da sua empresa em IA: uma nota de 0 a 100 em seis dimensões, uma leitura apoiada nas suas respostas e o primeiro passo sugerido, e não só um número.",
     nota: "Gratuito · cerca de 5 minutos · resultado na hora · nome e e-mail só no fim",
-    dimensoes: "O que a avaliação mede",
     link: { label: "Como funciona o AI Score", href: "/ai-score" } satisfies Link,
     /** Demonstração com o caso fictício da página de exemplo, calculada no build com o mesmo motor da avaliação. */
     demo: {
@@ -116,19 +88,11 @@ export const home = {
       completo: { label: "Ver o exemplo completo", href: "/ai-score/exemplo" } satisfies Link,
     },
   },
-  tecnologias: {
-    kicker: "Tecnologias próprias",
-    titulo: ["Tecnologia própria para transformar", "*estratégia em execução.*"],
-    lead: "As cinco soluções são o trabalho de transformação e consultoria da Reset. Spotlite e Fluxa BPM são tecnologias próprias, com propostas independentes, que apoiam essas soluções.",
-    link: { label: "Conhecer as tecnologias", href: "/tecnologias" } satisfies Link,
-  },
+  /** Faixa curta: quem são os fundadores e o link para a página Sobre, onde ficam as bios. */
   quemSomos: {
     kicker: "Quem está por trás",
-    titulo: ["Negócio encontra", "*tecnologia.*"],
-    paragrafos: [
+    texto:
       "Élida entende os desafios de crescimento do negócio. Diego transforma esses desafios em soluções tecnológicas inteligentes.",
-      "Juntos, conectam estratégia, pessoas, processos e IA para ajudar empresas a operar de maneira mais eficiente e competitiva.",
-    ],
     link: { label: "Conheça a Reset", href: "/sobre" } satisfies Link,
   },
 };

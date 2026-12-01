@@ -248,3 +248,83 @@ Sexta e última etapa do pacote de evolução do AI Score: rodar tudo junto e ol
 - **Prévia só em modo demonstração.** O `out/` dos testes é construído com o `.env.production` (Supabase real; os testes interceptam as chamadas). A prévia para olhar à mão é construída com `RESETIA_MODO=demo` e as variáveis do Supabase vazias, como o staging, para que ninguém grave um lead real sem querer.
 - **Nada foi a produção.** Migrações, função, segredos, agendador e merge ficam no roteiro de `docs/deploy.md`, com a ordem, a verificação e a reversão de cada passo.
 - **A rever com o Diego:** o critério de pareamento acima (um desafio só é "consequência declarada" da lacuna se for da mesma dimensão), a política de privacidade, e os pontos de `docs/provas.md`.
+
+## 2026-11-18 · Clientes na home: faixa de logos e cards com o que cada um fez
+
+A pedido do Diego, a home passou a mostrar os clientes que já passaram pela Reset e o que cada um fez (Fortes Tecnologia, FortesPay, Somapay, Longevidade Saudável e IEL; conteúdo e logos enviados por ele, em `src/content/clientes.ts` e `design/clientes/`).
+
+- **Alternativas.** (a) Carrossel de logos animado: com cinco marcas, as mesmas se repetem a cada poucos segundos e a faixa parece vazia; e só mostra a logo, deixando de fora o que cada cliente fez. (b) Só os cards. (c) Faixa de logos fixa sob o hero mais uma seção de cards: a escolhida, porque dá a prova logo na primeira dobra e conta o trabalho mais abaixo. Sem animação.
+- **Faixa sob o hero** (`Prova`). A frase "Equipes treinadas em empresas como…" virou a fileira das cinco logos em cinza, para o verde seguir como único acento do hero. A frase continua na página Sobre (`home.prova`); em 18/11 a Somapay entrou nela também, depois de o Diego confirmar que está validada.
+- **Seção Clientes** (`#clientes`, tom `escuro`), entre Áreas e o AI Score: a prova vem logo antes da chamada para ação. Um card por cliente, logo em cor e lista de entregas; no desktop, os dois de mais entregas dividem a primeira linha e os outros três, a segunda. As cores das logos são marcas de terceiros, a mesma exceção de `MarcaFerramenta`.
+- **Logos.** `scripts/logos-clientes.mjs` (dentro de `npm run images`) tira o fundo branco, apara, corta o slogan do IEL e gera PNG em 2x em `public/clientes/`. Todas ocupam a mesma área na tela (largura e altura saem da proporção); o script imprime os tamanhos que vão no conteúdo.
+- **Autorização.** O Diego confirmou em 18/11 que a Somapay está validada para aparecer no site, como as outras quatro.
+- **Pendência do Diego.** Os baselines da regressão visual da home mudam: rodar o workflow "Atualizar snapshots".
+
+## 2026-11-18 · Home enxuta: de 12 para 10 blocos
+
+O Diego achou a home grande e confusa e pediu uma leitura sincera. A leitura como visitante mostrou que o problema era a repetição: as cinco soluções apareciam três vezes (lista "Ajudamos empresas a", "O que é a RESET 360" e "Cinco soluções"), Marketing, Vendas e Customer Success também três, e a página apresentava dez nomes próprios. Ele aprovou montar a versão enxuta para ver.
+
+- **Um bloco só para o que a Reset faz.** A lista de sete itens do Problema e a seção "O que é a RESET 360" (parágrafos e diagrama) saíram. A seção das soluções passou a responder "O que é a RESET 360" e cada card mostra a primeira frase da descrição da solução ("Formamos…", "Redesenhamos…"), que diz o que a empresa recebe, no lugar da frase de efeito (`explicativo` em `CardSolucao`). A página de Soluções segue com a frase de efeito.
+- **Clientes sobem** para logo depois das soluções: a prova concreta vem antes dos exemplos por área.
+- **Saem da home** as Tecnologias próprias (Spotlite e Fluxa BPM têm página e item no menu) e as bios dos fundadores, que viraram uma faixa curta com a frase, os dois retratos com o cargo e o link para a página Sobre.
+- **Hero.** Saem a legenda das órbitas, a faixa de rodapé (assinatura, "Pessoas → Processos → Agentes → Resultado", "Scroll") e "Reset 360" do eyebrow: o nome só aparece quando é explicado. O título passou a "IA aplicada a Marketing, Vendas e Customer Success.", escolhido pelo Diego entre três opções: diz o que a Reset faz e para quem. Com ele, o eyebrow virou a assinatura da marca ("IA sem hype. Resultado na prática."), porque o anterior começava com as mesmas palavras do título. A imagem de compartilhamento (`scripts/og-image.mjs`) segue com a frase antiga.
+- **AI Score** sem a lista das seis dimensões, que fica na página do AI Score. **Perguntas** de sete para cinco (`perguntasHome`): saem "Preciso contratar as cinco soluções?", que o texto das soluções já responde, e a das tecnologias. A página de Soluções mantém as sete.
+- **Resultado medido.** No desktop (1024 px) a página foi de 10.888 para 7.430 px; no celular (375 px), de 17.817 para 11.771 px; o texto, de cerca de 1.070 para 650 palavras. Nenhum texto novo: tudo é copy que já estava no site, recombinada.
+- **Pendência.** Rodar "Atualizar snapshots" de novo, porque os baselines da home mudam.
+
+## 2026-11-18 (tarde) · Clientes mais discretos: só a faixa de logos, em movimento
+
+Com a home já publicada, o Diego pediu para manter os clientes mais discretos por ora.
+
+- **Sai a seção de cards** (`#clientes`, logo em cor e entregas de cada cliente). O componente foi removido; o conteúdo (`kicker`, `titulo`, `entregas`) continua em `src/content/clientes.ts` para quando a seção voltar, e o componente está no histórico do git (commit `11bfda6`).
+- **Fica a faixa sob o hero**, com o rótulo "Alguns de nossos clientes" (texto do Diego) e as logos em cinza, do mesmo tamanho.
+- **Logos em esteira**, a pedido dele. Só CSS (`esteira` em `globals.css`): a lista se repete quatro vezes, cada grupo anda a própria largura em laço de 32 s e o mouse em cima pausa. Com `prefers-reduced-motion`, só o primeiro grupo aparece, parado e centralizado, que é também o que a regressão visual fotografa. As cópias ficam fora da leitura de tela (`aria-hidden`, `alt` vazio).
+- **Limpeza.** Saíram de `globals.css` as animações `fluxo-x` e `fluxo-y`, que só o diagrama da RESET 360 usava.
+- **Pendência.** Os baselines da home mudam: rodar "Atualizar snapshots".
+
+## 2026-11-24 · Telefone novo da Reset IA
+
+O Diego informou o número novo: **19 99781-7355**, para o WhatsApp e para tudo.
+
+- **Um lugar só.** `site.whatsapp` e `site.whatsappFormatado` em `src/content/site.ts`. Todo botão de WhatsApp sai de `src/lib/whatsapp.ts` e o `telephone` do JSON-LD lê o mesmo campo, então o site inteiro troca junto.
+- **Função `ai-score`.** O `nucleo.js` foi regenerado (`npm run funcao:nucleo`) e a função precisa ser republicada (`docs/deploy.md`) para o e-mail do relatório levar o número novo.
+- **Fora do site.** Os arquivos de `design/` (handoff original) continuam com o número antigo: são referência histórica e não são publicados.
+
+## 2026-11-25 · Página de materiais para baixar e área Materiais no admin
+
+O Diego quer um link próprio para as iscas dos posts (o que ele manda no direct, no ManyChat ou no próprio post), no site da Reset e publicado por ele mesmo. Os materiais são PDFs.
+
+- **Endereço.** `resetia.com.br/materiais/?palavra`. O site é estático: uma rota `/materiais/[palavra]` só nasceria no deploy, e a ideia é publicar sem deploy. A página é uma só e lê a palavra-chave do endereço no navegador (`palavraDaUrl`, em `src/lib/materiais.ts`), ignorando os parâmetros que as redes penduram no link (`fbclid`, `utm_…`). Ela também entende `/materiais/palavra`, que só funciona se a hospedagem devolver a página de materiais para caminhos que não existem.
+- **Pendência: endereço limpo.** Tentar `/materiais/palavra` com um segundo componente estático na DigitalOcean, montado em `/materiais` com `catchall_document`. A documentação não diz com que status a página responde nem confirma que o segundo componente segue gratuito; só publicando para saber. Se não der, o link com interrogação continua valendo, e nenhum link divulgado quebra.
+- **Página pública.** Título, descrição, botão do PDF (abre em nova aba) e, no fim, o `CtaFinal` padrão do site (AI Score e especialista). Sem cadastro: o lead já foi captado na rede. Palavra inexistente, rascunho ou material excluído mostram "Material não encontrado" com o caminho para a home. `noindex`, fora do menu e do sitemap.
+- **Admin.** O `/admin` ganhou a troca de área (Leads, que continua sendo a primeira, e Materiais). Em Materiais: formulário (palavra-chave, título, descrição, PDF, publicado ou rascunho) e a lista com o link, acessos, downloads, editar, publicar ou despublicar e excluir (com confirmação no próprio botão).
+- **Banco e arquivos (`0005_materiais.sql`).** Tabela `materiais` com RLS: o anônimo lê só os publicados e só as colunas da página; admin cria, edita e exclui; os contadores só mudam pela função `registrar_material`. O PDF fica no bucket público `materiais` do Storage (só PDF, até 20 MB), num caminho novo a cada envio (`<uuid>/<palavra>.pdf`), e só admin envia e apaga. O teste do banco ganhou um Storage simulado e os cenários de materiais. Com isso o banco deixa de ser só do AI Score (`CLAUDE.md` atualizado).
+- **Métrica.** Acessos e downloads por material, contados no próprio banco, porque o analytics do site ainda está sem ID.
+- **Copy.** Os rótulos da página (`src/content/materiais.ts`: "Material Reset IA", "Baixar o PDF", "Material não encontrado" e os avisos) e os da área do admin foram escritos por mim e ficam para o Diego confirmar. Título e descrição de cada material são dele, pelo admin.
+- **Fica de fora.** Formulário de captura na página, material em texto (sem PDF) e mais de um arquivo por material.
+- **Não testado.** O botão do PDF dentro do navegador embutido do Instagram, que tem regras próprias para arquivos.
+- **Banco de produção.** A `0005` foi aplicada em 25/11, antes do merge.
+
+## 2026-11-25 (tarde) · Endereço limpo dos materiais: tentado e deixado de lado
+
+O Diego pediu para tentar `/materiais/palavra` (sem a interrogação) e, ao ver o que faltava, decidiu manter o link como está.
+
+- **O que foi preparado.** Um segundo componente estático no spec da DO (`materiais`), montado em `/materiais`, servindo só `out/materiais` com `catchall_document: index.html`. Como cada componente tem o próprio build e os arquivos do `_next` levam hash, ele builda com `NEXT_ASSET_PREFIX=/materiais` e leva o próprio `_next`. Funcionou com dois builds atrás de um servidor local que imita o roteamento da DO.
+- **Por que parou.** O spec do repositório não é aplicado sozinho: o workflow Deploy está dormente, sem o secret `DIGITALOCEAN_ACCESS_TOKEN`, e quem publica é a própria DO. Aplicar pediria um token da DO, que o Diego preferiu não criar. O custo do segundo componente e o status HTTP do catchall ficaram sem resposta.
+- **Onde está.** No branch `feat/materiais-endereco-limpo` (PR 11, fechado sem merge), com o spec, o `NEXT_ASSET_PREFIX` e a opção `so_conferir` do Deploy (valida o spec, mostra o custo e a diferença para o que está no ar, sem publicar).
+- **Vale hoje.** O link divulgado é `/materiais/?palavra`. A pendência "endereço limpo" da entrada anterior fica encerrada.
+
+## 2026-12-01 · Numeração das migrações: materiais e o PR 5
+
+A `0005_materiais.sql` da `main` (aplicada em produção em 25/11) usa o mesmo número da `0005_versoes_capturas.sql` do PR 5 (evolução do AI Score, rascunho). Ao atualizar aquele branch com a `main`, uma das duas precisa mudar de número, e o teste do banco (`supabase/tests/seguranca.sql`, `scripts/testar-banco.sh`) precisa aplicar todas na ordem em que estão em produção. O PR 5 segue como rascunho, com conflitos com a `main` (home, documentação, teste do banco, `nucleo.js` e duas capturas visuais) e com a própria lista de pré-requisitos de publicação em aberto.
+
+## 2026-12-01 (tarde) · PR 5 atualizado com a `main`: home conciliada e materiais na `0013`
+
+O branch `feat/ai-score-evolucao` recebeu a `main` (merge, sem reescrever o histórico). O PR continua rascunho e nada foi a produção. Três coisas precisaram de decisão.
+
+- **O que está em produção, conferido em 01/12 (só leitura).** As `0005` a `0010` do PR **já estão no banco**: a grade de `supabase/verificar_migracoes.sql` deu `ok` em todas as linhas (5 avaliações e 4 leads, todos do caminho antigo). Foram aplicadas pelo SQL Editor no começo de novembro, por isso não aparecem no histórico de migrações do Supabase, que lista só `0001` a `0004` e `0005_materiais`. A ordem real é `0001` a `0004`, `0005` a `0010` e, por último, materiais (25/11). A função `ai-score` no ar é a da `main` (versão 5, de 24/11, com o telefone novo): só conhece `dicas`, `enviar-relatorio` e `email-reset`. `pg_cron` e `pg_net` não estão instalados, não há segredo do agendador no Vault e as pendentes `0011` e `0012` não foram aplicadas.
+- **Numeração: a de materiais vira `0013_materiais.sql`.** Alternativas: (a) manter `0005_materiais` e empurrar as seis do PR para `0006` a `0011` e as pendentes para `0012` e `0013`; (b) mudar só a de materiais. Ficou a (b). A (a) trocaria o nome de oito arquivos que o roteiro de publicação, a grade de verificação, o corpo do PR e os registros de 31/10 e 01/11 citam pelo número, e faria "0011" passar a significar uma migração já aplicada, quando hoje é a pendente que só pode entrar depois do site novo: é o tipo de confusão que leva a rodar a coisa errada. A (b) muda um arquivo, que não depende das outras nem elas dele, e deixa a pasta `supabase/migrations/` na ordem em que o banco foi montado. `0013` é o primeiro número livre (`0011` e `0012` são as pendentes). O custo: no histórico do Supabase ela segue como `0005_materiais`; o cabeçalho do arquivo diz isso. Nada muda no banco: é só o nome do arquivo.
+- **Teste do banco na ordem de produção.** `seguranca.sql` volta a cobrir só `0001` a `0004` (o comportamento de 28/10); `captura.sql` aplica `0001` a `0010`, a de materiais e, no fim, as pendentes, com o inventário de permissões já contando os materiais (a única leitura pública do banco) e a prova de que eles seguem intactos depois da `0011` e da `0012`; os cenários de materiais da `main` foram para `materiais.sql`, sem mudança, sobre o estado de produção de hoje. O Storage simulado foi para `preparo.sql`.
+- **Home: as decisões de 18/11 mandam; do PR entra o que não as contraria.** Ficam de 18/11: o título ("IA aplicada a Marketing, Vendas e Customer Success."), a assinatura como rótulo, o hero sem legenda e sem faixa de rodapé, a faixa de logos em esteira, a home sem "O que é a RESET 360" em bloco próprio, sem Tecnologias e com a faixa curta dos fundadores, a ordem problema → soluções → áreas, cinco perguntas e o AI Score sem a lista das seis dimensões. Entram do PR (01/11): o texto de abertura pelas quatro dores, as garantias e as duas linhas sobre o produto junto do botão, o texto antes da ilustração no celular e a demonstração do diagnóstico logo depois da faixa de logos, no lugar do bloco do AI Score que ficava perto do fim. Saem do PR: o título "Descubra onde a IA pode ajudar o seu negócio primeiro." (o de 18/11 foi escolhido pelo Diego depois) e a lista das dimensões. A página segue com nove seções, a mesma contagem da `main`.
+- **A decidir com o Diego.** (1) A posição da demonstração: logo depois das logos, como no PR, ou no fim, onde o bloco do AI Score está hoje. (2) A abertura repete a mesma informação em dois lugares seguidos ("nota de 0 a 100 em seis dimensões…" e "Gratuito, cerca de 5 minutos…" aparecem no hero e de novo na demonstração), o tipo de repetição que a home enxuta de 18/11 quis tirar. (3) Os textos do hero e da demonstração seguem na lista "a rever" de 01/11.
+- **Pendência.** Os baselines da regressão visual da home mudam: workflow "Atualizar snapshots" no branch.

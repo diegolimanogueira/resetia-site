@@ -5,7 +5,6 @@ import { Linhas } from "@/components/ui/linhas";
 import { LinkSeta } from "@/components/ui/link-seta";
 import { Section } from "@/components/ui/section";
 import { aiScore } from "@/content/ai-score";
-import { dimensoes } from "@/content/ai-score-questionario";
 import { home } from "@/content/home";
 import { site } from "@/content/site";
 import { lerLink } from "@/lib/ai-score/codec";
@@ -18,7 +17,7 @@ import { waDiagnostico } from "@/lib/whatsapp";
  * Demonstração do RESET AI Score, perto da primeira prova de credibilidade: o caso fictício do exemplo, calculado no
  * build com o mesmo motor da avaliação. Mostra a nota, o que merece atenção, a resposta que sustenta e a primeira
  * ação: uma leitura apoiada nas respostas, não só um número. O botão leva à avaliação; falar com um especialista
- * (WhatsApp) fica como segundo caminho.
+ * (WhatsApp) fica como segundo caminho. O detalhe das seis dimensões fica na página do AI Score (decisão de 18/11).
  */
 export function Scan() {
   const s = home.scan;
@@ -50,14 +49,6 @@ export function Scan() {
             </Botao>
           </div>
           <p className="text-fg-2 mt-5 text-[14px]">{s.nota}</p>
-          <p className="eyebrow text-fg-2 mt-8 mb-3 text-[11px]">{s.dimensoes}</p>
-          <ul className="flex flex-wrap gap-2">
-            {dimensoes.map((x) => (
-              <li key={x.id} className="border-line bg-painel border px-3 py-1.5 text-[13px] font-semibold">
-                {x.nome}
-              </li>
-            ))}
-          </ul>
           <LinkSeta href={s.link.href} seta="→" className="mt-6">
             {s.link.label}
           </LinkSeta>
