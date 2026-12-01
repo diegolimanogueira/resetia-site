@@ -29,7 +29,10 @@ async function foraDaTela(page: Page) {
       }
       return false;
     };
-    const escondido = (el: Element) => !!el.closest("[aria-hidden='true'], [data-decorativo], [hidden], .sr-only");
+    // A esteira de logos (18/11) anda dentro de uma janela que recorta de propósito: as logos passam pela borda e
+    // somem nela, sem a página rolar na horizontal (o que a asserção da rolagem continua conferindo).
+    const escondido = (el: Element) =>
+      !!el.closest("[aria-hidden='true'], [data-decorativo], [hidden], .sr-only, .esteira-janela");
     const cortados: string[] = [];
     for (const el of document.querySelectorAll(
       "h1, h2, h3, p, li, a, button, summary, label, input, select, textarea",
