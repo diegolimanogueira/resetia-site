@@ -1,6 +1,6 @@
 # Deploy — DigitalOcean App Platform (Static Site)
 
-O site é um export estático (`out/`). Vai para o App Platform como componente `static_site`, no tier gratuito (até 3 apps estáticos, 1 GiB de saída por app/mês; excedente US$ 0,02/GiB). CDN e TLS automáticos. O spec está em `.do/app.yaml`. A DO publica sozinha a cada push na `main` (`deploy_on_push: true`), sem token; o CI protege a `main` no GitHub. O `deploy.yml` com token é opcional e fica dormente sem o secret.
+O site é um export estático (`out/`). Vai para o App Platform como componente `static_site`, no tier gratuito (até 3 apps estáticos, 1 GiB de saída por app/mês; excedente US$ 0,02/GiB). CDN e TLS automáticos. O spec está em `.do/app.yaml`. A DO publica sozinha a cada push na `main` (`deploy_on_push: true`), sem token; o CI protege a `main` no GitHub. O `deploy.yml` com token é opcional e fica dormente sem o secret (conferido em 25/11: o secret não existe e o workflow termina verde sem fazer nada). **Sem ele, mudar `.do/app.yaml` não muda a hospedagem:** a DO segue com o spec guardado no app. Para aplicar um spec novo é preciso o token (passo 1 abaixo) ou colar o spec no painel (App → Settings → App Spec).
 
 ## Staging já no ar (GitHub Pages)
 

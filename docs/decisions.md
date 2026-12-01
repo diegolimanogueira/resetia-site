@@ -230,3 +230,16 @@ O Diego quer um link próprio para as iscas dos posts (o que ele manda no direct
 - **Fica de fora.** Formulário de captura na página, material em texto (sem PDF) e mais de um arquivo por material.
 - **Não testado.** O botão do PDF dentro do navegador embutido do Instagram, que tem regras próprias para arquivos.
 - **Banco de produção.** A `0005` foi aplicada em 25/11, antes do merge.
+
+## 2026-11-25 (tarde) · Endereço limpo dos materiais: tentado e deixado de lado
+
+O Diego pediu para tentar `/materiais/palavra` (sem a interrogação) e, ao ver o que faltava, decidiu manter o link como está.
+
+- **O que foi preparado.** Um segundo componente estático no spec da DO (`materiais`), montado em `/materiais`, servindo só `out/materiais` com `catchall_document: index.html`. Como cada componente tem o próprio build e os arquivos do `_next` levam hash, ele builda com `NEXT_ASSET_PREFIX=/materiais` e leva o próprio `_next`. Funcionou com dois builds atrás de um servidor local que imita o roteamento da DO.
+- **Por que parou.** O spec do repositório não é aplicado sozinho: o workflow Deploy está dormente, sem o secret `DIGITALOCEAN_ACCESS_TOKEN`, e quem publica é a própria DO. Aplicar pediria um token da DO, que o Diego preferiu não criar. O custo do segundo componente e o status HTTP do catchall ficaram sem resposta.
+- **Onde está.** No branch `feat/materiais-endereco-limpo` (PR 11, fechado sem merge), com o spec, o `NEXT_ASSET_PREFIX` e a opção `so_conferir` do Deploy (valida o spec, mostra o custo e a diferença para o que está no ar, sem publicar).
+- **Vale hoje.** O link divulgado é `/materiais/?palavra`. A pendência "endereço limpo" da entrada anterior fica encerrada.
+
+## 2026-12-01 · Numeração das migrações: materiais e o PR 5
+
+A `0005_materiais.sql` da `main` (aplicada em produção em 25/11) usa o mesmo número da `0005_versoes_capturas.sql` do PR 5 (evolução do AI Score, rascunho). Ao atualizar aquele branch com a `main`, uma das duas precisa mudar de número, e o teste do banco (`supabase/tests/seguranca.sql`, `scripts/testar-banco.sh`) precisa aplicar todas na ordem em que estão em produção. O PR 5 segue como rascunho, com conflitos com a `main` (home, documentação, teste do banco, `nucleo.js` e duas capturas visuais) e com a própria lista de pré-requisitos de publicação em aberto.
