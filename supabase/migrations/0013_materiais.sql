@@ -6,6 +6,9 @@
 --   Storage: bucket público "materiais", só PDF, até 20 MB; só admin envia, troca e apaga.
 --            O arquivo de um rascunho só é alcançável por quem conhece o caminho, que leva um UUID.
 
+-- Número: no repositório é a 0013 desde 01/12/2026. Em produção ela foi aplicada em 25/11/2026 com o nome
+-- "0005_materiais" (é assim que aparece no histórico de migrações do Supabase), DEPOIS das 0005 a 0010 da evolução do
+-- AI Score, que já estavam no banco, e antes das pendentes 0011 e 0012. Não reaplicar: nada aqui é idempotente.
 create table public.materiais (
   id uuid primary key default gen_random_uuid(),
   criado_em timestamptz not null default now(),

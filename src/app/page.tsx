@@ -18,19 +18,19 @@ export const metadata: Metadata = {
 };
 
 /**
- * Jornada da home (enxugada em 18/11): entender a Reset, com as logos de alguns clientes logo abaixo →
- * reconhecer o problema → ver as cinco soluções → ver exemplos por área → descobrir o AI Score (ou falar com
- * um especialista).
+ * Jornada da home (enxugada em 18/11, conciliada com a abertura pelas dores em 01/12): promessa, com as logos de
+ * alguns clientes logo abaixo → demonstração do diagnóstico (RESET AI Score) → reconhecer o problema → ver as cinco
+ * soluções → ver exemplos por área → equipe → dúvidas e ação final. O WhatsApp fica como segundo caminho.
  */
 export default function Home() {
   return (
     <main data-tom="carvao" className="text-fg bg-(--bg)">
       <Hero />
       <Prova />
+      <Scan />
       <Problema />
       <Solucoes />
       <Areas />
-      <Scan />
       <QuemSomos />
       <Perguntas kicker={solucoes.perguntas.kicker} titulo={solucoes.perguntas.titulo} itens={perguntasHome} />
       <CtaFinal cta={ctaPadrao} origem="final" />
