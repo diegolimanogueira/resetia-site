@@ -150,7 +150,6 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       home.camadas.titulo,
       home.formacoes.titulo,
       produto.titulo,
-      home.quemConduz.titulo,
       home.scan.titulo,
       home.cta.titulo,
       formacoes.hero.titulo,
@@ -303,6 +302,7 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       "prova",
       "camadas",
       "agentes",
+      "entregas",
       "formacoes",
       "quemConduz",
       "scan",
@@ -431,6 +431,19 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     // A Unimed CNU aparece só na bio do Diego (página Sobre) e nos três números de quem conduz.
     expect(JSON.stringify({ formacoes, mentorias, agenda, solucoes, footer })).not.toMatch(/Unimed/);
     expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["250", "+100", "+15"]);
+    // O que já está em produção: três entregas, sem nunca dizer para qual empresa foi cada uma.
+    expect(home.entregas.itens.map((i) => i.nome)).toEqual([
+      "Fábrica de agentes de IA",
+      "Agente de diagnóstico",
+      "Plataforma de eventos",
+    ]);
+    const entregas = JSON.stringify(home.entregas);
+    for (const empresa of [...home.prova.empresas, "Fortes", "Unimed", "CNU"]) expect(entregas).not.toContain(empresa);
+    // A home apresenta os dois fundadores, com foto: a Élida e o Diego.
+    expect(sobre.fundadores.pessoas.map((p) => [p.nome, Boolean(p.foto)])).toEqual([
+      ["Élida Almeida", true],
+      ["Diego Nogueira", true],
+    ]);
     expect(home.avisoImagens).toMatch(/geradas por IA/);
   });
 

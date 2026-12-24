@@ -1,12 +1,12 @@
 import { site } from "./site";
-import type { AreaId, CenaId, Link } from "./types";
+import type { AreaId, CenaId, IconeId, Link } from "./types";
 
 /**
  * Home de 2027 (plano de 24/12/2026). Tese: especialista em Claude para negócios, que forma líderes e Champions
  * e deixa a IA rodando, com resultado medido. Bandeira do ano: liderar pessoas e agentes de IA.
  * Títulos em linhas; *trecho* = destaque verde.
  *
- * Home enxuta (pedido do Diego em 24/12: "nada de site gigante"): oito blocos. Mentorias, agenda, formatos e
+ * Home enxuta (pedido do Diego em 24/12: "nada de site gigante"): nove blocos, contando a dobra pequena das entregas. Mentorias, agenda, formatos e
  * perguntas ficam nas páginas próprias; a palestra em Para empresas e o produto digital em Formações.
  *
  * A Reset não é só formação: também desenvolve agentes para Marketing, Vendas e Customer Success. Isso aparece
@@ -88,16 +88,43 @@ export const home = {
     ] satisfies Array<{ area: AreaId; papel: string; texto: string }>,
     link: { label: "Ver as 30 aplicações de agentes", href: "/agentes-de-ia" } satisfies Link,
   },
+  /**
+   * Dobra pequena: o que a Reset já desenvolveu e está em produção em empresas (pedido do Diego em 24/12). Regra
+   * dele: nunca dizer para qual empresa foi cada entrega, nem por nome, nem por print com marca. Os três nomes
+   * são dele; as descrições são um rascunho, para ele revisar.
+   */
+  entregas: {
+    kicker: "O que já desenvolvemos",
+    titulo: ["Já entregue.", "*Em produção nas empresas.*"],
+    itens: [
+      {
+        icone: "agentes",
+        nome: "Fábrica de agentes de IA",
+        texto: "Agentes prontos para rotinas de vendas, atendimento e gestão, implantados e operados pela Reset.",
+      },
+      {
+        icone: "diagnostico",
+        nome: "Agente de diagnóstico",
+        texto: "Conduz as perguntas, avalia as respostas e entrega o diagnóstico com os próximos passos.",
+      },
+      {
+        icone: "eventos",
+        nome: "Plataforma de eventos",
+        texto: "Reúne em um só lugar a organização e o acompanhamento dos eventos da empresa.",
+      },
+    ] satisfies Array<{ icone: IconeId; nome: string; texto: string }>,
+  },
   formacoes: {
     kicker: "Formações 2027",
     titulo: ["Seis formações.", "*Três prateleiras.*"],
     lead: "Duas puxam o ano, uma abre a porta e três acontecem dentro das empresas.",
     link: { label: "Ver todas as formações", href: "/formacoes" } satisfies Link,
   },
-  /** Quem conduz as formações: a bio autorizada do Diego, com os números dela. */
+  /**
+   * Quem está por trás: a Élida e o Diego, lado a lado, com as bios da página Sobre (o título da seção também vem
+   * de lá). Os números são os da bio autorizada do Diego.
+   */
   quemConduz: {
-    kicker: "Quem conduz",
-    titulo: ["Feito por quem faz isso", "*dentro de uma empresa grande.*"],
     numeros: [
       { valor: "250", rotulo: "Champions no programa Champions de IA da Unimed CNU" },
       { valor: "+100", rotulo: "líderes no programa IA para Líderes da Unimed CNU" },

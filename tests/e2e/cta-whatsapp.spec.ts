@@ -75,8 +75,8 @@ test.describe("CTAs de WhatsApp", () => {
       "href",
       waUrl(formacoes.cta.mensagemEmpresa),
     );
-    // Oito blocos: nada de página gigante. Formatos, agenda, mentorias e perguntas moram nas páginas próprias.
-    await expect(page.locator("main > section")).toHaveCount(8);
+    // Nove blocos, contando a dobra pequena das entregas: nada de página gigante. O resto mora nas páginas próprias.
+    await expect(page.locator("main > section")).toHaveCount(9);
     await expect(page.locator("main")).not.toContainText("R$");
     // RESET AI Score: o caminho de quem ainda não sabe por onde começar, com o especialista como segundo passo.
     const aiScore = page.locator("a[data-cta='ai-score-home']");
