@@ -1,14 +1,41 @@
 import { expect, test } from "@playwright/test";
+import { type FormatoId, formacoes, formatos, mensagemFormacao, produto } from "@/content/formacoes";
+import { mensagemMentoria, mentorias } from "@/content/mentorias";
 import { site } from "@/content/site";
-import { solucaoPorSlug, solucoes } from "@/content/solucoes";
+import { palestra, solucaoPorSlug, solucoes } from "@/content/solucoes";
+import { mensagemSimulacao, simulacaoInicial } from "@/lib/simulador";
 import { testeSpotliteUrl } from "@/lib/teste-spotlite";
 import { waDiagnostico, waGeral, waUrl } from "@/lib/whatsapp";
 import { rotas } from "./rotas";
 
-/** Mensagem esperada pela origem do botão (data-cta). O resultado do AI Score leva a nota (ver ai-score.spec). */
+/**
+ * Mensagem esperada pela origem do botão (data-cta). O resultado do AI Score leva a nota (ver ai-score.spec).
+ * - lista-<formação>[-<formato>][-<sufixo>]: lista de espera daquela formação, naquele formato;
+ * - mentoria-<id>[-<sufixo>]: conversa sobre aquela mentoria, com as cinco perguntas; mentorias-*: a geral;
+ * - espera-*: lista de espera geral; empresa-*: proposta para a empresa; palestra-*, produto-*: o próprio pedido;
+ * - simulador-*: a simulação escrita, com os números da tela.
+ */
 function esperadoPara(origem: string) {
   if (origem.startsWith("diagnostico")) return waDiagnostico();
   if (origem === "agentes-factory") return waUrl(solucaoPorSlug("agent-factory")!.cta.mensagem);
+  if (origem.startsWith("lista-")) {
+    const resto = origem.slice("lista-".length);
+    const f = formacoes.lista.find((x) => resto === x.slug || resto.startsWith(`${x.slug}-`))!;
+    const depois = resto.slice(f.slug.length + 1);
+    const formato = (Object.keys(formatos) as FormatoId[]).find((id) => depois === id || depois.startsWith(`${id}-`));
+    return waUrl(mensagemFormacao(f, formato));
+  }
+  if (origem.startsWith("mentoria-")) {
+    const resto = origem.slice("mentoria-".length);
+    return waUrl(mensagemMentoria(mentorias.lista.find((m) => resto === m.id || resto.startsWith(`${m.id}-`))!));
+  }
+  if (origem.startsWith("mentorias-")) return waUrl(mensagemMentoria());
+  if (origem.startsWith("espera-")) return waUrl(formacoes.cta.mensagem);
+  if (origem.startsWith("empresa-")) return waUrl(formacoes.cta.mensagemEmpresa);
+  if (origem.startsWith("palestra-")) return waUrl(palestra.mensagem);
+  if (origem.startsWith("produto-")) return waUrl(produto.mensagem);
+  // O simulador abre preenchido com o primeiro modelo: é essa a mensagem antes de alguém mexer.
+  if (origem.startsWith("simulador-")) return waUrl(mensagemSimulacao(simulacaoInicial()));
   const s = solucoes.lista.find((x) => new RegExp(`^solucao-${x.slug}(-final)?$`).test(origem));
   return s ? waUrl(s.cta.mensagem) : waGeral();
 }
@@ -21,34 +48,76 @@ test.describe("CTAs de WhatsApp", () => {
       const links = page.locator("a[href*='wa.me']");
       const total = await links.count();
       expect(total, "há CTAs de WhatsApp na página").toBeGreaterThanOrEqual(2);
+      const origens: string[] = [];
       for (let i = 0; i < total; i++) {
         const a = links.nth(i);
         const href = (await a.getAttribute("href"))!;
         const origem = (await a.getAttribute("data-cta")) ?? "";
+        origens.push(origem);
+        expect.soft(origem, `todo CTA de WhatsApp tem data-cta em ${rota.caminho}`).not.toBe("");
         expect.soft(href, `CTA ${origem || "sem origem"} em ${rota.caminho}`).toBe(esperadoPara(origem));
+        expect.soft(href).toContain(`wa.me/${site.whatsapp}?`);
         await expect.soft(a).toHaveAttribute("target", "_blank");
         expect.soft(await a.getAttribute("rel")).toContain("noopener");
       }
+      // O menu do celular repete o WhatsApp do cabeçalho; fora isso, cada origem aparece uma vez por página.
+      const repetidas = origens.filter((o, i) => origens.indexOf(o) !== i && o !== "menu-mobile");
+      expect.soft(repetidas, `origens repetidas em ${rota.caminho}`).toEqual([]);
     });
   }
 
-  test("o AI Score aparece no hero, depois das soluções, no bloco próprio e antes do rodapé da home", async ({
-    page,
-  }) => {
+  test("home enxuta: formações no hero, simulador no meio, AI Score e lista de espera no fim", async ({ page }) => {
     await page.goto("/");
-    for (const cta of ["ai-score-hero", "ai-score-solucoes", "ai-score-home", "ai-score-final"]) {
-      const a = page.locator(`a[data-cta='${cta}']`);
-      await expect(a, cta).toHaveAttribute("href", "/ai-score/");
-      await expect(a, cta).toHaveText(new RegExp(site.ctaAiScore));
-    }
-    // Falar com um especialista (Análise Estratégica) é o segundo caminho, no bloco do AI Score e no fecho.
-    for (const cta of ["diagnostico-home", "diagnostico-final"]) {
-      const a = page.locator(`a[data-cta='${cta}']`);
-      await expect(a, cta).toHaveAttribute("href", waDiagnostico());
-      await expect(a, cta).toHaveText(new RegExp(site.ctaDiagnostico));
-    }
-    // As tecnologias próprias saíram da home em 18/11: Spotlite e Fluxa BPM ficam na página Tecnologias.
+    await expect(page.locator("a[data-cta='formacoes-hero']")).toHaveAttribute("href", "/formacoes/");
+    await expect(page.locator("a[data-cta='hero']")).toHaveAttribute("href", waGeral());
+    await expect(page.locator("a[data-cta='espera-final']")).toHaveAttribute("href", waUrl(formacoes.cta.mensagem));
+    await expect(page.locator("a[data-cta='empresa-final']")).toHaveAttribute(
+      "href",
+      waUrl(formacoes.cta.mensagemEmpresa),
+    );
+    // Oito blocos: nada de página gigante. Formatos, agenda, mentorias e perguntas moram nas páginas próprias.
+    await expect(page.locator("main > section")).toHaveCount(8);
+    await expect(page.locator("main")).not.toContainText("R$");
+    // RESET AI Score: o caminho de quem ainda não sabe por onde começar, com o especialista como segundo passo.
+    const aiScore = page.locator("a[data-cta='ai-score-home']");
+    await expect(aiScore).toHaveAttribute("href", "/ai-score/");
+    await expect(aiScore).toHaveText(new RegExp(site.ctaAiScore));
+    await expect(page.locator("a[data-cta='diagnostico-home']")).toHaveAttribute("href", waDiagnostico());
+    // As tecnologias próprias não aparecem na home: Spotlite e Fluxa BPM ficam na página Tecnologias.
     await expect(page.locator("main a[data-cta$='-site']")).toHaveCount(0);
+  });
+
+  test("a palestra fica em Para empresas e o produto digital em Formações", async ({ page }) => {
+    await page.goto("/solucoes/");
+    await expect(page.locator("a[data-cta='palestra-empresas']")).toHaveAttribute("href", waUrl(palestra.mensagem));
+    await page.goto("/formacoes/");
+    await expect(page.locator("a[data-cta='produto-formacoes']")).toHaveAttribute("href", waUrl(produto.mensagem));
+    for (const formato of ["turma-aberta", "oficina"])
+      await expect(page.locator(`a[data-cta='espera-formacoes-${formato}']`)).toHaveAttribute(
+        "href",
+        waUrl(formacoes.cta.mensagem),
+      );
+  });
+
+  test("a página de uma formação pede vaga por formato, com o nome dela na mensagem", async ({ page }) => {
+    await page.goto("/formacoes/ia-para-lideres/");
+    for (const formato of ["in-company", "turma-aberta", "oficina"]) {
+      const href = (await page.locator(`a[data-cta='lista-ia-para-lideres-${formato}']`).getAttribute("href"))!;
+      expect(new URL(href).searchParams.get("text"), formato).toContain("IA para Líderes");
+    }
+    // Nenhum valor no site: o preço é combinado na conversa.
+    await expect(page.locator("#formatos")).toContainText(formatos["turma-aberta"].nome);
+    await expect(page.locator("main")).not.toContainText("R$");
+  });
+
+  test("mentorias: cada uma abre o WhatsApp com as cinco perguntas", async ({ page }) => {
+    await page.goto("/mentorias/");
+    for (const m of mentorias.lista) {
+      const href = (await page.locator(`a[data-cta='mentoria-${m.id}']`).getAttribute("href"))!;
+      const texto = new URL(href).searchParams.get("text")!;
+      expect(texto, m.id).toContain(m.nome);
+      expect(texto, m.id).toContain("O que quero resolver:");
+    }
   });
 
   test("a página da Análise Estratégica: WhatsApp e AI Score no topo, teste da Spotlite como alternativa", async ({
@@ -64,7 +133,7 @@ test.describe("CTAs de WhatsApp", () => {
 
   test("a mensagem decodificada do diagnóstico é a do conteúdo", async ({ page }) => {
     await page.goto("/");
-    const href = (await page.locator("a[data-cta='diagnostico-final']").getAttribute("href"))!;
+    const href = (await page.locator("a[data-cta='diagnostico-home']").getAttribute("href"))!;
     expect(new URL(href).searchParams.get("text")).toBe(site.mensagens.diagnostico);
   });
 });

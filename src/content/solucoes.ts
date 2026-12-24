@@ -657,7 +657,6 @@ export const perguntas: Pergunta[] = [
     pergunta: "Preciso contratar as cinco soluções?",
     resposta:
       "Não. Cada solução pode ser contratada individualmente ou combinada em um programa de transformação mais amplo. A empresa entra pela solução adequada à sua maturidade e à sua necessidade.",
-    foraDaHome: true,
   },
   {
     pergunta: "Por onde devemos começar?",
@@ -683,7 +682,6 @@ export const perguntas: Pergunta[] = [
     pergunta: "O que são Spotlite e Fluxa BPM?",
     resposta:
       "Tecnologias próprias da Reset, com propostas independentes. A Spotlite apoia diagnósticos e análises de maturidade e oportunidades de IA; a Fluxa BPM apoia o mapeamento, a documentação e o redesenho de processos. Elas podem entrar nos projetos, conforme o escopo.",
-    foraDaHome: true,
   },
   {
     pergunta: "Como vocês medem os resultados?",
@@ -696,13 +694,18 @@ export const perguntas: Pergunta[] = [
  * Perguntas da home: saem a que o texto das soluções já responde ("Preciso contratar as cinco?") e a das
  * tecnologias, que não aparecem na home.
  */
-export const perguntasHome = perguntas.filter((p) => !p.foraDaHome);
 
 export const solucoes = {
   hero: {
+    kicker: "Para empresas",
+    titulo: ["A liderança decide.", "O time constrói.", "*A IA continua rodando.*"],
+    lead: "O trabalho da Reset dentro das empresas tem três camadas e cinco soluções. Contrate uma ou combine várias: cada empresa entra pela que faz sentido para o seu momento.",
+  },
+  /** Título da grade das cinco soluções, logo depois das três camadas. */
+  grade: {
     kicker: "Soluções RESET 360",
     titulo: ["Cinco soluções.", "*Uma transformação.*"],
-    lead: "Contrate uma capacidade específica ou combine soluções em um programa de transformação mais amplo. Cada empresa entra pela solução adequada à sua maturidade e à sua necessidade.",
+    lead: "Cada solução resolve uma parte do caminho e funciona sozinha ou combinada com as outras.",
   },
   lista,
   /** Rótulo do link em cada card. */
@@ -731,6 +734,16 @@ export const solucoes = {
     },
   },
   cta: ctaPadrao,
+};
+
+/** Palestra-âncora de 2027, oferecida na página Para empresas. */
+export const palestra = {
+  kicker: "Palestra",
+  titulo: "IA em 2027: o que é fato, o que é previsão e o que decidir agora.",
+  texto:
+    "Para reunião de diretoria, convenção e entidade de classe. Sem futurologia: o que já mudou no trabalho e as decisões que cabem ao líder neste ano.",
+  botao: "Levar a palestra",
+  mensagem: "Olá! Quero levar a palestra “IA em 2027” para um evento.",
 };
 
 export const solucaoPorSlug = (slug: string) => lista.find((s) => s.slug === slug);

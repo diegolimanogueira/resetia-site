@@ -1,87 +1,58 @@
 import { Botao } from "@/components/ui/botao";
+import { CenaFundo } from "@/components/ui/cena";
 import { Linhas } from "@/components/ui/linhas";
+import { Section } from "@/components/ui/section";
+import { VideoFundo } from "@/components/ui/video-fundo";
 import { home } from "@/content/home";
-import { asset } from "@/lib/asset";
-import { varianteMarca } from "@/lib/tema";
-import { cn } from "@/lib/utils";
+import { waGeral } from "@/lib/whatsapp";
 
-/** Posição das pílulas em volta do núcleo (reset360 .pill-a/b/c). */
-const posicoes = [
-  "top-[5%] left-0 sm:top-[22%]",
-  "top-[35%] right-0 sm:top-[40%] md:-right-[5%]",
-  "bottom-0 left-[4%] sm:bottom-[10%] md:bottom-[21%]",
-];
-
-/** Órbitas do reset360 em CSS puro: três anéis, núcleo com o ícone Reset IA e as três áreas. */
-function Orbitas() {
-  const h = home.hero;
-  return (
-    <div
-      aria-hidden="true"
-      data-decorativo
-      className="relative order-first mt-[30px] grid h-[260px] place-items-center sm:h-[350px] md:order-none md:mt-0 md:h-[580px]"
-    >
-      {[
-        "size-[140px] sm:size-[190px] md:size-[270px]",
-        "size-[210px] sm:size-[290px] md:size-[410px]",
-        "size-[275px] sm:size-[380px] md:size-[550px] border-verde/15",
-      ].map((tamanho) => (
-        <span key={tamanho} className={cn("border-verde/30 absolute rounded-full border", tamanho)} />
-      ))}
-      <span className="border-verde/50 bg-painel grid size-[100px] place-items-center rounded-[35%] border shadow-[0_0_100px_rgba(0,230,118,0.18)] sm:size-[130px] md:size-[175px]">
-        <img
-          src={asset(`/brand/icone-${varianteMarca}.webp`)}
-          alt=""
-          width={180}
-          height={180}
-          className="size-[52px] sm:size-[68px] md:size-[92px]"
-        />
-      </span>
-      {h.pilulas.map((p, i) => (
-        <span
-          key={p}
-          className={cn(
-            "bg-painel/85 border-verde/40 text-fg absolute border px-[7px] py-[7px] text-[8px] font-bold tracking-[.08em] uppercase sm:px-[17px] sm:py-[13px] sm:text-[11px]",
-            posicoes[i],
-          )}
-        >
-          {p} <b className="text-verde">↗</b>
-        </span>
-      ))}
-    </div>
-  );
-}
-
-/** Hero da home: texto e os dois caminhos (RESET AI Score e soluções) à esquerda, órbitas à direita. */
+/**
+ * Hero da home: a bandeira de 2027 à esquerda e o globo conectado à direita. No desktop o globo é o fundo da
+ * seção (imagem, com o vídeo em laço por cima); no celular fica em faixa acima do texto.
+ */
 export function Hero() {
   const h = home.hero;
   return (
-    <section
-      data-tom="carvao"
-      className="gutter text-fg relative overflow-hidden bg-(--bg) bg-[radial-gradient(circle_at_73%_41%,rgba(0,230,118,0.16)_0%,rgba(0,230,118,0)_38%)]"
-    >
-      <div aria-hidden="true" className="grade pointer-events-none absolute inset-0" />
-      <div className="container-site relative grid items-center md:min-h-[680px] md:grid-cols-2">
-        <div className="relative z-[2] pt-5 pb-[70px] md:py-[70px]">
+    <Section tom="noite" espaco="nenhum" className="border-line isolate overflow-hidden border-b">
+      <div className="relative -z-10 -mx-[6vw] h-[40svh] min-h-[260px] md:absolute md:inset-0 md:mx-0 md:h-auto md:min-h-0">
+        <CenaFundo base="globo" prioridade className="size-full object-cover md:object-[72%_50%]" />
+        <VideoFundo
+          base="/cenas/globo"
+          className="absolute inset-0 hidden size-full object-cover object-[72%_50%] md:block"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[linear-gradient(to_top,var(--bg)_3%,transparent_50%)] md:bg-[linear-gradient(90deg,var(--bg)_16%,color-mix(in_srgb,var(--bg)_60%,transparent)_46%,transparent_68%),linear-gradient(to_top,var(--bg),transparent_24%)]"
+        />
+      </div>
+      <div className="container-site relative flex flex-col justify-center pb-[70px] md:min-h-[min(820px,calc(100svh-72px))] md:py-[100px]">
+        <div className="max-w-[760px]">
           <p className="eyebrow text-verde mb-6 flex items-center gap-[9px]">
             <span className="bg-verde-vivo inline-block size-[7px] rounded-full shadow-[0_0_12px_#00e676]" />
             {h.eyebrow}
           </p>
-          <h1 className="mb-[30px] text-[clamp(38px,4.4vw,64px)] leading-[1.04] font-bold tracking-[-0.035em]">
+          <h1 className="mb-[30px] text-[clamp(44px,6.2vw,96px)] leading-[0.98] font-bold tracking-[-0.04em]">
             <Linhas itens={h.titulo} />
           </h1>
-          <p className="text-fg-2 max-w-[550px] text-[18px] leading-[1.75]">{h.lead}</p>
+          <p className="text-fg-2 max-w-[560px] text-[clamp(18px,1.6vw,21px)] leading-[1.6]">{h.lead}</p>
           <div className="mt-[35px] flex flex-wrap gap-3">
-            <Botao href="/ai-score/" origem="ai-score-hero">
-              {h.ctaPrimario}
+            <Botao href={h.ctaPrimario.href} origem="formacoes-hero">
+              {h.ctaPrimario.label}
             </Botao>
-            <Botao href={h.ctaSecundario.href} variante="secundario" seta="↓">
-              {h.ctaSecundario.label}
+            <Botao href={waGeral()} variante="secundario" origem="hero">
+              {h.ctaSecundario}
             </Botao>
           </div>
+          <ul className="text-fg mt-[45px] flex flex-wrap gap-x-7 gap-y-3 text-[12px] font-semibold tracking-[.12em] uppercase">
+            {h.pilulas.map((p) => (
+              <li key={p} className="flex items-center gap-2.5">
+                <span aria-hidden="true" className="bg-verde-vivo inline-block size-[5px] rounded-full" />
+                {p}
+              </li>
+            ))}
+          </ul>
         </div>
-        <Orbitas />
       </div>
-    </section>
+    </Section>
   );
 }

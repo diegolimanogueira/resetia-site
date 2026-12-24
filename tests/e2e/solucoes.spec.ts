@@ -8,15 +8,15 @@ const linkDaSolucao = (page: import("@playwright/test").Page, nome: string) =>
   page.getByRole("link").filter({ has: page.getByRole("heading", { name: nome, exact: true }) });
 
 test.describe("Soluções", () => {
-  test("a página de soluções e a home listam as cinco, cada uma levando à sua landing page", async ({ page }) => {
-    for (const caminho of ["/solucoes/", "/"]) {
-      await page.goto(caminho);
-      const escopo = caminho === "/" ? page.locator("#solucoes") : page.locator("main");
-      for (const s of solucoes.lista) {
-        const link = escopo.getByRole("link").filter({ has: page.getByRole("heading", { name: s.nome, exact: true }) });
-        await expect(link, `${caminho} ${s.slug}`).toHaveCount(1);
-        await expect(link).toHaveAttribute("href", `/solucoes/${s.slug}/`);
-      }
+  test("a página Para empresas lista as cinco soluções, cada uma levando à sua landing page", async ({ page }) => {
+    await page.goto("/solucoes/");
+    for (const s of solucoes.lista) {
+      const link = page
+        .locator("main")
+        .getByRole("link")
+        .filter({ has: page.getByRole("heading", { name: s.nome, exact: true }) });
+      await expect(link, s.slug).toHaveCount(1);
+      await expect(link).toHaveAttribute("href", `/solucoes/${s.slug}/`);
     }
     const s = solucoes.lista[2];
     await linkDaSolucao(page, s.nome).first().click();

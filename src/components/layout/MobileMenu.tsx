@@ -34,7 +34,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
         aria-expanded={aberto}
         aria-controls="menu-mobile"
         onClick={() => setAberto((v) => !v)}
-        className="text-verde -mr-2 inline-flex h-11 w-11 cursor-pointer items-center justify-center lg:hidden"
+        className="text-verde -mr-2 inline-flex h-11 w-11 cursor-pointer items-center justify-center min-[1100px]:hidden"
       >
         <svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor">
           {aberto ? (
@@ -47,7 +47,7 @@ export function MobileMenu({ pathname }: { pathname: string }) {
       <div
         id="menu-mobile"
         hidden={!aberto}
-        className="gutter border-line bg-fundo absolute inset-x-0 top-[72px] max-h-[calc(100dvh-72px)] overflow-y-auto border-b pt-2 pb-7 lg:hidden"
+        className="gutter border-line bg-fundo absolute inset-x-0 top-[72px] max-h-[calc(100dvh-72px)] overflow-y-auto border-b pt-2 pb-7 min-[1100px]:hidden"
       >
         <nav aria-label="Menu" className="flex flex-col">
           {nav.map((l) => {

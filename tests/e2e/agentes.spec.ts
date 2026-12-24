@@ -35,11 +35,4 @@ test.describe("Catálogo de agentes", () => {
     await page.goto("/agentes-de-ia/?area=financeiro");
     await expect(page.locator("[data-agente]")).toHaveCount(total);
   });
-
-  test("a home leva ao catálogo já filtrado pela área", async ({ page }) => {
-    await page.goto("/");
-    await page.locator("#areas").getByRole("link").nth(2).click();
-    await expect(page).toHaveURL(/\/agentes-de-ia\/\?area=customer-success$/);
-    await expect(page.locator("[data-agente]")).toHaveCount(daArea("customer-success"));
-  });
 });

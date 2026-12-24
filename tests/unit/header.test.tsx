@@ -23,21 +23,32 @@ describe("Header", () => {
     }
   });
 
-  it("tem as cinco páginas e o RESET AI Score como último item", () => {
+  it("tem as seis páginas e o RESET AI Score como último item", () => {
     renderHeader("/");
     const links = Array.from(principal().querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/", "/solucoes", "/agentes-de-ia", "/tecnologias", "/sobre", "/ai-score"]);
+    expect(links).toEqual([
+      "/formacoes",
+      "/solucoes",
+      "/agentes-de-ia",
+      "/mentorias",
+      "/agenda",
+      "/sobre",
+      "/ai-score",
+    ]);
   });
 
   it("marca a página ativa, inclusive em subpáginas e com barra final", () => {
     renderHeader("/solucoes/agent-factory/");
     expect(principal().querySelector("a[href='/solucoes']")!.getAttribute("aria-current")).toBe("true");
-    expect(principal().querySelector("a[href='/']")!.getAttribute("aria-current")).toBeNull();
+    expect(principal().querySelector("a[href='/formacoes']")!.getAttribute("aria-current")).toBeNull();
   });
 
-  it("Início só fica ativo na home", () => {
-    renderHeader("/");
-    expect(principal().querySelector("a[href='/']")!.getAttribute("aria-current")).toBe("page");
+  it("na home nenhum item do menu fica ativo; numa formação, Formações fica", () => {
+    const { unmount } = renderHeader("/");
+    expect(principal().querySelectorAll("[aria-current]")).toHaveLength(0);
+    unmount();
+    renderHeader("/formacoes/ia-para-lideres/");
+    expect(principal().querySelector("a[href='/formacoes']")!.getAttribute("aria-current")).toBe("true");
   });
 
   it("o menu do celular abre e fecha pelo botão e pelo Esc", () => {
