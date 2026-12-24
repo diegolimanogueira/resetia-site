@@ -15,8 +15,6 @@ export interface Passo {
 export interface Pergunta {
   pergunta: string;
   resposta: string;
-  /** Fica só na página de Soluções; a home mostra uma lista mais curta. */
-  foraDaHome?: true;
 }
 
 export type Ferramenta = "spotlite" | "fluxa";
@@ -33,6 +31,12 @@ export type IconeId =
   | "marketing"
   | "vendas"
   | "customer-success";
+
+/**
+ * Cenas da direção de arte de 2027 (public/cenas), geradas por IA: peões de vidro são pessoas, cubos verdes são
+ * agentes. O conteúdo escolhe pela chave; o mapa com o texto alternativo fica em components/ui/cena.tsx.
+ */
+export type CenaId = "lideres" | "champions" | "agentes" | "mentoria" | "brasil" | "sala" | "camadas";
 
 /** Títulos são linhas; trechos entre *asteriscos* ficam em destaque verde. */
 export interface CtaFinal {

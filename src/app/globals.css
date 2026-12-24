@@ -268,3 +268,7 @@
     display: none;
   }
 }
+/* Cenas (public/cenas): a borda da imagem some no fundo escuro, sem moldura. */
+@utility cena-fundir {
+  mask-image: radial-gradient(ellipse 72% 72% at 50% 50%, #000 48%, transparent 100%);
+}

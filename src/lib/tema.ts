@@ -1,8 +1,9 @@
 /**
- * Tema do site. "claro" (neutro, com o fecho em carvão) desde 29/10; "escuro" é o reset360 de antes. Vai como
- * data-tema no <html> e troca os tokens em globals.css, a logo, o ícone do hero e o tom do CTA final.
+ * Tema do site. "claro" (neutro) desde 29/10: tons claros são a base e o carvão é o segundo tom, nas seções com
+ * cena (tom "noite"), no fecho e no rodapé. "escuro" é o site todo em carvão e segue funcionando. Vai como
+ * data-tema no <html> e troca os tokens em globals.css, a logo e o tom do CTA final.
  */
-export const tema: "claro" | "escuro" = "claro";
+export const tema = "claro" as "claro" | "escuro";
 
 /** Sufixo dos arquivos da marca em public/brand: "-light" é a versão para fundo claro. */
 export const varianteMarca = tema === "claro" ? "light" : "dark";

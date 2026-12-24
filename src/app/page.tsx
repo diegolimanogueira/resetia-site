@@ -1,15 +1,20 @@
 import type { Metadata } from "next";
-import { Areas } from "@/components/sections/home/Areas";
+import { Agenda } from "@/components/sections/home/Agenda";
+import { Dores } from "@/components/sections/home/Dores";
+import { Fecho } from "@/components/sections/home/Fecho";
+import { Formacoes } from "@/components/sections/home/Formacoes";
 import { Hero } from "@/components/sections/home/Hero";
-import { Problema } from "@/components/sections/home/Problema";
+import { MentoriasPalestra } from "@/components/sections/home/MentoriasPalestra";
+import { Produto } from "@/components/sections/home/Produto";
 import { Prova } from "@/components/sections/home/Prova";
-import { QuemSomos } from "@/components/sections/home/QuemSomos";
+import { QuemConduz } from "@/components/sections/home/QuemConduz";
+import { SimuladorHome } from "@/components/sections/home/SimuladorHome";
 import { Scan } from "@/components/sections/home/Scan";
-import { Solucoes } from "@/components/sections/home/Solucoes";
-import { CtaFinal } from "@/components/sections/shared/CtaFinal";
+import { Camadas } from "@/components/sections/shared/Camadas";
+import { Formatos } from "@/components/sections/shared/Formatos";
 import { Perguntas } from "@/components/sections/shared/Perguntas";
+import { formacoes } from "@/content/formacoes";
 import { seo } from "@/content/site";
-import { ctaPadrao, perguntasHome, solucoes } from "@/content/solucoes";
 
 export const metadata: Metadata = {
   title: seo.home.title,
@@ -18,22 +23,29 @@ export const metadata: Metadata = {
 };
 
 /**
- * Jornada da home (enxugada em 18/11): entender a Reset, com as logos de alguns clientes logo abaixo →
- * reconhecer o problema → ver as cinco soluções → ver exemplos por área → descobrir o AI Score (ou falar com
- * um especialista).
+ * Jornada da home de 2027: a bandeira (liderar pessoas e agentes de IA) → quem já passou pela Reset → as duas
+ * dores → as três camadas da oferta → o simulador de automações (um processo) → as formações → os formatos → a agenda prevista →
+ * mentorias e palestra → o produto digital → quem conduz → AI Score para quem não sabe por onde começar →
+ * perguntas → lista de espera.
  */
 export default function Home() {
+  const p = formacoes.perguntas;
   return (
     <main data-tom="carvao" className="text-fg bg-(--bg)">
       <Hero />
       <Prova />
-      <Problema />
-      <Solucoes />
-      <Areas />
+      <Dores />
+      <Camadas />
+      <SimuladorHome />
+      <Formacoes />
+      <Formatos tom="carvao" origem="home" />
+      <Agenda />
+      <MentoriasPalestra />
+      <Produto />
+      <QuemConduz />
       <Scan />
-      <QuemSomos />
-      <Perguntas kicker={solucoes.perguntas.kicker} titulo={solucoes.perguntas.titulo} itens={perguntasHome} />
-      <CtaFinal cta={ctaPadrao} origem="final" />
+      <Perguntas kicker={p.kicker} titulo={p.titulo} itens={p.itens} tom="escuro" />
+      <Fecho />
     </main>
   );
 }

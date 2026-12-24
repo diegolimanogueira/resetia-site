@@ -8,10 +8,10 @@ export const site = {
   dominio: "https://www.resetia.com.br",
   /** A logo traz o slogan escrito; o alt repete o que está na imagem. */
   logoAlt: "Reset IA — IA sem hype. Resultado na prática.",
-  whatsapp: "5519997817355",
-  whatsappFormatado: "+55 19 99781-7355",
+  whatsapp: "5511916170606",
+  whatsappFormatado: "+55 11 91617-0606",
   mensagens: {
-    geral: "Olá! Quero conhecer as soluções da Reset 360.",
+    geral: "Olá! Conheci a Reset IA pelo site e quero conversar.",
     /**
      * Análise Estratégica RESET: todo botão "Falar com um especialista" abre o WhatsApp com esta mensagem.
      * Na tela de resultado do AI Score a mensagem leva a nota e as lacunas (ver resultadoTextos.mensagem).
@@ -52,11 +52,12 @@ export const site = {
   barraMobile: "Falar no WhatsApp",
 } as const;
 
+/** Menu de 2027: o que a Reset oferece, para quem e quando. A logo leva à home. */
 export const nav: Link[] = [
-  { label: "Início", href: "/" },
-  { label: "Soluções", href: "/solucoes" },
-  { label: "Agentes de IA", href: "/agentes-de-ia" },
-  { label: "Tecnologias", href: "/tecnologias" },
+  { label: "Formações", href: "/formacoes" },
+  { label: "Para empresas", href: "/solucoes" },
+  { label: "Mentorias", href: "/mentorias" },
+  { label: "Agenda 2027", href: "/agenda" },
   { label: "Sobre a Reset", href: "/sobre" },
 ];
 
@@ -68,13 +69,15 @@ export const rotaAtiva = (caminho: string, href: string) =>
   href === "/" ? caminho === "/" : caminho === href || caminho.startsWith(`${href}/`);
 
 export const footer = {
-  frase: ["Um novo jeito de trabalhar.", "Uma nova forma de crescer."],
-  solucoes: { titulo: "Soluções" },
+  frase: ["Especialista em Claude para negócios.", "Forma líderes e Champions."],
+  formacoes: { titulo: "Formações" },
+  solucoes: { titulo: "Para empresas" },
   explore: {
     titulo: "Explore",
     links: [
-      { label: "Agentes de IA", href: "/agentes-de-ia" },
-      { label: "Tecnologias", href: "/tecnologias" },
+      { label: "Mentorias", href: "/mentorias" },
+      { label: "Agenda 2027", href: "/agenda" },
+      { label: "Simulador de automações", href: "/simulador" },
       { label: "Sobre a Reset", href: "/sobre" },
       { label: "RESET AI Score", href: "/ai-score" },
       { label: "Análise Estratégica", href: "/diagnostico-gratuito" },
@@ -95,14 +98,14 @@ export const footer = {
 
 export const seo = {
   home: {
-    title: "IA aplicada a Marketing, Vendas e CS | Reset IA",
+    title: "Lidere pessoas e agentes de IA | Reset IA",
     description:
-      "Transformação de negócios com IA: líderes preparados, processos redesenhados e agentes inteligentes para Marketing, Vendas e Customer Success.",
+      "Especialista em Claude para negócios: a Reset IA forma líderes e Champions e deixa a IA rodando na empresa, com resultado medido. Veja as formações de 2027.",
   },
   solucoes: {
-    title: "Soluções RESET 360: cinco frentes de transformação | Reset IA",
+    title: "Para empresas: liderança, time e agentes em produção | Reset IA",
     description:
-      "AI Champions, Processos com IA, Agent Factory, Governance e Performance: contrate uma solução ou combine as cinco em um programa de transformação.",
+      "Uma oferta em três camadas: a liderança decide com IA, o time constrói as soluções e os agentes seguem em produção, com indicador acompanhado.",
   },
   agentes: {
     title: "Agentes de IA para Marketing, Vendas e CS | Reset IA",
@@ -117,7 +120,7 @@ export const seo = {
   sobre: {
     title: "Sobre a Reset: Élida Almeida e Diego Nogueira | Reset IA",
     description:
-      "Visão de negócio e tecnologia: conheça Élida Almeida, co-founder e CEO, e Diego Nogueira, co-founder e CTO da Reset IA.",
+      "Quem está por trás da Reset IA: Élida Almeida, co-founder e CEO, e Diego Nogueira, co-founder e CTO, à frente das formações de líderes e Champions.",
   },
   diagnostico: {
     title: "Análise Estratégica RESET: IA com especialistas | Reset IA",

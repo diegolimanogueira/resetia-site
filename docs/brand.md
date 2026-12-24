@@ -63,11 +63,22 @@ Spotlite (`#FF7A45`, ponto) e Fluxa BPM (`#0B7A4F`) aparecem só como um ponto c
 
 ## Logo e ícone
 
-`public/brand/`: `logo-light` (header e o resto do site), `logo-dark` (rodapé em carvão), `icone-light` (WebP de 180px no núcleo das órbitas do hero e na imagem de compartilhamento), `icone-dark` (favicon e ícones PWA, sobre carvão). Hoje em PNG/WebP exportados do manual. **[FALTA]** SVGs oficiais. Favicon e ícones PWA gerados por `npm run images` (placeholder até o SVG chegar).
+`public/brand/`: `logo-light` (header e o resto do site), `logo-dark` (rodapé em carvão), `icone-dark` (favicon, ícones PWA e imagem de compartilhamento, sobre carvão), `icone-light` (fundo claro). Hoje em PNG/WebP exportados do manual. **[FALTA]** SVGs oficiais. Favicon e ícones PWA gerados por `npm run images` (placeholder até o SVG chegar).
+
+## Direção de arte de 2027: rede de pessoas e agentes
+
+Desde 24/12/2026 o site usa ilustrações e vídeos gerados por IA, a pedido do Diego ("mais tecnológico, um globo sendo conectado, nada abstrato"). A base continua clara (neutro) e o carvão é o segundo tom: aparece onde há cena (hero, três camadas, agenda, topo das páginas novas, fecho) e no rodapé. O Diego pediu essa hierarquia: "tons claros prioritários, os escuros secundários".
+
+- **Globo conectado** (`globo`): a Terra à noite, com rotas verdes. Abre a home, em imagem no celular e em vídeo em laço no desktop.
+- **Peões de vidro e cubos verdes**: peão é pessoa, cubo é agente de IA, linha verde é a ligação entre eles. `lideres` (o líder à frente do grupo), `champions` (o time construindo com cubos), `agentes` (cubos em ciclo, com uma pessoa conferindo), `mentoria` (duas pessoas e um agente), `camadas` (os três andares da oferta) e `rede` (fecho da home, também em vídeo).
+- **Mapa do Brasil** (`brasil`): ligação entre o Nordeste e o Sudeste, para a agenda. **Sala com globo** (`sala`): palestra e Para empresas.
+- Sempre sobre carvão (`tom="noite"`), sem moldura: a borda some no fundo (`cena-fundir`) ou a cena ocupa o topo de um card. O verde continua sendo o único acento.
+- São ilustrações: o rodapé avisa que as imagens foram geradas por IA. Nada de foto falsa de aula, rosto, tela de sistema ou marca de cliente.
+- Matrizes em `design/cenas` (JPG e MP4); `npm run images:cenas` gera AVIF, WebP e JPG e os vídeos em laço (WebM e MP4, sem som) em `public/cenas`. O vídeo só carrega no desktop, com movimento permitido e sem economia de dados.
 
 ## Imagens
 
-`diego` (Sobre, foto redonda no card do fundador; fonte em `design/fotos/`). O hero não usa foto: as órbitas são CSS. `porta.png` e `bussola.png`, do layout anterior, estão guardadas em `design/imagens/`.
+`diego` (Sobre e "Quem conduz" na home, foto redonda; fonte em `design/fotos/`). As órbitas em CSS do hero antigo saíram em 24/12. `porta.png` e `bussola.png`, do layout anterior, estão guardadas em `design/imagens/`.
 
 ## Impressão (relatório do RESET AI Score)
 

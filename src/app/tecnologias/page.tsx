@@ -14,6 +14,8 @@ export const metadata: Metadata = {
   title: seo.tecnologias.title,
   description: seo.tecnologias.description,
   alternates: { canonical: "/tecnologias/" },
+  // Fora do menu e do sitemap desde o site de 2027: a página segue no ar para quem tem o link.
+  robots: { index: false, follow: true },
 };
 
 const ordem: Ferramenta[] = ["spotlite", "fluxa"];

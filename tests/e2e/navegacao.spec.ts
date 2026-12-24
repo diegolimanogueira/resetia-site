@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { semMarcas } from "@/components/ui/linhas";
+import { formacoes } from "@/content/formacoes";
 import { navDiagnostico, site } from "@/content/site";
 import { sobre } from "@/content/sobre";
 import { linksNav, rotas } from "./rotas";
@@ -10,15 +11,17 @@ test.describe("navegação", () => {
     isMobile,
   }) => {
     test.skip(isMobile, "nav desktop");
-    await page.goto("/agentes-de-ia/");
+    await page.goto("/mentorias/");
     const nav = page.getByRole("navigation", { name: "Principal" });
     for (const l of linksNav) await expect(nav.getByRole("link", { name: l.label, exact: true })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Agentes de IA" })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: "Início" })).not.toHaveAttribute("aria-current", /.*/);
+    await expect(nav.getByRole("link", { name: "Mentorias" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Formações" })).not.toHaveAttribute("aria-current", /.*/);
     await nav.getByRole("link", { name: navDiagnostico.label }).click();
     await expect(page).toHaveURL(/\/ai-score\/$/);
-    await nav.getByRole("link", { name: "Soluções" }).click();
+    await nav.getByRole("link", { name: "Para empresas" }).click();
     await expect(page).toHaveURL(/\/solucoes\/$/);
+    await nav.getByRole("link", { name: "Agenda 2027" }).click();
+    await expect(page).toHaveURL(/\/agenda\/$/);
     await page.getByRole("link", { name: site.nome, exact: true }).click();
     await expect(page).toHaveURL(/\/$/);
   });
@@ -55,14 +58,12 @@ test.describe("navegação", () => {
     );
   });
 
-  test("botão secundário do hero leva às soluções da home", async ({ page }) => {
+  test("o botão principal do hero leva às formações, e cada formação tem a própria página", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("link", { name: "Conhecer nossas soluções" }).click();
-    await expect(page).toHaveURL(/#solucoes$/);
-    await expect
-      .poll(async () => page.evaluate(() => document.querySelector("#solucoes")!.getBoundingClientRect().top), {
-        timeout: 5_000,
-      })
-      .toBeLessThan(120);
+    await page.locator("a[data-cta='formacoes-hero']").click();
+    await expect(page).toHaveURL(/\/formacoes\/$/);
+    await page.getByRole("link", { name: formacoes.rotulos.conhecer }).first().click();
+    await expect(page).toHaveURL(/\/formacoes\/ia-para-lideres\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("IA para Líderes");
   });
 });

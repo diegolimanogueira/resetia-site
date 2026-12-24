@@ -2,14 +2,18 @@ import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { agentes, areas, categoriasAgentes, consolidacao } from "@/content/agentes";
 import { aiScore } from "@/content/ai-score";
+import { agenda } from "@/content/agenda";
 import { clientes } from "@/content/clientes";
 import * as questionario from "@/content/ai-score-questionario";
 import { diagnostico } from "@/content/diagnostico";
+import { formacaoPorSlug, formacoes, formacoesComPagina, formatos, mensagemFormacao } from "@/content/formacoes";
 import { home } from "@/content/home";
+import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias";
 import { privacidade } from "@/content/privacidade";
+import { modelos, simulador } from "@/content/simulador";
 import { FALTA, footer, movidas, nav, navDiagnostico, rotaAtiva, seo, site } from "@/content/site";
 import { sobre } from "@/content/sobre";
-import { ctaPadrao, perguntas, perguntasHome, seoSolucao, solucaoPorSlug, solucoes } from "@/content/solucoes";
+import { ctaPadrao, perguntas, seoSolucao, solucaoPorSlug, solucoes } from "@/content/solucoes";
 import { ferramentas, tecnologias } from "@/content/tecnologias";
 
 describe("conteúdo do site (reestruturação RESET 360)", () => {
@@ -78,11 +82,19 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
         a.id,
       ).toHaveLength(10);
     expect(new Set(agentes.lista.map((a) => a.nome)).size).toBe(30);
-    expect(home.areas.itens.map((i) => i.area)).toEqual(areas.map((a) => a.id));
   });
 
-  it("navegação: Início, Soluções, Agentes de IA, Tecnologias, Sobre a Reset e o botão do AI Score", () => {
-    expect(nav.map((l) => l.label)).toEqual(["Início", "Soluções", "Agentes de IA", "Tecnologias", "Sobre a Reset"]);
+  it("navegação de 2027: Formações, Para empresas, Mentorias, Agenda 2027, Sobre a Reset e o botão do AI Score", () => {
+    expect(nav.map((l) => [l.label, l.href])).toEqual([
+      ["Formações", "/formacoes"],
+      ["Para empresas", "/solucoes"],
+      ["Mentorias", "/mentorias"],
+      ["Agenda 2027", "/agenda"],
+      ["Sobre a Reset", "/sobre"],
+    ]);
+    // O catálogo de agentes e as tecnologias saíram do menu e do rodapé (as páginas seguem no ar, sem indexação).
+    expect(JSON.stringify({ nav, footer })).not.toMatch(/agentes-de-ia|tecnologias/);
+    expect(rotaAtiva("/formacoes/ia-para-lideres", "/formacoes")).toBe(true);
     expect(navDiagnostico).toEqual({ label: "Descubra seu AI Score", href: "/ai-score" });
     expect(footer.explore.links.map((l) => l.href)).toEqual(
       expect.arrayContaining(["/ai-score", "/diagnostico-gratuito"]),
@@ -99,11 +111,12 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(movidas.tecnologias.link.href).toBe("/tecnologias/");
   });
 
-  it("AI Score como porta de entrada; Análise Estratégica no WhatsApp como segundo caminho", () => {
+  it("AI Score para quem não sabe por onde começar; Análise Estratégica no WhatsApp como segundo caminho", () => {
     expect(site.ctaAiScore).toBe("Descobrir meu AI Score");
     expect(site.ctaDiagnostico).toBe("Falar com um especialista");
     expect(site.mensagens.diagnostico).toMatch(/Análise Estratégica RESET/);
-    expect(home.hero.ctaPrimario).toBe(site.ctaAiScore);
+    expect(home.hero.ctaPrimario.href).toBe("/formacoes/");
+    expect(home.scan.kicker).toBe("RESET AI Score");
     expect(ctaPadrao.botao).toBe(site.ctaAiScore);
     expect(diagnostico.hero.kicker).toBe("Análise Estratégica RESET");
     expect(diagnostico.avaliamos.itens).toHaveLength(6);
@@ -125,8 +138,25 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
   it("títulos marcam o destaque com *…* em pares", () => {
     const titulos = [
       home.hero.titulo,
-      home.solucoes.titulo,
+      home.dores.titulo,
+      home.camadas.titulo,
+      home.formacoes.titulo,
+      home.produto.titulo,
+      home.quemConduz.titulo,
       home.scan.titulo,
+      home.cta.titulo,
+      formacoes.hero.titulo,
+      formacoes.formatos.titulo,
+      formacoes.cta.titulo,
+      mentorias.hero.titulo,
+      mentorias.cta.titulo,
+      agenda.hero.titulo,
+      agenda.home.titulo,
+      agenda.cta.titulo,
+      simulador.hero.titulo,
+      simulador.home.titulo,
+      simulador.cta.titulo,
+      solucoes.hero.titulo,
       ctaPadrao.titulo,
       diagnostico.hero.titulo,
       sobre.fechamento.titulo,
@@ -164,7 +194,15 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
   });
 
   it("títulos e descrições cabem nos limites de SEO, inclusive nas cinco soluções", () => {
-    const metas = [...Object.entries(seo), ...solucoes.lista.map((s) => [s.slug, seoSolucao(s)] as const)];
+    const metas = [
+      ...Object.entries(seo),
+      ...solucoes.lista.map((s) => [s.slug, seoSolucao(s)] as const),
+      ["formacoes", formacoes.seo] as const,
+      ["mentorias", mentorias.seo] as const,
+      ["agenda", agenda.seo] as const,
+      ["simulador", simulador.seo] as const,
+      ...formacoesComPagina.map((f) => [f.slug, f.seo!] as const),
+    ];
     for (const [pagina, meta] of metas) {
       expect(meta.title.length, `${pagina}.title`).toBeLessThanOrEqual(70);
       if ("description" in meta) {
@@ -177,6 +215,9 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
   it("não há pendências [FALTA] visíveis; FAQ e política de privacidade completas", () => {
     const tudo = JSON.stringify({
       home,
+      formacoes,
+      mentorias,
+      agenda,
       solucoes,
       agentes,
       ferramentas,
@@ -195,6 +236,8 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
   it("não há métricas, depoimentos ou promessas de economia inventados", () => {
     const tudo = JSON.stringify({
       home,
+      mentorias,
+      agenda,
       solucoes,
       agentes,
       consolidacao,
@@ -242,15 +285,28 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     );
   });
 
-  it("home enxuta: cinco perguntas, sem a das tecnologias, e cada card de solução explica o que a empresa recebe", () => {
-    expect(perguntasHome).toHaveLength(5);
+  it("a home de 2027 tem as seções do plano e cada card de solução explica o que a empresa recebe", () => {
     expect(perguntas).toHaveLength(7);
-    expect(JSON.stringify(perguntasHome)).not.toMatch(/Spotlite|Fluxa/);
     for (const s of solucoes.lista) {
       expect(s.descricao[0], s.slug).toMatch(/^(Formamos|Redesenhamos|Criamos|Estruturamos|Transformamos) /);
       expect(s.descricao[0].length, s.slug).toBeLessThanOrEqual(140);
     }
-    expect(Object.keys(home)).toEqual(["hero", "prova", "problema", "solucoes", "areas", "scan", "quemSomos"]);
+    expect(Object.keys(home)).toEqual([
+      "hero",
+      "prova",
+      "dores",
+      "camadas",
+      "formacoes",
+      "mentorias",
+      "palestra",
+      "produto",
+      "quemConduz",
+      "scan",
+      "cta",
+      "avisoImagens",
+    ]);
+    expect(home.camadas.itens.map((c) => c.nome)).toEqual(["Liderança", "Time", "Operação"]);
+    expect(JSON.stringify(home)).not.toMatch(/Spotlite|Fluxa/);
   });
 
   it("clientes: cinco empresas com logo publicada e o que cada uma fez, na ordem informada pelo Diego", () => {
@@ -270,5 +326,110 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(new Set(clientes.lista.map((c) => c.id)).size).toBe(5);
     const comDiagnostico = clientes.lista.filter((c) => c.entregas.includes(clientes.diagnostico)).map((c) => c.id);
     expect(comDiagnostico).toEqual(["fortes-tecnologia", "fortespay", "somapay"]);
+  });
+
+  it("formações de 2027: seis títulos em três prateleiras, três com página própria", () => {
+    expect(formacoes.lista.map((f) => [f.slug, f.prateleira])).toEqual([
+      ["ia-para-lideres", "carro-chefe"],
+      ["champions-de-ia", "carro-chefe"],
+      ["agentes-de-ia-na-pratica", "porta-de-entrada"],
+      ["letramento-em-ia-por-area", "sob-demanda"],
+      ["governanca-e-uso-seguro-de-ia", "sob-demanda"],
+      ["projetos-e-processos-com-ia", "sob-demanda"],
+    ]);
+    expect(formacoesComPagina.map((f) => f.slug)).toEqual([
+      "ia-para-lideres",
+      "champions-de-ia",
+      "agentes-de-ia-na-pratica",
+    ]);
+    for (const f of formacoes.lista) {
+      expect(f.temas.length, f.slug).toBeGreaterThanOrEqual(5);
+      expect(f.ofertas.length, f.slug).toBeGreaterThan(0);
+      expect(f.leva.length, f.slug).toBeGreaterThan(20);
+      expect(existsSync(`public/cenas/${f.cena}.avif`), f.cena).toBe(true);
+    }
+    for (const f of formacoesComPagina) expect(f.dor, f.slug).toBeTruthy();
+    // Nenhum slug pode ser prefixo de outro: o data-cta das listas de espera é lido pelo prefixo.
+    const slugs = formacoes.lista.map((f) => f.slug);
+    for (const a of slugs) for (const b of slugs) if (a !== b) expect(b.startsWith(a), `${a} / ${b}`).toBe(false);
+  });
+
+  it("nenhum valor no site: preço é combinado na conversa (decisão do Diego em 24/12/2026)", () => {
+    const tudo = JSON.stringify({ home, formacoes, formatos, mentorias, agenda, solucoes, sobre, footer, simulador });
+    expect(tudo).not.toMatch(/R\$/);
+    expect(tudo).not.toMatch(/\d+ reais/i);
+    for (const f of Object.values(formatos)) expect(Object.keys(f).sort()).toEqual(["cta", "nome", "resumo", "texto"]);
+    expect(formacoes.perguntas.itens.map((p) => p.pergunta)).toContain("Quanto custa?");
+  });
+
+  it("agenda de 2027: tudo é previsão, sem dia marcado, e cada item aponta para uma formação ou mentoria real", () => {
+    expect(agenda.itens.length).toBeGreaterThanOrEqual(10);
+    for (const item of agenda.itens) {
+      expect(item.status, item.nome).toBe("previsao");
+      expect(item.mes, item.nome).toMatch(/^[A-Z][a-zç]+$/);
+      if ("mentoria" in item) {
+        expect(mentoriaPorId(item.mentoria)?.nome, item.nome).toBe(item.nome);
+      } else {
+        const f = formacaoPorSlug(item.formacao);
+        expect(f?.nome, item.nome).toBe(item.nome);
+        expect(
+          f?.ofertas.map((o) => o.formato),
+          item.nome,
+        ).toContain(item.formato);
+      }
+    }
+    expect(agenda.aviso).toMatch(/previsão/);
+    expect(JSON.stringify(agenda)).not.toMatch(/\d{1,2}\/\d{1,2}|dia \d/);
+  });
+
+  it("mentorias: quatro tipos, sem preço, e a mensagem do WhatsApp leva as cinco perguntas", () => {
+    expect(mentorias.lista.map((m) => m.id)).toEqual([
+      "executiva",
+      "grupo-lideres",
+      "projeto-champions",
+      "consultores",
+    ]);
+    const mensagem = mensagemMentoria(mentorias.lista[0]);
+    expect(mensagem).toContain(mentorias.lista[0]!.nome);
+    for (const campo of ["Empresa:", "Cargo:", "Tamanho do time:", "O que quero resolver:", "Prazo:"])
+      expect(mensagem).toContain(campo);
+    expect(mentorias.comoFunciona.passos).toHaveLength(3);
+  });
+
+  it("lista de espera: cada formato tem a própria mensagem, com o nome da formação", () => {
+    const lideres = formacaoPorSlug("ia-para-lideres")!;
+    expect(mensagemFormacao(lideres, "turma-aberta")).toMatch(/lista de espera da turma aberta de IA para Líderes/);
+    expect(mensagemFormacao(lideres, "oficina")).toMatch(/oficina de sábado de IA para Líderes/);
+    expect(mensagemFormacao(lideres, "in-company")).toMatch(/para a minha empresa/);
+    expect(mensagemFormacao(lideres)).toMatch(/lista de espera de IA para Líderes/);
+    expect(site.whatsapp).toBe("5511916170606");
+  });
+
+  it("o que não vai para o site: valores internos, ementa por encontro e dados da Unimed CNU fora da bio", () => {
+    const tudo = JSON.stringify({ home, formacoes, mentorias, agenda, solucoes, footer });
+    expect(tudo).not.toMatch(/faturamento|R\$ \d+ mil|por hora/i);
+    // A Unimed CNU aparece só na bio do Diego (página Sobre) e nos três números de quem conduz.
+    expect(JSON.stringify({ formacoes, mentorias, agenda, solucoes, footer })).not.toMatch(/Unimed/);
+    expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["250", "+100", "+15"]);
+    expect(home.avisoImagens).toMatch(/geradas por IA/);
+  });
+
+  it("simulador: seis modelos de processo, cada um com o antes e o depois, e uma pessoa sempre no processo", () => {
+    expect(modelos.map((m) => m.id)).toEqual(["relatorio", "pedidos", "documentos", "propostas", "reunioes", "outro"]);
+    for (const m of modelos) {
+      expect(m.hoje, m.id).toHaveLength(4);
+      expect(m.comAgente, m.id).toHaveLength(4);
+      expect(
+        m.comAgente.some((p) => p.quem === "pessoa"),
+        m.id,
+      ).toBe(true);
+      expect(
+        m.comAgente.some((p) => p.quem === "agente"),
+        m.id,
+      ).toBe(true);
+      expect(m.vezes * m.minutos, m.id).toBeGreaterThan(0);
+    }
+    expect(simulador.resultado.aviso).toMatch(/estimativa/);
+    expect(JSON.stringify(simulador)).not.toMatch(/garant|R\$|%\s*de economia/i);
   });
 });

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { formacoesComPagina } from "@/content/formacoes";
 import { nav, navDiagnostico, seo, site } from "@/content/site";
 import { solucoes } from "@/content/solucoes";
 import { rotas } from "./rotas";
@@ -14,6 +15,8 @@ for (const rota of rotas) {
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", `${site.dominio}${rota.caminho}`);
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
     await expect(page.locator("h1")).toHaveCount(1);
+    // Catálogo de agentes e tecnologias saíram do menu em 2027: seguem no ar, sem indexação.
+    await expect(page.locator("meta[name='robots'][content*='noindex']")).toHaveCount(rota.semIndice ? 1 : 0);
 
     const og = (await page.locator("meta[property='og:image']").getAttribute("content"))!;
     expect(og).toMatch(/opengraph-image.*\.png/);
@@ -43,11 +46,19 @@ test("sitemap, robots e manifest", async ({ request, baseURL }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
   const xml = await sitemap.text();
-  for (const rota of rotas) expect(xml).toContain(`<loc>${site.dominio}${rota.caminho}</loc>`);
+  for (const rota of rotas) {
+    const loc = `<loc>${site.dominio}${rota.caminho}</loc>`;
+    if (rota.semIndice) expect(xml).not.toContain(loc);
+    else expect(xml).toContain(loc);
+  }
+  for (const f of formacoesComPagina) expect(xml).toContain(`<loc>${site.dominio}/formacoes/${f.slug}/</loc>`);
   for (const s of solucoes.lista) expect(xml).toContain(`<loc>${site.dominio}/solucoes/${s.slug}/</loc>`);
-  // home + quatro páginas da navegação + diagnóstico + AI Score + cinco soluções + privacidade; rotas antigas,
-  // o questionário, o resultado e o admin ficam fora.
-  expect(xml.match(/<url>/g)).toHaveLength(1 + (nav.length - 1) + 1 + 1 + solucoes.lista.length + 1);
+  // home + cinco páginas da navegação + três formações + simulador + diagnóstico + AI Score + cinco soluções +
+  // privacidade;
+  // rotas antigas, o questionário, o resultado e o admin ficam fora.
+  expect(xml.match(/<url>/g)).toHaveLength(
+    1 + nav.length + formacoesComPagina.length + 1 + 1 + 1 + solucoes.lista.length + 1,
+  );
   for (const fora of ["/ai-score/avaliacao/", "/ai-score/resultado/", "/admin/"]) expect(xml).not.toContain(fora);
   expect(xml).toContain(`<loc>${site.dominio}${navDiagnostico.href}/</loc>`);
   for (const antiga of ["/produtos/", "/spotlite/", "/agentes/</loc>", "/solucoes/scan/", "/solucoes/workshops/", "#"])
