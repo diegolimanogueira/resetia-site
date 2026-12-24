@@ -183,18 +183,18 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     for (const t of titulos) expect((t.match(/\*/g) ?? []).length % 2, t).toBe(0);
   });
 
-  it("Sobre apresenta Élida (CEO) e Diego (CTO) com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
+  it("Sobre apresenta Diego (CEO e CAIO) e Élida com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
     expect(sobre.fundadores.pessoas.map((p) => [p.nome, p.cargo])).toEqual([
-      ["Élida Almeida", "Co-founder & CEO"],
-      ["Diego Nogueira", "Co-founder & CTO"],
+      ["Diego Nogueira", "Co-founder, CEO & CAIO"],
+      ["Élida Almeida", "Co-founder"],
     ]);
     for (const p of sobre.fundadores.pessoas) {
       expect(p.descricao.length, p.nome).toBeGreaterThan(80);
       expect(p.link.href).toMatch(/^https:\/\/www\.linkedin\.com\/in\//);
     }
     expect(sobre.fundadores.pessoas.map((p) => ("foto" in p ? p.foto?.base : undefined))).toEqual([
-      "/brand/elida",
       "/brand/diego",
+      "/brand/elida",
     ]);
     expect(footer.legal).not.toMatch(/CNPJ/);
   });
@@ -439,10 +439,10 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     ]);
     const entregas = JSON.stringify(home.entregas);
     for (const empresa of [...home.prova.empresas, "Fortes", "Unimed", "CNU"]) expect(entregas).not.toContain(empresa);
-    // A home apresenta os dois fundadores, com foto: a Élida e o Diego.
+    // A home apresenta os dois fundadores, com foto: primeiro o Diego, depois a Élida.
     expect(sobre.fundadores.pessoas.map((p) => [p.nome, Boolean(p.foto)])).toEqual([
-      ["Élida Almeida", true],
       ["Diego Nogueira", true],
+      ["Élida Almeida", true],
     ]);
     expect(home.avisoImagens).toMatch(/geradas por IA/);
   });

@@ -6,7 +6,7 @@ import { home } from "@/content/home";
 import { sobre } from "@/content/sobre";
 
 /**
- * Quem está por trás da Reset: a Élida e o Diego lado a lado, com foto, cargo e a bio da página Sobre. Abaixo, os
+ * Quem está por trás da Reset: o Diego e a Élida lado a lado, com foto, cargo e a bio da página Sobre. Abaixo, os
  * três números da bio autorizada do Diego e o link para a página Sobre.
  */
 export function QuemConduz() {
