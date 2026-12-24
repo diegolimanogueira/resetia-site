@@ -78,7 +78,7 @@ Desde 24/12/2026 o site usa ilustrações e vídeos gerados por IA, a pedido do 
 
 ## Imagens
 
-`diego` (Sobre e "Quem conduz" na home, foto redonda; fonte em `design/fotos/`). As órbitas em CSS do hero antigo saíram em 24/12. `porta.png` e `bussola.png`, do layout anterior, estão guardadas em `design/imagens/`.
+`diego` (Sobre e "Quem está por trás" na home, foto redonda; fonte em `design/fotos/`). As órbitas em CSS do hero antigo saíram em 24/12. `porta.png` e `bussola.png`, do layout anterior, estão guardadas em `design/imagens/`.
 
 ## Impressão (relatório do RESET AI Score)
 

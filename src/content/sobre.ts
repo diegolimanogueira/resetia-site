@@ -43,23 +43,23 @@ export const sobre = {
     titulo: ["Visões complementares.", "*Uma só direção.*"],
     pessoas: [
       {
-        nome: site.fundadores.elida.nome,
-        cargo: site.fundadores.elida.cargo,
-        descricao:
-          "Especialista em marketing e crescimento, com experiência em estratégias de geração de demanda e receita. Atua na conexão entre marketing e negócios para impulsionar o crescimento das empresas.",
-        link: { label: "Ver LinkedIn", href: site.fundadores.elida.linkedin },
-        foto: { base: "/brand/elida", alt: "Élida Almeida, co-founder e CEO da Reset IA" },
-        monograma: "ÉA",
-      },
-      {
         nome: site.fundadores.diego.nome,
         cargo: site.fundadores.diego.cargo,
         /** Bio autorizada da fonte oficial de vendas (Unimed CNU só em bio, proposta e página de vendas). */
         descricao:
           "Founder da Reset IA, FDE (Forward Deployed Engineer) na Unimed CNU e especialista em IA para negócios. Está à frente, na Unimed CNU, dos programas Champions de IA, com 250 Champions, e IA para Líderes, com mais de 100 líderes. Tem mais de 15 anos em tecnologia.",
         link: { label: "Ver LinkedIn", href: site.fundadores.diego.linkedin },
-        foto: { base: "/brand/diego", alt: "Diego Nogueira, co-founder e CTO da Reset IA" },
+        foto: { base: "/brand/diego", alt: "Diego Nogueira, co-founder, CEO e CAIO da Reset IA" },
         monograma: "DN",
+      },
+      {
+        nome: site.fundadores.elida.nome,
+        cargo: site.fundadores.elida.cargo,
+        descricao:
+          "Especialista em marketing e crescimento, com experiência em estratégias de geração de demanda e receita. Atua na conexão entre marketing e negócios para impulsionar o crescimento das empresas.",
+        link: { label: "Ver LinkedIn", href: site.fundadores.elida.linkedin },
+        foto: { base: "/brand/elida", alt: "Élida Almeida, co-founder da Reset IA" },
+        monograma: "ÉA",
       },
     ] satisfies Fundador[],
   },

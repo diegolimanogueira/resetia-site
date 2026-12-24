@@ -1,7 +1,8 @@
 name: Atualizar snapshots visuais
 
 # Gera os baselines de regressão visual no Linux (mesmo ambiente do CI) e commita em tests/e2e/__screenshots__.
-# Rodar manualmente depois de uma mudança visual intencional. Localmente, o equivalente é `npm run e2e:baselines`
+# Regrava todas as imagens (--update-snapshots=all): no modo padrão, uma mudança abaixo da tolerância deixava o
+# baseline antigo e gastava a margem do teste. Rodar manualmente depois de uma mudança visual intencional. Localmente, o equivalente é `npm run e2e:baselines`
 # (usa a imagem Docker oficial do Playwright).
 on:
   workflow_dispatch:
@@ -25,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npx playwright test --project=reduced-motion --project=reduced-motion-mobile tests/e2e/visual.spec.ts --update-snapshots
+      - run: npx playwright test --project=reduced-motion --project=reduced-motion-mobile tests/e2e/visual.spec.ts --update-snapshots=all
         env:
           HOME: /root
       - name: Commit dos baselines

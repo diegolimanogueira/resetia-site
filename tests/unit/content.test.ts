@@ -150,7 +150,6 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       home.camadas.titulo,
       home.formacoes.titulo,
       produto.titulo,
-      home.quemConduz.titulo,
       home.scan.titulo,
       home.cta.titulo,
       formacoes.hero.titulo,
@@ -184,18 +183,18 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     for (const t of titulos) expect((t.match(/\*/g) ?? []).length % 2, t).toBe(0);
   });
 
-  it("Sobre apresenta Élida (CEO) e Diego (CTO) com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
+  it("Sobre apresenta Diego (CEO e CAIO) e Élida com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
     expect(sobre.fundadores.pessoas.map((p) => [p.nome, p.cargo])).toEqual([
-      ["Élida Almeida", "Co-founder & CEO"],
-      ["Diego Nogueira", "Co-founder & CTO"],
+      ["Diego Nogueira", "Co-founder, CEO & CAIO"],
+      ["Élida Almeida", "Co-founder"],
     ]);
     for (const p of sobre.fundadores.pessoas) {
       expect(p.descricao.length, p.nome).toBeGreaterThan(80);
       expect(p.link.href).toMatch(/^https:\/\/www\.linkedin\.com\/in\//);
     }
     expect(sobre.fundadores.pessoas.map((p) => ("foto" in p ? p.foto?.base : undefined))).toEqual([
-      "/brand/elida",
       "/brand/diego",
+      "/brand/elida",
     ]);
     expect(footer.legal).not.toMatch(/CNPJ/);
   });
@@ -303,6 +302,7 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       "prova",
       "camadas",
       "agentes",
+      "entregas",
       "formacoes",
       "quemConduz",
       "scan",
@@ -431,6 +431,19 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     // A Unimed CNU aparece só na bio do Diego (página Sobre) e nos três números de quem conduz.
     expect(JSON.stringify({ formacoes, mentorias, agenda, solucoes, footer })).not.toMatch(/Unimed/);
     expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["250", "+100", "+15"]);
+    // O que já está em produção: três entregas, sem nunca dizer para qual empresa foi cada uma.
+    expect(home.entregas.itens.map((i) => i.nome)).toEqual([
+      "Fábrica de agentes de IA",
+      "Agente de diagnóstico",
+      "Plataforma de eventos",
+    ]);
+    const entregas = JSON.stringify(home.entregas);
+    for (const empresa of [...home.prova.empresas, "Fortes", "Unimed", "CNU"]) expect(entregas).not.toContain(empresa);
+    // A home apresenta os dois fundadores, com foto: primeiro o Diego, depois a Élida.
+    expect(sobre.fundadores.pessoas.map((p) => [p.nome, Boolean(p.foto)])).toEqual([
+      ["Diego Nogueira", true],
+      ["Élida Almeida", true],
+    ]);
     expect(home.avisoImagens).toMatch(/geradas por IA/);
   });
 

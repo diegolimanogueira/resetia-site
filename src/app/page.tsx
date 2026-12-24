@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Entregas } from "@/components/sections/home/Entregas";
 import { Fecho } from "@/components/sections/home/Fecho";
 import { Formacoes } from "@/components/sections/home/Formacoes";
 import { Hero } from "@/components/sections/home/Hero";
@@ -17,8 +18,9 @@ export const metadata: Metadata = {
 
 /**
  * Home enxuta, institucional (pedido do Diego em 24/12: "nada de site gigante"): a bandeira do ano → os
- * clientes → o que a Reset faz (três camadas) → o simulador para a pessoa mexer → as formações → quem conduz →
- * o diagnóstico (RESET AI Score) → a lista de espera. O resto mora nas páginas próprias.
+ * clientes → o que a Reset faz (três camadas) → o simulador para a pessoa mexer → o que já está em produção →
+ * as formações → quem está por trás → o diagnóstico (RESET AI Score) → a lista de espera. O resto mora nas
+ * páginas próprias.
  */
 export default function Home() {
   return (
@@ -27,6 +29,7 @@ export default function Home() {
       <Prova />
       <Camadas />
       <SimuladorHome />
+      <Entregas />
       <Formacoes />
       <QuemConduz />
       <Scan />

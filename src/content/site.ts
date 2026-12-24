@@ -22,10 +22,10 @@ export const site = {
   email: "contato@resetia.com.br",
   // [FALTA] confirmar os dois perfis do LinkedIn (vieram do estudo de conteúdo RESET 360).
   fundadores: {
-    elida: { nome: "Élida Almeida", cargo: "Co-founder & CEO", linkedin: "https://www.linkedin.com/in/elidaalmeida/" },
+    elida: { nome: "Élida Almeida", cargo: "Co-founder", linkedin: "https://www.linkedin.com/in/elidaalmeida/" },
     diego: {
       nome: "Diego Nogueira",
-      cargo: "Co-founder & CTO",
+      cargo: "Co-founder, CEO & CAIO",
       linkedin: "https://www.linkedin.com/in/diegonogueira1/",
     },
   },
@@ -123,9 +123,9 @@ export const seo = {
       "Spotlite para diagnóstico de maturidade e oportunidades de IA; Fluxa BPM para mapear e redesenhar processos com IA. Tecnologias próprias da Reset.",
   },
   sobre: {
-    title: "Sobre a Reset: Élida Almeida e Diego Nogueira | Reset IA",
+    title: "Sobre a Reset: Diego Nogueira e Élida Almeida | Reset IA",
     description:
-      "Quem está por trás da Reset IA: Élida Almeida, co-founder e CEO, e Diego Nogueira, co-founder e CTO, à frente das formações de líderes e Champions.",
+      "Quem está por trás da Reset IA: Diego Nogueira, co-founder, CEO e CAIO, e Élida Almeida, co-founder, à frente das formações de líderes e Champions.",
   },
   diagnostico: {
     title: "Análise Estratégica RESET: IA com especialistas | Reset IA",
