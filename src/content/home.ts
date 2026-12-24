@@ -1,5 +1,5 @@
 import { site } from "./site";
-import type { CenaId, Link } from "./types";
+import type { AreaId, CenaId, Link } from "./types";
 
 /**
  * Home de 2027 (plano de 24/12/2026). Tese: especialista em Claude para negócios, que forma líderes e Champions
@@ -8,12 +8,15 @@ import type { CenaId, Link } from "./types";
  *
  * Home enxuta (pedido do Diego em 24/12: "nada de site gigante"): oito blocos. Mentorias, agenda, formatos e
  * perguntas ficam nas páginas próprias; a palestra em Para empresas e o produto digital em Formações.
+ *
+ * A Reset não é só formação: também desenvolve agentes para Marketing, Vendas e Customer Success. Isso aparece
+ * no hero e no chamado `agentes`, dentro da seção do simulador (sem bloco novo).
  */
 export const home = {
   hero: {
     eyebrow: site.assinatura,
     titulo: ["Lidere *pessoas*", "*e agentes de IA.*"],
-    lead: "A Reset IA forma líderes e Champions e deixa a IA rodando na empresa, com resultado medido. Especialista em Claude para negócios.",
+    lead: "A Reset IA forma líderes e Champions e desenvolve agentes de IA para Marketing, Vendas e Customer Success, com resultado medido. Especialista em Claude para negócios.",
     ctaPrimario: { label: "Ver as formações de 2027", href: "/formacoes/" } satisfies Link,
     ctaSecundario: "Falar com a Reset",
     /** O que a empresa encontra aqui, em três palavras. */
@@ -58,6 +61,32 @@ export const home = {
     rotuloPrograma: "Programa:",
     cena: "camadas" as CenaId,
     link: { label: "Ver o trabalho com empresas", href: "/solucoes" } satisfies Link,
+  },
+  /**
+   * Chamado para os agentes por área, logo abaixo do simulador. Papéis e textos vêm da home anterior (validados
+   * pelo Diego em 18/11); cada item abre o catálogo já filtrado.
+   */
+  agentes: {
+    kicker: "Também desenvolvemos",
+    titulo: "Agentes de IA para Marketing, Vendas e Customer Success.",
+    itens: [
+      {
+        area: "marketing",
+        papel: "Atrair e gerar oportunidades",
+        texto: "Mais inteligência para criar, atrair, analisar e gerar demanda.",
+      },
+      {
+        area: "vendas",
+        papel: "Converter e aumentar receita",
+        texto: "Mais capacidade comercial para qualificar, converter e expandir.",
+      },
+      {
+        area: "customer-success",
+        papel: "Reter, fidelizar e expandir",
+        texto: "Experiências melhores para reter, relacionar e crescer.",
+      },
+    ] satisfies Array<{ area: AreaId; papel: string; texto: string }>,
+    link: { label: "Ver as 30 aplicações de agentes", href: "/agentes-de-ia" } satisfies Link,
   },
   formacoes: {
     kicker: "Formações 2027",

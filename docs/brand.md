@@ -55,7 +55,7 @@ Voltar ao escuro: `tema = "escuro"` em `src/lib/tema.ts` (o CTA final volta para
 - Ícones de linha (traçado do Lucide, 1,5px, verde) só para identificar soluções, áreas e o diagnóstico: `components/ui/icone.tsx`, sempre `aria-hidden`. Glifos tipográficos (↗ → ✓ +) marcam links, listas e o FAQ.
 - Microinterações: cards sobem 4px e a borda fica verde no hover; o “+” do FAQ gira; nas conexões do diagrama RESET 360 corre um brilho verde lento. Tudo some com `prefers-reduced-motion`.
 - Foco: `outline: 2px solid` no `verde` (o de texto no claro, o puro no fecho); `outline-offset: 3px`
-- Breakpoint: 861px (abaixo: menu mobile, grids em 1–2 colunas, rodapé 2 colunas)
+- Breakpoint: 861px (abaixo: grids em 1–2 colunas, rodapé 2 colunas). O menu aberto, com seis itens, entra a partir de 1100px; abaixo disso, menu mobile
 
 ## Marcas das ferramentas
 

@@ -6,7 +6,7 @@ import { sobre } from "@/content/sobre";
 import { linksNav, rotas } from "./rotas";
 
 test.describe("navegação", () => {
-  test("header: cinco páginas, o AI Score em destaque, aria-current e logo de volta à home", async ({
+  test("header: seis páginas, o AI Score em destaque, aria-current e logo de volta à home", async ({
     page,
     isMobile,
   }) => {

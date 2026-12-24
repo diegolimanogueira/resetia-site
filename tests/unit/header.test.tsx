@@ -23,10 +23,18 @@ describe("Header", () => {
     }
   });
 
-  it("tem as cinco páginas e o RESET AI Score como último item", () => {
+  it("tem as seis páginas e o RESET AI Score como último item", () => {
     renderHeader("/");
     const links = Array.from(principal().querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual(["/formacoes", "/solucoes", "/mentorias", "/agenda", "/sobre", "/ai-score"]);
+    expect(links).toEqual([
+      "/formacoes",
+      "/solucoes",
+      "/agentes-de-ia",
+      "/mentorias",
+      "/agenda",
+      "/sobre",
+      "/ai-score",
+    ]);
   });
 
   it("marca a página ativa, inclusive em subpáginas e com barra final", () => {

@@ -10,7 +10,10 @@ import { cn } from "@/lib/utils";
 
 const semBarra = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
 
-/** Header sticky em todas as páginas, carvão translúcido com blur. O RESET AI Score é o botão verde. */
+/**
+ * Header sticky em todas as páginas, carvão translúcido com blur. O RESET AI Score é o botão verde. Com seis itens,
+ * o menu aberto só cabe a partir de 1100 px; abaixo disso entra o menu do celular.
+ */
 export function Header() {
   const pathname = semBarra(usePathname() ?? "/");
 
@@ -19,10 +22,10 @@ export function Header() {
       data-tom="carvao"
       className="gutter border-line bg-fundo/94 text-fg sticky top-0 z-50 flex h-[72px] items-center justify-between border-b backdrop-blur-[18px]"
     >
-      <Link href="/" aria-label={site.nome} className="flex items-center">
+      <Link href="/" aria-label={site.nome} className="mr-5 flex shrink-0 items-center">
         <Logo altura={36} />
       </Link>
-      <nav aria-label="Principal" className="hidden items-center gap-7 lg:flex">
+      <nav aria-label="Principal" className="hidden items-center gap-[18px] min-[1100px]:flex xl:gap-7">
         {nav.map((l) => {
           const ativo = rotaAtiva(pathname, l.href);
           return (
@@ -31,7 +34,7 @@ export function Header() {
               href={l.href}
               aria-current={pathname === l.href ? "page" : ativo ? "true" : undefined}
               className={cn(
-                "border-b-2 py-1 text-[14px] font-medium transition-colors",
+                "border-b-2 py-1 text-[13px] font-medium whitespace-nowrap transition-colors xl:text-[14px]",
                 ativo ? "border-verde text-fg" : "text-fg border-transparent",
               )}
             >

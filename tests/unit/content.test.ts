@@ -91,16 +91,18 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(new Set(agentes.lista.map((a) => a.nome)).size).toBe(30);
   });
 
-  it("navegação de 2027: Formações, Para empresas, Mentorias, Agenda 2027, Sobre a Reset e o botão do AI Score", () => {
+  it("navegação de 2027: Formações, Para empresas, Agentes de IA, Mentorias, Agenda 2027, Sobre a Reset e o botão do AI Score", () => {
     expect(nav.map((l) => [l.label, l.href])).toEqual([
       ["Formações", "/formacoes"],
       ["Para empresas", "/solucoes"],
+      ["Agentes de IA", "/agentes-de-ia"],
       ["Mentorias", "/mentorias"],
       ["Agenda 2027", "/agenda"],
       ["Sobre a Reset", "/sobre"],
     ]);
-    // O catálogo de agentes e as tecnologias saíram do menu e do rodapé (as páginas seguem no ar, sem indexação).
-    expect(JSON.stringify({ nav, footer })).not.toMatch(/agentes-de-ia|tecnologias/);
+    // A página Tecnologias segue fora do menu e do rodapé (no ar, sem indexação); o catálogo de agentes voltou.
+    expect(JSON.stringify({ nav, footer })).not.toMatch(/tecnologias/);
+    expect(footer.explore.links.map((l) => l.href)).toContain("/agentes-de-ia");
     expect(rotaAtiva("/formacoes/ia-para-lideres", "/formacoes")).toBe(true);
     expect(navDiagnostico).toEqual({ label: "Descubra seu AI Score", href: "/ai-score" });
     expect(footer.explore.links.map((l) => l.href)).toEqual(
@@ -300,6 +302,7 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       "hero",
       "prova",
       "camadas",
+      "agentes",
       "formacoes",
       "quemConduz",
       "scan",
@@ -307,6 +310,10 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       "avisoImagens",
     ]);
     expect(home.camadas.itens.map((c) => c.nome)).toEqual(["Liderança", "Time", "Operação"]);
+    // A Reset não é só formação: o hero e o chamado da home citam as três áreas em que ela desenvolve agentes.
+    expect(home.hero.lead).toMatch(/Marketing, Vendas e Customer Success/);
+    expect(home.agentes.itens.map((i) => i.area)).toEqual(areas.map((a) => a.id));
+    expect(home.agentes.link.href).toBe("/agentes-de-ia");
     expect(JSON.stringify(home)).not.toMatch(/Spotlite|Fluxa/);
   });
 

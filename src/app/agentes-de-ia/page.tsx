@@ -16,8 +16,6 @@ export const metadata: Metadata = {
   title: seo.agentes.title,
   description: seo.agentes.description,
   alternates: { canonical: "/agentes-de-ia/" },
-  // Fora do menu e do sitemap desde o site de 2027: a página segue no ar para quem tem o link.
-  robots: { index: false, follow: true },
 };
 
 /** Catálogo de agentes de IA: topo, filtro por área, grade de 30, "Menos complexidade", fecho com a Agent Factory. */

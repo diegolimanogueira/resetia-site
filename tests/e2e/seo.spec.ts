@@ -15,7 +15,7 @@ for (const rota of rotas) {
     await expect(page.locator("link[rel='canonical']")).toHaveAttribute("href", `${site.dominio}${rota.caminho}`);
     await expect(page.locator("html")).toHaveAttribute("lang", "pt-BR");
     await expect(page.locator("h1")).toHaveCount(1);
-    // Catálogo de agentes e tecnologias saíram do menu em 2027: seguem no ar, sem indexação.
+    // A página Tecnologias saiu do menu em 2027: segue no ar, sem indexação.
     await expect(page.locator("meta[name='robots'][content*='noindex']")).toHaveCount(rota.semIndice ? 1 : 0);
 
     const og = (await page.locator("meta[property='og:image']").getAttribute("content"))!;

@@ -52,10 +52,14 @@ export const site = {
   barraMobile: "Falar no WhatsApp",
 } as const;
 
-/** Menu de 2027: o que a Reset oferece, para quem e quando. A logo leva à home. */
+/**
+ * Menu de 2027: o que a Reset oferece, para quem e quando. A logo leva à home. "Agentes de IA" voltou ao menu a
+ * pedido do Diego: a Reset também desenvolve soluções para Marketing, Vendas e Customer Success.
+ */
 export const nav: Link[] = [
   { label: "Formações", href: "/formacoes" },
   { label: "Para empresas", href: "/solucoes" },
+  { label: "Agentes de IA", href: "/agentes-de-ia" },
   { label: "Mentorias", href: "/mentorias" },
   { label: "Agenda 2027", href: "/agenda" },
   { label: "Sobre a Reset", href: "/sobre" },
@@ -75,6 +79,7 @@ export const footer = {
   explore: {
     titulo: "Explore",
     links: [
+      { label: "Agentes de IA", href: "/agentes-de-ia" },
       { label: "Mentorias", href: "/mentorias" },
       { label: "Agenda 2027", href: "/agenda" },
       { label: "Simulador de automações", href: "/simulador" },
@@ -100,7 +105,7 @@ export const seo = {
   home: {
     title: "Lidere pessoas e agentes de IA | Reset IA",
     description:
-      "Especialista em Claude para negócios: a Reset IA forma líderes e Champions e deixa a IA rodando na empresa, com resultado medido. Veja as formações de 2027.",
+      "Especialista em Claude para negócios: a Reset IA forma líderes e Champions e desenvolve agentes de IA para Marketing, Vendas e Customer Success.",
   },
   solucoes: {
     title: "Para empresas: liderança, time e agentes em produção | Reset IA",

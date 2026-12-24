@@ -11,7 +11,7 @@ const champions = solucaoPorSlug("ai-champions")!;
 const lideres = formacaoPorSlug("ia-para-lideres")!;
 
 /**
- * Páginas públicas. `semIndice` marca as que saíram do menu e do sitemap no site de 2027 (noindex): seguem no ar
+ * Páginas públicas. `semIndice` marca a que saiu do menu e do sitemap no site de 2027 (noindex): segue no ar
  * e nos testes de acessibilidade, visual e CTAs.
  */
 export const rotas: readonly { nome: string; caminho: string; titulo: string; semIndice?: true }[] = [
@@ -23,7 +23,7 @@ export const rotas: readonly { nome: string; caminho: string; titulo: string; se
   { nome: "mentorias", caminho: "/mentorias/", titulo: mentorias.seo.title },
   { nome: "agenda", caminho: "/agenda/", titulo: agenda.seo.title },
   { nome: "simulador", caminho: "/simulador/", titulo: simulador.seo.title },
-  { nome: "agentes-de-ia", caminho: "/agentes-de-ia/", titulo: seo.agentes.title, semIndice: true },
+  { nome: "agentes-de-ia", caminho: "/agentes-de-ia/", titulo: seo.agentes.title },
   { nome: "tecnologias", caminho: "/tecnologias/", titulo: seo.tecnologias.title, semIndice: true },
   { nome: "sobre", caminho: "/sobre/", titulo: seo.sobre.title },
   { nome: "ai-score", caminho: "/ai-score/", titulo: seo.aiScore.title },
