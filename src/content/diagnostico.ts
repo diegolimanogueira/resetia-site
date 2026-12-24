@@ -10,7 +10,7 @@ export const diagnostico = {
   hero: {
     kicker: "Análise Estratégica RESET",
     titulo: ["Seu AI Score mostrou onde sua empresa está.", "*Vamos construir o caminho.*"],
-    lead: "Uma conversa com especialistas da Reset para validar o seu resultado e identificar oportunidades de produtividade, eficiência e geração de receita com IA.",
+    lead: "Uma conversa com especialistas da Reset para validar o seu resultado e encontrar onde a IA pode trazer produtividade, eficiência e receita.",
     nota: "Pelo WhatsApp. Ainda não fez o AI Score? Comece por ele: leva cerca de 5 minutos.",
   },
   avaliamos: {
@@ -18,10 +18,10 @@ export const diagnostico = {
     titulo: ["Das respostas", "*às prioridades.*"],
     itens: [
       "Validação das respostas do AI Score com quem conhece a operação.",
-      "Processos prioritários para transformar primeiro.",
-      "Oportunidades de agentes inteligentes em Marketing, Vendas e Customer Success.",
-      "Ferramentas em uso, sobreposições e oportunidades de consolidação.",
-      "Regras, riscos e governança necessários antes de ampliar o uso.",
+      "Processos que vale a pena mudar primeiro.",
+      "Onde agentes de IA podem ajudar em Marketing, Vendas e Customer Success.",
+      "Ferramentas em uso, o que está repetido e o que dá para juntar.",
+      "Regras de uso e riscos a tratar antes de ampliar o uso de IA.",
       "Indicadores para acompanhar os resultados das iniciativas.",
     ],
   },
@@ -37,7 +37,7 @@ export const diagnostico = {
       {
         numero: "02",
         titulo: "Fale com a Reset",
-        texto: "Pelo WhatsApp, com o resultado na mensagem. A conversa começa do seu momento.",
+        texto: "Pelo WhatsApp, com o resultado na mensagem. A conversa já começa do ponto em que sua empresa está.",
       },
       {
         numero: "03",
@@ -47,14 +47,15 @@ export const diagnostico = {
       {
         numero: "04",
         titulo: "Plano de prioridades",
-        texto: "Você recebe a indicação de por onde começar e de quais soluções fazem sentido para a sua maturidade.",
+        texto:
+          "Você recebe a indicação de por onde começar e de quais soluções fazem sentido para o momento da sua empresa.",
       },
     ] satisfies Passo[],
   },
   escopo: {
     titulo: ["Ponto de partida,", "*não projeto completo.*"],
     texto:
-      "A Análise Estratégica começa com uma conversa sem custo, conduzida pela Reset, para entender o seu cenário e indicar próximos passos. Ela não substitui um projeto completo de diagnóstico organizacional. Quando o cenário pede uma avaliação aprofundada, propomos um projeto com escopo próprio, que pode ser potencializado pela Spotlite, tecnologia própria da Reset.",
+      "A Análise Estratégica começa com uma conversa sem custo, conduzida pela Reset, para entender o seu cenário e indicar próximos passos. Ela não substitui um projeto completo de diagnóstico da empresa. Quando o cenário pede uma avaliação mais profunda, propomos um projeto à parte, que pode contar com a Spotlite, tecnologia própria da Reset.",
     link: { label: "Conhecer a Spotlite", href: "/tecnologias" },
   },
   /** Texto do próprio teste em spotlite.com.br/descoberta/ia-negocios. */
@@ -70,7 +71,7 @@ export const diagnostico = {
       { numero: "04", texto: "Seu resultado" },
     ],
     cta: "Fazer o teste na Spotlite",
-    nota: "Começa sem cadastro; no fim, você informa nome, e-mail e WhatsApp para ver a devolutiva.",
+    nota: "Começa sem cadastro; no fim, você informa nome, e-mail e WhatsApp para ver o resultado.",
     aviso: "Diagnóstico educacional: orienta o seu desenvolvimento e não é certificação.",
   },
   perguntas: {
@@ -80,12 +81,12 @@ export const diagnostico = {
       {
         pergunta: "A conversa tem custo?",
         resposta:
-          "Não. A Análise Estratégica começa com uma conversa sem custo para entender o seu cenário. Se fizer sentido aprofundar, propomos um projeto com escopo próprio.",
+          "Não. A Análise Estratégica começa com uma conversa sem custo para entender o seu cenário. Se fizer sentido aprofundar, propomos um projeto à parte.",
       },
       {
         pergunta: "Preciso fazer o AI Score antes?",
         resposta:
-          "Não é obrigatório, mas ajuda: com o resultado em mãos, a conversa começa do seu momento e vai direto ao que importa.",
+          "Não é obrigatório, mas ajuda: com o resultado em mãos, a conversa já começa do ponto em que sua empresa está e vai direto ao que importa.",
       },
       {
         pergunta: "Qual é a diferença entre o AI Score e a Análise Estratégica?",

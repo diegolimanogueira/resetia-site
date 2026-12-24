@@ -9,7 +9,7 @@ export const aiScore = {
   hero: {
     kicker: "RESET AI Score",
     titulo: ["Qual é o nível de maturidade da sua empresa", "em *inteligência artificial?*"],
-    lead: "Descubra sua pontuação de 0 a 100, identifique oportunidades de evolução e entenda como transformar IA em produtividade, eficiência e resultados.",
+    lead: "Maturidade é o quanto a empresa está preparada para usar IA. Descubra sua nota de 0 a 100, veja onde melhorar e entenda como transformar IA em produtividade, eficiência e resultados.",
     nota: "Gratuito • 5 minutos • Resultado imediato",
   },
   visoes: {
@@ -24,20 +24,20 @@ export const aiScore = {
       },
       {
         nome: "Visão por Área",
-        publico: "Para gestores de Marketing, Vendas e CS.",
+        publico: "Para gestores de Marketing, Vendas e Customer Success.",
         texto:
-          "Avalia a maturidade da sua área e como a IA já participa das atividades dela, com um índice de aplicação próprio.",
+          "Avalia a maturidade da sua área e o quanto a IA já é usada nas atividades dela, com um índice separado para a área.",
       },
     ],
   },
   dimensoes: {
     kicker: "O que o AI Score avalia",
     titulo: ["Seis dimensões.", "*O mesmo peso.*"],
-    lead: "Usar ferramentas não é o mesmo que ter maturidade. O índice olha para estratégia, pessoas, processos, dados, governança e resultados.",
+    lead: "Usar ferramentas não é o mesmo que ter maturidade. O índice olha para estratégia, pessoas, processos, dados, governança (as regras de uso) e resultados.",
   },
   camadas: {
     kicker: "O que você recebe",
-    titulo: ["Valor antes", "*de qualquer conversa.*"],
+    titulo: ["Você recebe o resultado", "*antes de qualquer conversa.*"],
     itens: [
       {
         etiqueta: "Na hora, com nome e e-mail",
@@ -46,13 +46,13 @@ export const aiScore = {
           "Nota de 0 a 100, nível de maturidade, resultado por dimensão, ponto forte, principal oportunidade, próximos passos e alertas.",
       },
       {
-        etiqueta: "Gratuito, com a empresa",
+        etiqueta: "Gratuito, com o nome da empresa",
         nome: "Relatório completo",
         texto:
-          "Cada resposta com o próximo estágio, prioridades, pontos cegos, dicas para evoluir, simulação de evolução, plano de 90 dias e soluções indicadas, em PDF e no seu e-mail.",
+          "Para cada resposta, qual é o próximo estágio. E mais: prioridades, pontos cegos (o que você não soube responder), dicas para evoluir, simulação de evolução, plano de 90 dias e soluções indicadas, em PDF e no seu e-mail.",
       },
       {
-        etiqueta: "Mediante contato",
+        etiqueta: "Se você pedir",
         nome: "Análise Estratégica RESET",
         texto:
           "Conversa com especialistas da Reset para validar as respostas e explorar processos, agentes, ferramentas e prioridades.",
@@ -97,7 +97,7 @@ export const aiScore = {
         numero: "04",
         titulo: "Veja seu AI Score",
         texto:
-          "Com nome e e-mail, você vê nota, nível e próximos passos na hora. O relatório completo sai com o nome da empresa e chega também no seu e-mail.",
+          "Com nome e e-mail, você vê nota, nível e próximos passos na hora. O relatório completo é liberado quando você informa o nome da empresa e chega também no seu e-mail.",
       },
     ] satisfies Passo[],
   },
@@ -105,7 +105,7 @@ export const aiScore = {
     kicker: "Metodologia própria",
     titulo: ["Cálculo fixo,", "*sem caixa-preta.*"],
     paragrafos: [
-      "Cada dimensão tem duas perguntas. As alternativas valem pontos progressivos (0, 15, 40, 70 e 100): o que é pontual vale bem menos do que o que é estruturado e integrado. A nota da dimensão é a média das suas respostas, e o AI Score é a média das seis, com a dimensão mais fraca contando em dobro, porque a maturidade se sustenta pelo elo mais fraco. A nota não é gerada por IA: as mesmas respostas dão sempre o mesmo resultado.",
+      "Cada dimensão tem duas perguntas. As alternativas valem pontos progressivos (0, 15, 40, 70 e 100): o que a empresa faz só de vez em quando vale bem menos do que o que já é organizado e faz parte da rotina. A nota da dimensão é a média das suas respostas, e o AI Score é a média das seis, com a dimensão mais fraca contando em dobro, porque o ponto mais fraco é o que mais limita a empresa. A nota não é gerada por IA: as mesmas respostas dão sempre o mesmo resultado.",
       "O RESET AI Score é uma autoavaliação indicativa, baseada em metodologia própria da Reset IA. Não é certificação nem comparação com o mercado: cada resultado é comparado apenas com a escala da metodologia.",
     ],
     niveis: "Os cinco níveis",
@@ -142,7 +142,7 @@ export const aiScore = {
       {
         pergunta: "A nota é gerada por IA?",
         resposta:
-          "Não. A nota vem de regras fixas: as mesmas respostas dão sempre o mesmo resultado. A IA entra só nas dicas para evoluir do relatório completo, escritas por um agente e conferidas por um agente revisor a partir das suas respostas, sem receber seu nome, e-mail ou empresa. Como em toda autoavaliação, confira as conclusões com a sua equipe.",
+          "Não. A nota vem de regras fixas: as mesmas respostas dão sempre o mesmo resultado. A IA entra só nas dicas para evoluir do relatório completo, escritas por um agente de IA e conferidas por um segundo agente, a partir das suas respostas, sem receber seu nome, e-mail ou empresa. Como em toda autoavaliação, confira as conclusões com a sua equipe.",
       },
       {
         pergunta: "O que acontece com os meus dados?",

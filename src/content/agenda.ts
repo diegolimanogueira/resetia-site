@@ -129,13 +129,13 @@ export const agenda = {
   link: { label: "Ver a agenda completa", href: "/agenda" },
   empresa: {
     titulo: "Quer uma data só para a sua empresa?",
-    texto: "No in company, a formação acontece no calendário do seu time, com os casos da sua operação.",
+    texto: "Na sua empresa, a formação acontece no calendário do seu time, com os casos do seu dia a dia.",
     botao: "Levar para a minha empresa",
   },
   cta: {
     kicker: "Lista de espera",
     titulo: ["Não achou a sua cidade", "*ou o seu mês?*"],
-    apoio: "Diga onde você está e o que quer aprender. A lista é o que decide as próximas turmas.",
+    apoio: "Diga onde você está e o que quer aprender. As próximas turmas abrem onde há mais gente na lista.",
     botao: "Entrar na lista de espera",
     secundario: { label: "Ver as formações", href: "/formacoes/" },
   },
