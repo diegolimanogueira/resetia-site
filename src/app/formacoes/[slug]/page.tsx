@@ -158,8 +158,8 @@ export default async function PaginaFormacao({ params }: PageProps<"/formacoes/[
           <div className="container-site">
             <CabecalhoSecao kicker={d.agenda.kicker} titulo={d.agenda.titulo} lead={agenda.aviso} />
             <AgendaLista itens={naAgenda} />
-            <LinkSeta href={agenda.home.link.href} seta="→" className="mt-8">
-              {agenda.home.link.label}
+            <LinkSeta href={agenda.link.href} seta="→" className="mt-8">
+              {agenda.link.label}
             </LinkSeta>
           </div>
         </Section>

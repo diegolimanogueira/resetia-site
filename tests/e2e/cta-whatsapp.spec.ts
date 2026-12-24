@@ -1,9 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { type FormatoId, formacoes, formatos, mensagemFormacao } from "@/content/formacoes";
-import { home } from "@/content/home";
+import { type FormatoId, formacoes, formatos, mensagemFormacao, produto } from "@/content/formacoes";
 import { mensagemMentoria, mentorias } from "@/content/mentorias";
 import { site } from "@/content/site";
-import { solucaoPorSlug, solucoes } from "@/content/solucoes";
+import { palestra, solucaoPorSlug, solucoes } from "@/content/solucoes";
 import { mensagemSimulacao, simulacaoInicial } from "@/lib/simulador";
 import { testeSpotliteUrl } from "@/lib/teste-spotlite";
 import { waDiagnostico, waGeral, waUrl } from "@/lib/whatsapp";
@@ -33,8 +32,8 @@ function esperadoPara(origem: string) {
   if (origem.startsWith("mentorias-")) return waUrl(mensagemMentoria());
   if (origem.startsWith("espera-")) return waUrl(formacoes.cta.mensagem);
   if (origem.startsWith("empresa-")) return waUrl(formacoes.cta.mensagemEmpresa);
-  if (origem.startsWith("palestra-")) return waUrl(home.palestra.mensagem);
-  if (origem.startsWith("produto-")) return waUrl(home.produto.mensagem);
+  if (origem.startsWith("palestra-")) return waUrl(palestra.mensagem);
+  if (origem.startsWith("produto-")) return waUrl(produto.mensagem);
   // O simulador abre preenchido com o primeiro modelo: é essa a mensagem antes de alguém mexer.
   if (origem.startsWith("simulador-")) return waUrl(mensagemSimulacao(simulacaoInicial()));
   const s = solucoes.lista.find((x) => new RegExp(`^solucao-${x.slug}(-final)?$`).test(origem));
@@ -67,21 +66,18 @@ test.describe("CTAs de WhatsApp", () => {
     });
   }
 
-  test("home: formações no hero, lista de espera nos formatos e no fecho, AI Score no bloco próprio", async ({
-    page,
-  }) => {
+  test("home enxuta: formações no hero, simulador no meio, AI Score e lista de espera no fim", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("a[data-cta='formacoes-hero']")).toHaveAttribute("href", "/formacoes/");
     await expect(page.locator("a[data-cta='hero']")).toHaveAttribute("href", waGeral());
-    for (const cta of ["espera-home-turma-aberta", "espera-home-oficina", "espera-final"])
-      await expect(page.locator(`a[data-cta='${cta}']`), cta).toHaveAttribute("href", waUrl(formacoes.cta.mensagem));
-    for (const cta of ["empresa-home-in-company", "empresa-final"])
-      await expect(page.locator(`a[data-cta='${cta}']`), cta).toHaveAttribute(
-        "href",
-        waUrl(formacoes.cta.mensagemEmpresa),
-      );
-    await expect(page.locator("a[data-cta='palestra-home']")).toHaveAttribute("href", waUrl(home.palestra.mensagem));
-    await expect(page.locator("a[data-cta='produto-home']")).toHaveAttribute("href", waUrl(home.produto.mensagem));
+    await expect(page.locator("a[data-cta='espera-final']")).toHaveAttribute("href", waUrl(formacoes.cta.mensagem));
+    await expect(page.locator("a[data-cta='empresa-final']")).toHaveAttribute(
+      "href",
+      waUrl(formacoes.cta.mensagemEmpresa),
+    );
+    // Oito blocos: nada de página gigante. Formatos, agenda, mentorias e perguntas moram nas páginas próprias.
+    await expect(page.locator("main > section")).toHaveCount(8);
+    await expect(page.locator("main")).not.toContainText("R$");
     // RESET AI Score: o caminho de quem ainda não sabe por onde começar, com o especialista como segundo passo.
     const aiScore = page.locator("a[data-cta='ai-score-home']");
     await expect(aiScore).toHaveAttribute("href", "/ai-score/");
@@ -89,6 +85,18 @@ test.describe("CTAs de WhatsApp", () => {
     await expect(page.locator("a[data-cta='diagnostico-home']")).toHaveAttribute("href", waDiagnostico());
     // As tecnologias próprias não aparecem na home: Spotlite e Fluxa BPM ficam na página Tecnologias.
     await expect(page.locator("main a[data-cta$='-site']")).toHaveCount(0);
+  });
+
+  test("a palestra fica em Para empresas e o produto digital em Formações", async ({ page }) => {
+    await page.goto("/solucoes/");
+    await expect(page.locator("a[data-cta='palestra-empresas']")).toHaveAttribute("href", waUrl(palestra.mensagem));
+    await page.goto("/formacoes/");
+    await expect(page.locator("a[data-cta='produto-formacoes']")).toHaveAttribute("href", waUrl(produto.mensagem));
+    for (const formato of ["turma-aberta", "oficina"])
+      await expect(page.locator(`a[data-cta='espera-formacoes-${formato}']`)).toHaveAttribute(
+        "href",
+        waUrl(formacoes.cta.mensagem),
+      );
   });
 
   test("a página de uma formação pede vaga por formato, com o nome dela na mensagem", async ({ page }) => {

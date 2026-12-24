@@ -5,6 +5,9 @@ import type { CenaId, Link } from "./types";
  * Home de 2027 (plano de 24/12/2026). Tese: especialista em Claude para negócios, que forma líderes e Champions
  * e deixa a IA rodando, com resultado medido. Bandeira do ano: liderar pessoas e agentes de IA.
  * Títulos em linhas; *trecho* = destaque verde.
+ *
+ * Home enxuta (pedido do Diego em 24/12: "nada de site gigante"): oito blocos. Mentorias, agenda, formatos e
+ * perguntas ficam nas páginas próprias; a palestra em Para empresas e o produto digital em Formações.
  */
 export const home = {
   hero: {
@@ -21,25 +24,6 @@ export const home = {
     antes: "Equipes treinadas em empresas como",
     empresas: ["IEL", "Fortes Tecnologia", "FortesPay", "Somapay", "Longevidade Saudável"],
     depois: "entre outras.",
-  },
-  /** As duas dores que abrem as formações do carro-chefe, nas palavras de quem sente. */
-  dores: {
-    kicker: "Onde a IA trava nas empresas",
-    titulo: ["A ferramenta chegou.", "*Faltou combinar o jogo.*"],
-    itens: [
-      {
-        quem: "Quem lidera diz",
-        frase: "O time já usa IA e ninguém combinou como.",
-        resposta: "O líder aprende a refazer a própria rotina com IA e a ser o dono da IA e dos agentes do time.",
-        link: { label: "IA para Líderes", href: "/formacoes/ia-para-lideres" },
-      },
-      {
-        quem: "Quem conhece o processo diz",
-        frase: "A ideia é boa, mas para na fila da TI.",
-        resposta: "Quem conhece o processo por dentro aprende a construir a solução da área com o Claude.",
-        link: { label: "Champions de IA", href: "/formacoes/champions-de-ia" },
-      },
-    ] satisfies Array<{ quem: string; frase: string; resposta: string; link: Link }>,
   },
   /** Uma oferta, três camadas: liderança, time e operação. A empresa pode entrar por qualquer uma. */
   camadas: {
@@ -80,35 +64,6 @@ export const home = {
     titulo: ["Seis formações.", "*Três prateleiras.*"],
     lead: "Duas puxam o ano, uma abre a porta e três acontecem dentro das empresas.",
     link: { label: "Ver todas as formações", href: "/formacoes" } satisfies Link,
-  },
-  /** Mentorias e palestra, lado a lado. */
-  mentorias: {
-    kicker: "Mentorias",
-    titulo: "Depois da sala, o trabalho continua.",
-    texto:
-      "Quatro mentorias, da individual para executivos à de quem quer dar treinamento de IA. Entrada por conversa.",
-    link: { label: "Conhecer as mentorias", href: "/mentorias" } satisfies Link,
-    cena: "mentoria" as CenaId,
-  },
-  palestra: {
-    kicker: "Palestra",
-    titulo: "IA em 2027: o que é fato, o que é previsão e o que decidir agora.",
-    texto:
-      "Para reunião de diretoria, convenção e entidade de classe. Sem futurologia: o que já mudou no trabalho e as decisões que cabem ao líder neste ano.",
-    botao: "Levar a palestra",
-    mensagem: "Olá! Quero levar a palestra “IA em 2027” para um evento.",
-    cena: "sala" as CenaId,
-  },
-  /** Produto digital no ar. Sem preço e sem link de compra até o Diego informar a página de venda. */
-  produto: {
-    kicker: "Para começar hoje",
-    nome: "Projetos e Processos em Ordem",
-    titulo: ["Doze agentes prontos", "*para o seu Claude.*"],
-    texto:
-      "Um pacote para quem cuida de projetos e de processos: você instala no Claude e passa a abrir projeto, acompanhar status e mapear processo com a ajuda dos agentes.",
-    itens: ["12 agentes para o Claude", "4 aulas", "Atualizações por 12 meses"],
-    botao: "Quero o Projetos e Processos em Ordem",
-    mensagem: "Olá! Quero saber como comprar o Projetos e Processos em Ordem.",
   },
   /** Quem conduz as formações: a bio autorizada do Diego, com os números dela. */
   quemConduz: {

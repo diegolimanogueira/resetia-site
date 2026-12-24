@@ -335,6 +335,18 @@ export const formacoes = {
   },
 };
 
+/** Produto digital no ar. Sem preço e sem link de compra até o Diego informar a página de venda. */
+export const produto = {
+  kicker: "Para começar hoje",
+  nome: "Projetos e Processos em Ordem",
+  titulo: ["Doze agentes prontos", "*para o seu Claude.*"],
+  texto:
+    "Um pacote para quem cuida de projetos e de processos: você instala no Claude e passa a abrir projeto, acompanhar status e mapear processo com a ajuda dos agentes.",
+  itens: ["12 agentes para o Claude", "4 aulas", "Atualizações por 12 meses"],
+  botao: "Quero o Projetos e Processos em Ordem",
+  mensagem: "Olá! Quero saber como comprar o Projetos e Processos em Ordem.",
+};
+
 export const formacaoPorSlug = (slug: string) => lista.find((f) => f.slug === slug);
 /** Formações com página própria. */
 export const formacoesComPagina = lista.filter((f) => f.seo);

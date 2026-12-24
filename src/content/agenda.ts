@@ -125,14 +125,8 @@ export const agenda = {
   rotulos: { previsao: "Previsão", confirmada: "Confirmada", cta: "Entrar na lista", ctaMentoria: "Quero conversar" },
   aviso:
     "Esta é a previsão para 2027. Data e local de cada turma são confirmados primeiro com quem está na lista de espera.",
-  /** Faixa da home: os próximos itens e o link para a agenda completa. */
-  home: {
-    kicker: "Agenda 2027",
-    titulo: ["Turmas, oficinas", "*e mentorias de 2027.*"],
-    lead: "A previsão do ano, mês a mês. Quem entra na lista de espera recebe data e local antes de todo mundo.",
-    quantos: 5,
-    link: { label: "Ver a agenda completa", href: "/agenda" },
-  },
+  /** Link para a agenda completa, nas páginas das formações. */
+  link: { label: "Ver a agenda completa", href: "/agenda" },
   empresa: {
     titulo: "Quer uma data só para a sua empresa?",
     texto: "No in company, a formação acontece no calendário do seu time, com os casos da sua operação.",

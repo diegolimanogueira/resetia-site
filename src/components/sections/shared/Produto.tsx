@@ -2,12 +2,12 @@ import { Botao } from "@/components/ui/botao";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Linhas } from "@/components/ui/linhas";
 import { Section } from "@/components/ui/section";
-import { home } from "@/content/home";
+import { produto } from "@/content/formacoes";
 import { waUrl } from "@/lib/whatsapp";
 
-/** O produto digital que já está no ar: os agentes prontos para instalar no Claude. */
-export function Produto() {
-  const p = home.produto;
+/** O produto digital que já está no ar: os agentes prontos para instalar no Claude. Fica na página Formações. */
+export function Produto({ origem }: { origem: string }) {
+  const p = produto;
   return (
     <Section tom="contraste" id="produto">
       <div className="container-site grid items-center gap-10 md:grid-cols-2 md:gap-[90px]">
@@ -18,7 +18,7 @@ export function Produto() {
             <Linhas itens={p.titulo} />
           </h2>
           <p className="text-fg-2 mb-8 max-w-[520px] text-[17px] leading-[1.7]">{p.texto}</p>
-          <Botao href={waUrl(p.mensagem)} origem="produto-home">
+          <Botao href={waUrl(p.mensagem)} origem={`produto-${origem}`}>
             {p.botao}
           </Botao>
         </div>

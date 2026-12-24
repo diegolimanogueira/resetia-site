@@ -6,14 +6,21 @@ import { agenda } from "@/content/agenda";
 import { clientes } from "@/content/clientes";
 import * as questionario from "@/content/ai-score-questionario";
 import { diagnostico } from "@/content/diagnostico";
-import { formacaoPorSlug, formacoes, formacoesComPagina, formatos, mensagemFormacao } from "@/content/formacoes";
+import {
+  formacaoPorSlug,
+  formacoes,
+  formacoesComPagina,
+  formatos,
+  mensagemFormacao,
+  produto,
+} from "@/content/formacoes";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias";
 import { privacidade } from "@/content/privacidade";
 import { modelos, simulador } from "@/content/simulador";
 import { FALTA, footer, movidas, nav, navDiagnostico, rotaAtiva, seo, site } from "@/content/site";
 import { sobre } from "@/content/sobre";
-import { ctaPadrao, perguntas, seoSolucao, solucaoPorSlug, solucoes } from "@/content/solucoes";
+import { ctaPadrao, palestra, perguntas, seoSolucao, solucaoPorSlug, solucoes } from "@/content/solucoes";
 import { ferramentas, tecnologias } from "@/content/tecnologias";
 
 describe("conteúdo do site (reestruturação RESET 360)", () => {
@@ -138,10 +145,9 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
   it("títulos marcam o destaque com *…* em pares", () => {
     const titulos = [
       home.hero.titulo,
-      home.dores.titulo,
       home.camadas.titulo,
       home.formacoes.titulo,
-      home.produto.titulo,
+      produto.titulo,
       home.quemConduz.titulo,
       home.scan.titulo,
       home.cta.titulo,
@@ -151,7 +157,6 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       mentorias.hero.titulo,
       mentorias.cta.titulo,
       agenda.hero.titulo,
-      agenda.home.titulo,
       agenda.cta.titulo,
       simulador.hero.titulo,
       simulador.home.titulo,
@@ -294,12 +299,8 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(Object.keys(home)).toEqual([
       "hero",
       "prova",
-      "dores",
       "camadas",
       "formacoes",
-      "mentorias",
-      "palestra",
-      "produto",
       "quemConduz",
       "scan",
       "cta",
@@ -355,7 +356,19 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
   });
 
   it("nenhum valor no site: preço é combinado na conversa (decisão do Diego em 24/12/2026)", () => {
-    const tudo = JSON.stringify({ home, formacoes, formatos, mentorias, agenda, solucoes, sobre, footer, simulador });
+    const tudo = JSON.stringify({
+      home,
+      formacoes,
+      formatos,
+      produto,
+      palestra,
+      mentorias,
+      agenda,
+      solucoes,
+      sobre,
+      footer,
+      simulador,
+    });
     expect(tudo).not.toMatch(/R\$/);
     expect(tudo).not.toMatch(/\d+ reais/i);
     for (const f of Object.values(formatos)) expect(Object.keys(f).sort()).toEqual(["cta", "nome", "resumo", "texto"]);

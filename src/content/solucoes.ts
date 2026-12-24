@@ -736,6 +736,16 @@ export const solucoes = {
   cta: ctaPadrao,
 };
 
+/** Palestra-âncora de 2027, oferecida na página Para empresas. */
+export const palestra = {
+  kicker: "Palestra",
+  titulo: "IA em 2027: o que é fato, o que é previsão e o que decidir agora.",
+  texto:
+    "Para reunião de diretoria, convenção e entidade de classe. Sem futurologia: o que já mudou no trabalho e as decisões que cabem ao líder neste ano.",
+  botao: "Levar a palestra",
+  mensagem: "Olá! Quero levar a palestra “IA em 2027” para um evento.",
+};
+
 export const solucaoPorSlug = (slug: string) => lista.find((s) => s.slug === slug);
 
 export const seoSolucao = (s: Solucao) => s.seo;

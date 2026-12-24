@@ -12,7 +12,7 @@ import type { CenaId, CtaFinal } from "./types";
 
 export type ModeloId = "relatorio" | "pedidos" | "documentos" | "propostas" | "reunioes" | "outro";
 
-export interface PassoComAgente {
+interface PassoComAgente {
   quem: "agente" | "pessoa";
   texto: string;
 }
@@ -150,7 +150,7 @@ export const simulador = {
   /** Chamada na home, com a versão de um processo só. */
   home: {
     kicker: "Simule agora",
-    titulo: ["Mexa em um processo seu", "*e veja o tempo que volta.*"],
+    titulo: ["Mexa nos números.", "*Veja o tempo voltar.*"],
     lead: "Escolha um processo, ajuste os números e veja como ele fica com um agente de IA.",
     link: { label: "Simular até três processos", href: "/simulador/" },
   },

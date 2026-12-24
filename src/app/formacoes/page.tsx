@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { CardFormacao, CardSobDemanda } from "@/components/sections/shared/CardFormacao";
 import { CtaFinal } from "@/components/sections/shared/CtaFinal";
 import { Formatos } from "@/components/sections/shared/Formatos";
+import { Produto } from "@/components/sections/shared/Produto";
 import { HeroPagina } from "@/components/sections/shared/HeroPagina";
 import { Perguntas } from "@/components/sections/shared/Perguntas";
 import { Botao } from "@/components/ui/botao";
@@ -27,7 +28,7 @@ function Prateleira({ id }: { id: PrateleiraId }) {
   );
 }
 
-/** Formações de 2027: as três prateleiras, os formatos com os preços públicos, as perguntas e a lista de espera. */
+/** Formações de 2027: as três prateleiras, o produto digital, os formatos, as perguntas e a lista de espera. */
 export default function Formacoes() {
   const h = formacoes.hero;
   const c = formacoes.cta;
@@ -76,6 +77,7 @@ export default function Formacoes() {
         </div>
       </Section>
 
+      <Produto origem="formacoes" />
       <Formatos origem="formacoes" />
       <Perguntas kicker={p.kicker} titulo={p.titulo} itens={p.itens} />
       <CtaFinal
