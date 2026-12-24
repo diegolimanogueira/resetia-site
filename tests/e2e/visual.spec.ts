@@ -18,6 +18,11 @@ for (const rota of [...rotas, { nome: "404", caminho: "/rota-que-nao-existe/" }]
     test.skip(process.platform !== "linux", "baselines são Linux (mesma imagem do CI)");
     await page.goto(rota.caminho);
     await page.evaluate(() => document.fonts.ready);
+    // As imagens lazy passam a eager: carregar deixa de depender de o navegador perceber a rolagem a tempo. Com o CI
+    // carregado, uma imagem ficava de fora no celular e a home saía diferente do baseline.
+    await page.evaluate(() => {
+      for (const img of Array.from(document.images)) img.loading = "eager";
+    });
     // Rola a página inteira para disparar as imagens lazy (fullPage não rola), volta ao topo e espera as imagens.
     await page.evaluate(async () => {
       for (let y = 0; y < document.documentElement.scrollHeight; y += 600) {
@@ -42,6 +47,15 @@ for (const rota of [...rotas, { nome: "404", caminho: "/rota-que-nao-existe/" }]
         new Promise((ok) => setTimeout(ok, 5000)),
       ]),
     );
+    // Carregada não é o mesmo que pintada (decoding="async"): espera a decodificação e confere que nenhuma ficou
+    // para trás. Se ficar, o erro diz qual, em vez de uma diferença de pixels sem explicação.
+    const semCarregar = await page.evaluate(async () => {
+      const imagens = Array.from(document.images).filter((img) => img.currentSrc);
+      const limite = new Promise((ok) => setTimeout(ok, 5000));
+      await Promise.race([Promise.all(imagens.map((img) => img.decode().catch(() => undefined))), limite]);
+      return imagens.filter((img) => !img.complete).map((img) => img.currentSrc);
+    });
+    expect(semCarregar, "imagens que não carregaram antes da captura").toEqual([]);
     await page.waitForTimeout(200);
     await expect(page).toHaveScreenshot(`${rota.nome}.png`, { fullPage: true });
   });
