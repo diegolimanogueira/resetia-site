@@ -22,7 +22,9 @@ export function Header() {
       data-tom="carvao"
       className="gutter border-line bg-fundo/94 text-fg sticky top-0 z-50 flex h-[72px] items-center justify-between border-b backdrop-blur-[18px]"
     >
-      <Link href="/" aria-label={site.nome} className="mr-5 flex shrink-0 items-center">
+      {/* Sem pré-carregamento: a home traz o simulador, e a logo aparece em toda página. Quem entra pelo AI Score
+          não baixa o simulador à toa (era isso que estourava o orçamento de JS do Lighthouse). */}
+      <Link href="/" prefetch={false} aria-label={site.nome} className="mr-5 flex shrink-0 items-center">
         <Logo altura={36} />
       </Link>
       <nav aria-label="Principal" className="hidden items-center gap-[18px] min-[1100px]:flex xl:gap-7">
