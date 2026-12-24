@@ -1,0 +1,26 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body { --card:#fff; --line:#e1e4f2; --mut:#646a86; --acc:#3b4cca; --soft:#e6e9fb; --r:10px; background:#f4f5fb; color:#14183a; display:grid; grid-template-columns:120px 1fr; }
+aside { background:#151a3a; color:#fff; padding:16px 10px; display:flex; flex-direction:column; gap:4px; font-size:12.5px; }
+aside b { font-size:14px; margin-bottom:12px; display:flex; gap:7px; align-items:center; } aside b i { width:11px; height:11px; border-radius:50%; background:#8b9bff; display:block; }
+aside span { padding:7px 9px; color:rgba(255,255,255,.65); border-radius:7px; } aside span.on { background:#3b4cca; color:#fff; font-weight:600; }
+main { padding:16px 18px; display:flex; flex-direction:column; gap:11px; min-width:0; }
+</style>
+<body>
+<aside><b><i></i>Agentes</b><span class="on">Início</span><span>Agentes</span><span>Mensagens</span><span>Dados</span><span>Pedidos</span></aside>
+<main>
+  <div style="font-size:21px;font-weight:700;letter-spacing:-.02em">Início</div>
+  <div class="row">
+    <div class="t-card grow"><div class="t-mut sb" style="font-size:11.5px">Agentes no ar</div><div class="t-num">4</div></div>
+    <div class="t-card grow"><div class="t-mut sb" style="font-size:11.5px">Relatórios no mês</div><div class="t-num">12</div></div>
+    <div class="t-card grow"><div class="t-mut sb" style="font-size:11.5px">Conversas no mês</div><div class="t-num">318</div></div>
+  </div>
+  <div class="b" style="font-size:14.5px">Seus agentes</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1">
+    <div class="t-card col" style="gap:5px"><div class="row between mid"><span class="b">Relatório Executivo</span><span class="t-tag">No ar</span></div><div class="t-mut" style="font-size:11.5px">Gestão · toda segunda, 7h</div><div style="font-size:12px">Último relatório entregue hoje.</div></div>
+    <div class="t-card col" style="gap:5px"><div class="row between mid"><span class="b">SDR no WhatsApp</span><span class="t-tag">No ar</span></div><div class="t-mut" style="font-size:11.5px">Vendas · responde na hora</div><div style="font-size:12px">9 contatos qualificados na semana.</div></div>
+    <div class="t-card col" style="gap:5px"><div class="row between mid"><span class="b">Reativação de base</span><span class="t-tag">No ar</span></div><div class="t-mut" style="font-size:11.5px">Vendas · clientes parados</div><div style="font-size:12px">41 clientes voltaram a conversar.</div></div>
+    <div class="t-card col" style="gap:5px"><div class="row between mid"><span class="b">Cobrança</span><span class="t-tag" style="background:#fff1d6;color:#8a5200">Em implantação</span></div><div class="t-mut" style="font-size:11.5px">Financeiro · lembretes e acordos</div><div style="font-size:12px">Em teste, sem envio real.</div></div>
+  </div>
+</main>
+</body></html>

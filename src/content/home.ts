@@ -1,5 +1,5 @@
 import { site } from "./site";
-import type { AreaId, CenaId, IconeId, Link } from "./types";
+import type { AreaId, CenaId, Link } from "./types";
 
 /**
  * Home de 2027 (plano de 24/12/2026). Tese: especialista em Claude para negócios, que forma líderes e Champions
@@ -16,11 +16,11 @@ export const home = {
   hero: {
     eyebrow: site.assinatura,
     titulo: ["Lidere *pessoas*", "*e agentes de IA.*"],
-    lead: "A Reset IA forma líderes e Champions e desenvolve agentes de IA para Marketing, Vendas e Customer Success, com resultado medido. Especialista em Claude para negócios.",
+    lead: "A Reset IA ensina líderes e equipes a trabalhar com IA e desenvolve agentes de IA para Marketing, Vendas e Customer Success. Especialista em Claude para negócios.",
     ctaPrimario: { label: "Ver as formações de 2027", href: "/formacoes/" } satisfies Link,
     ctaSecundario: "Falar com a Reset",
     /** O que a empresa encontra aqui, em três palavras. */
-    pilulas: ["Líderes", "Champions", "Agentes em produção"],
+    pilulas: ["Formação de líderes", "Equipes que constroem com IA", "Agentes de IA funcionando"],
   },
   /** Prova de credibilidade validada pelo Diego (equipes treinadas). */
   prova: {
@@ -31,8 +31,8 @@ export const home = {
   /** Uma oferta, três camadas: liderança, time e operação. A empresa pode entrar por qualquer uma. */
   camadas: {
     kicker: "Como a Reset trabalha",
-    titulo: ["Uma oferta.", "*Três camadas.*"],
-    lead: "A IA só vira resultado quando a liderança decide, o time constrói e alguém mantém tudo rodando. A empresa pode entrar por qualquer uma das três.",
+    titulo: ["Três frentes", "*para a IA dar resultado.*"],
+    lead: "A IA dá resultado quando a liderança decide, a equipe constrói e alguém mantém tudo funcionando. A empresa pode começar por qualquer uma das três.",
     itens: [
       {
         num: "01",
@@ -47,14 +47,15 @@ export const home = {
         nome: "Time",
         frase: "Quem conhece o processo constrói a solução.",
         texto:
-          "Os Champions constroem as soluções da área com o Claude. O restante do time aprende a usar IA com segurança no dia a dia.",
+          "Os Champions, as pessoas que conhecem o processo por dentro, constroem as soluções da área com o Claude. O restante do time aprende a usar IA com segurança no dia a dia.",
         programa: "Champions de IA e Letramento por área",
       },
       {
         num: "03",
         nome: "Operação",
-        frase: "A IA continua rodando depois do curso.",
-        texto: "Agentes em produção, comitê mensal e atualização a cada trimestre, com indicador acompanhado.",
+        frase: "A IA continua funcionando depois do curso.",
+        texto:
+          "A Reset mantém os agentes de IA funcionando, participa da reunião mensal do comitê de IA e atualiza tudo a cada trimestre, com o resultado medido.",
         programa: "Agentes e Performance",
       },
     ] satisfies Array<{ num: string; nome: string; frase: string; texto: string; programa: string }>,
@@ -73,51 +74,89 @@ export const home = {
       {
         area: "marketing",
         papel: "Atrair e gerar oportunidades",
-        texto: "Mais inteligência para criar, atrair, analisar e gerar demanda.",
+        texto: "Agentes que ajudam a criar conteúdo, analisar campanhas e trazer novos interessados.",
       },
       {
         area: "vendas",
         papel: "Converter e aumentar receita",
-        texto: "Mais capacidade comercial para qualificar, converter e expandir.",
+        texto: "Agentes que respondem rápido, separam os contatos com chance de compra e ajudam o vendedor a fechar.",
       },
       {
         area: "customer-success",
         papel: "Reter, fidelizar e expandir",
-        texto: "Experiências melhores para reter, relacionar e crescer.",
+        texto: "Agentes que acompanham o cliente, evitam cancelamentos e apontam novas vendas.",
       },
     ] satisfies Array<{ area: AreaId; papel: string; texto: string }>,
     link: { label: "Ver as 30 aplicações de agentes", href: "/agentes-de-ia" } satisfies Link,
   },
   /**
-   * Dobra pequena: o que a Reset já desenvolveu e está em produção em empresas (pedido do Diego em 24/12). Regra
-   * dele: nunca dizer para qual empresa foi cada entrega, nem por nome, nem por print com marca. Os três nomes
-   * são dele; as descrições são um rascunho, para ele revisar.
+   * O que a Reset constrói para empresas (pedidos do Diego em 24/12). Regras dele: nunca dizer para qual empresa
+   * foi cada entrega, nem por nome, nem por marca; cada tela tem uma identidade visual diferente, para mostrar
+   * que são produtos de clientes diferentes, e nenhuma leva logomarca. As telas são desenhadas em design/telas,
+   * com dados de demonstração, e a nota diz isso. `emProducao` só nas três entregas que o Diego confirmou; as
+   * outras são soluções que a Reset desenvolve, sem afirmar que já estão no ar.
    */
   entregas: {
-    kicker: "O que já desenvolvemos",
-    titulo: ["Já entregue.", "*Em produção nas empresas.*"],
+    kicker: "O que a Reset constrói",
+    titulo: ["Soluções sob medida,", "*com a cara de cada empresa.*"],
+    lead: "Além de formar pessoas, a Reset desenvolve as soluções de IA que a empresa precisa. Veja alguns exemplos.",
+    seloProducao: "Em produção",
     itens: [
       {
-        icone: "agentes",
+        id: "fabrica",
         nome: "Fábrica de agentes de IA",
-        texto: "Agentes prontos para rotinas de vendas, atendimento e gestão, implantados e operados pela Reset.",
+        texto:
+          "Um painel onde a empresa acompanha os agentes que trabalham por ela: relatórios, vendas, atendimento e cobrança. A Reset implanta e mantém cada agente funcionando.",
+        alt: "Painel com quatro agentes de IA da empresa: relatório executivo, SDR no WhatsApp, reativação de base e cobrança.",
+        emProducao: true,
       },
       {
-        icone: "diagnostico",
+        id: "diagnostico",
         nome: "Agente de diagnóstico",
-        texto: "Conduz as perguntas, avalia as respostas e entrega o diagnóstico com os próximos passos.",
+        texto:
+          "A equipe responde pelo celular. O agente dá nota a cada área, mostra onde a IA ajuda primeiro e entrega à gestão o retrato da empresa com os próximos passos.",
+        alt: "Dois celulares: em um, uma pergunta do diagnóstico; no outro, o resultado com nota geral, notas por área e próximos passos.",
+        emProducao: true,
       },
       {
-        icone: "eventos",
+        id: "eventos",
         nome: "Plataforma de eventos",
-        texto: "Reúne em um só lugar a organização e o acompanhamento dos eventos da empresa.",
+        texto:
+          "Analisa os eventos da região e dá a cada um uma nota de 0 a 100, conforme o perfil da empresa. Traz previsão de público, simulação de retorno, orçamento do ano e o resultado de cada evento.",
+        alt: "Radar de eventos: três eventos com nota de 0 a 100 e recomendação, previsão de público e onde a empresa se encaixa.",
+        emProducao: true,
       },
-    ] satisfies Array<{ icone: IconeId; nome: string; texto: string }>,
+      {
+        id: "sdr",
+        nome: "Agente de pré-vendas no WhatsApp",
+        texto:
+          "Responde na hora quem chama a empresa, faz as perguntas certas, registra o contato no CRM e marca a reunião com o vendedor.",
+        alt: "Conversa em que o agente de IA atende um interessado e marca uma reunião, ao lado do contato qualificado e do que o agente fez.",
+        emProducao: false,
+      },
+      {
+        id: "crm",
+        nome: "Vendas ligadas ao CRM",
+        texto:
+          "O funil de vendas com automações: quando uma proposta fica parada, o agente manda o retorno, atualiza o CRM e avisa o vendedor.",
+        alt: "Funil de vendas em quatro etapas e um fluxo automático: proposta parada, agente envia o retorno e o CRM é atualizado.",
+        emProducao: false,
+      },
+      {
+        id: "relatorio",
+        nome: "Relatório executivo automático",
+        texto:
+          "Toda semana, a direção recebe uma página com o que mudou, o que atrasou e o que precisa de decisão, feita com os dados da empresa.",
+        alt: "Relatório de uma página com três indicadores da semana, o que mudou e o que pede decisão.",
+        emProducao: false,
+      },
+    ] satisfies Array<{ id: string; nome: string; texto: string; alt: string; emProducao: boolean }>,
+    nota: "Telas ilustrativas, com dados de demonstração. Os nomes dos clientes não são divulgados.",
   },
   formacoes: {
     kicker: "Formações 2027",
-    titulo: ["Seis formações.", "*Três prateleiras.*"],
-    lead: "Duas puxam o ano, uma abre a porta e três acontecem dentro das empresas.",
+    titulo: ["Seis formações", "*para líderes e equipes.*"],
+    lead: "Duas são as principais do ano, uma é para quem está começando e três são feitas dentro das empresas.",
     link: { label: "Ver todas as formações", href: "/formacoes" } satisfies Link,
   },
   /**
@@ -136,7 +175,7 @@ export const home = {
   scan: {
     kicker: "RESET AI Score",
     titulo: ["Não sabe por onde", "*a sua empresa começa?*"],
-    lead: "Descubra gratuitamente o nível de maturidade em IA da sua empresa: nota de 0 a 100, seis dimensões avaliadas e os próximos passos para evoluir.",
+    lead: "Descubra de graça em que ponto a sua empresa está no uso de IA: uma nota de 0 a 100, seis áreas avaliadas e os próximos passos para evoluir.",
     nota: "Gratuito • 5 minutos • Resultado imediato",
     link: { label: "Como funciona o AI Score", href: "/ai-score" } satisfies Link,
   },
@@ -146,6 +185,6 @@ export const home = {
     apoio: "Entre na lista de espera das turmas ou leve uma formação para a sua empresa.",
     botao: "Entrar na lista de espera",
   },
-  /** Aviso das imagens: são ilustrações, não fotos de aula nem de cliente. */
-  avisoImagens: "As imagens deste site são ilustrações geradas por IA.",
+  /** Aviso das imagens: são ilustrações e telas de demonstração, não fotos de aula nem de cliente. */
+  avisoImagens: "As ilustrações deste site são geradas por IA. As telas são demonstrações, sem dados de clientes.",
 };

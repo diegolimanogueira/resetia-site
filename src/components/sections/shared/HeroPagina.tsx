@@ -9,7 +9,8 @@ import { cn } from "@/lib/utils";
 /**
  * Topo das páginas internas: glow à direita, kicker (com ícone opcional), H1, lead e um extra (CTAs).
  * `tituloMenor` para headlines longas (landing pages das soluções). Com `cena`, o topo vira carvão nos dois
- * temas e a ilustração ocupa a direita no desktop.
+ * temas e a ilustração ocupa a direita no desktop. Com `figura` (a peça de uma formação), também: a diferença é
+ * que a figura explica algo, então aparece no celular, abaixo do texto.
  */
 export function HeroPagina({
   antes,
@@ -19,6 +20,7 @@ export function HeroPagina({
   tituloMenor = false,
   lead,
   cena,
+  figura,
   children,
 }: {
   antes?: ReactNode;
@@ -28,6 +30,7 @@ export function HeroPagina({
   tituloMenor?: boolean;
   lead: string;
   cena?: CenaId;
+  figura?: ReactNode;
   children?: ReactNode;
 }) {
   const texto = (
@@ -51,14 +54,19 @@ export function HeroPagina({
   );
   return (
     <Section
-      tom={cena ? "noite" : "carvao"}
+      tom={cena || figura ? "noite" : "carvao"}
       espaco="nenhum"
       className={cn(
         "border-line overflow-hidden border-b pt-[70px] pb-[70px] md:pt-[110px] md:pb-[90px]",
-        !cena && "bg-[radial-gradient(circle_at_85%_40%,rgba(0,230,118,0.12)_0%,rgba(0,230,118,0)_45%)]",
+        !cena && !figura && "bg-[radial-gradient(circle_at_85%_40%,rgba(0,230,118,0.12)_0%,rgba(0,230,118,0)_45%)]",
       )}
     >
-      {cena ? (
+      {figura ? (
+        <div className="container-site grid items-center gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:gap-12">
+          <div>{texto}</div>
+          <div className="border-line border">{figura}</div>
+        </div>
+      ) : cena ? (
         <div className="container-site grid items-center gap-8 md:grid-cols-[minmax(0,1.15fr)_minmax(0,.85fr)] md:gap-10">
           <div>{texto}</div>
           <div className="hidden md:-mr-[8%] md:block">

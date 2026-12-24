@@ -1,4 +1,4 @@
-import type { CenaId, Pergunta } from "./types";
+import type { Pergunta } from "./types";
 
 /**
  * Formações de 2027 (plano de 24/12/2026): seis títulos em três prateleiras. Os dois do carro-chefe e a porta de
@@ -24,7 +24,11 @@ export interface Formacao {
   /** Linha que acompanha o nome. */
   subtitulo: string;
   prateleira: PrateleiraId;
-  cena: CenaId;
+  /**
+   * Descrição da peça da formação (public/cursos/{slug}, desenhada em design/telas). A peça mostra o que a pessoa
+   * constrói ou leva; este texto é o alt da imagem.
+   */
+  imagem: string;
   /** A dor, nas palavras de quem sente. Só nas formações com página própria. */
   dor?: string;
   /** O que a formação é, em uma frase. */
@@ -44,7 +48,7 @@ export const formatos: Record<FormatoId, { nome: string; resumo: string; texto: 
     nome: "Na sua empresa",
     resumo: "Programa fechado",
     texto:
-      "Encontros ao vivo com o seu time, trabalhando os casos e os documentos da sua operação. Carga, calendário e turmas entram na proposta.",
+      "Encontros ao vivo com o seu time, usando os casos e os documentos da sua empresa. Carga horária, calendário e turmas são definidos na proposta.",
     cta: "Pedir proposta",
   },
   "turma-aberta": {
@@ -58,7 +62,7 @@ export const formatos: Record<FormatoId, { nome: string; resumo: string; texto: 
     nome: "Oficina de sábado",
     resumo: "Um sábado inteiro",
     texto:
-      "Sete horas em um único sábado, das 9h às 17h, em Fortaleza e em outras cidades. Para começar e sair com entrega.",
+      "Sete horas em um único sábado, das 9h às 17h, em Fortaleza e em outras cidades. Você começa e já sai com um trabalho pronto.",
     cta: "Entrar na lista de espera",
   },
   "aula-aberta": {
@@ -82,15 +86,15 @@ export const formatosPrincipais: FormatoId[] = ["in-company", "turma-aberta", "o
 export const prateleiras: Record<PrateleiraId, { nome: string; texto: string }> = {
   "carro-chefe": {
     nome: "Carro-chefe",
-    texto: "As duas formações que puxam 2027. Acontecem o ano inteiro, nos três formatos.",
+    texto: "As duas principais formações de 2027. Acontecem o ano inteiro, nos três formatos.",
   },
   "porta-de-entrada": {
     nome: "Porta de entrada",
-    texto: "Para quem quer começar por agentes, sem programar.",
+    texto: "Para quem quer começar a usar agentes de IA, sem programar.",
   },
   "sob-demanda": {
     nome: "Sob demanda",
-    texto: "Feitas dentro da empresa, quando o momento pede.",
+    texto: "Feitas dentro da empresa, quando ela precisa.",
   },
 };
 
@@ -100,9 +104,10 @@ const lista: Formacao[] = [
     nome: "IA para Líderes",
     subtitulo: "Como liderar pessoas e agentes de IA",
     prateleira: "carro-chefe",
-    cena: "lideres",
+    imagem:
+      "Plano de IA da área em 90 dias: reunião de resultados preparada com o assistente, indicadores lidos toda semana e os primeiros agentes no ar, com um time de pessoas e agentes.",
     dor: "O time já usa IA e ninguém combinou como.",
-    promessa: "A rotina de quem lidera, feita com IA, do plano da área à conversa com o time.",
+    promessa: "Você refaz a sua rotina de líder com a ajuda da IA, do plano da área à conversa com o time.",
     paraQuem: "Para diretores, gerentes e coordenadores que respondem por meta, orçamento e time.",
     temas: [
       "O assistente do líder",
@@ -110,9 +115,9 @@ const lista: Formacao[] = [
       "Finanças e indicadores",
       "Gestão de pessoas",
       "Projetos e processos",
-      "O líder como dono da IA e dos agentes do time",
+      "O líder como responsável pela IA e pelos agentes do time",
     ],
-    leva: "Entregas prontas da própria área e um plano de IA de 90 dias.",
+    leva: "Trabalhos prontos da sua própria área e um plano de IA para os próximos 90 dias.",
     ofertas: [
       { formato: "in-company", detalhe: "Para o grupo de líderes da sua empresa." },
       { formato: "turma-aberta", detalhe: "12 vagas por turma." },
@@ -129,19 +134,20 @@ const lista: Formacao[] = [
     nome: "Champions de IA",
     subtitulo: "Quem conhece o processo constrói a solução da área",
     prateleira: "carro-chefe",
-    cena: "champions",
-    dor: "A ideia é boa, mas para na fila da TI.",
-    promessa: "Você escolhe um problema real da sua área, prototipa e constrói a solução com o Claude.",
-    paraQuem: "Para quem domina uma rotina da área. Não precisa ser programador.",
+    imagem:
+      "Do problema da área à solução funcionando: o processo de hoje, com o gargalo marcado, vira um protótipo testado em quatro passos.",
+    dor: "A ideia é boa, mas fica parada na fila da TI.",
+    promessa: "Você escolhe um problema real da sua área, testa uma primeira versão e constrói a solução com o Claude.",
+    paraQuem: "Para quem conhece bem uma rotina da área. Não precisa ser programador.",
     temas: [
       "Claude a fundo",
-      "Descoberta do problema certo",
-      "Prototipação rápida",
+      "Como escolher o problema certo",
+      "Primeira versão em pouco tempo (protótipo)",
       "Construção com Claude Code",
-      "Qualidade, segurança e produção",
-      "Adoção e banca",
+      "Qualidade, segurança e colocar em uso",
+      "Adoção pela equipe e apresentação final",
     ],
-    leva: "Na turma aberta, um protótipo testado. Na sua empresa, a solução no ar.",
+    leva: "Na turma aberta, uma primeira versão testada (protótipo). Na sua empresa, a solução funcionando.",
     ofertas: [
       { formato: "in-company", detalhe: "Para as pessoas que conhecem os processos da sua empresa." },
       { formato: "turma-aberta", detalhe: "10 vagas por turma." },
@@ -158,13 +164,14 @@ const lista: Formacao[] = [
     nome: "Agentes de IA na Prática",
     subtitulo: "Para gestores e times que não programam",
     prateleira: "porta-de-entrada",
-    cena: "agentes",
+    imagem:
+      "Do chat ao agente: em vez de pedir toda semana no chat, um agente lê os arquivos, confere os números, escreve o resumo e espera a sua conferência.",
     dor: "A IA responde no chat, mas o trabalho continua todo com você.",
-    promessa: "Do chat ao agente: a IA passa a executar trabalho, e você confere o que volta.",
-    paraQuem: "Para quem já usa IA no chat e quer que ela passe a executar trabalho.",
+    promessa: "Do chat ao agente: a IA passa a fazer o trabalho, e você confere o resultado.",
+    paraQuem: "Para quem já conversa com a IA no chat e quer que ela passe a fazer tarefas inteiras.",
     temas: [
       "O que é um agente e quando vale usar",
-      "Ensinar o Claude uma vez: da tarefa à Skill",
+      "Ensinar o Claude uma vez e reaproveitar sempre (Skills)",
       "Ligar o agente aos seus arquivos e ferramentas",
       "Tarefa agendada: o agente que roda sozinho",
       "Conferir, corrigir e medir o que ele entrega",
@@ -186,7 +193,8 @@ const lista: Formacao[] = [
     nome: "Letramento em IA por Área",
     subtitulo: "Marketing e vendas, administrativo e financeiro, saúde",
     prateleira: "sob-demanda",
-    cena: "sala",
+    imagem:
+      "As rotinas da área refeitas com IA: proposta comercial, resposta a cliente e relatório do mês, antes e depois.",
     promessa: "O time inteiro da área usando IA com segurança no trabalho do dia a dia.",
     paraQuem: "Para as equipes de uma área, com os documentos e as rotinas reais dela.",
     temas: [
@@ -196,7 +204,7 @@ const lista: Formacao[] = [
       "Uso seguro e LGPD",
       "Skills da área",
     ],
-    leva: "Rotinas refeitas e o pacote de skills da área.",
+    leva: "Rotinas refeitas e o pacote de Skills da área (instruções prontas para o Claude).",
     ofertas: [{ formato: "in-company", detalhe: "Em grupos, por área." }],
   },
   {
@@ -204,17 +212,18 @@ const lista: Formacao[] = [
     nome: "Governança e Uso Seguro de IA",
     subtitulo: "Para diretoria, TI, jurídico e RH",
     prateleira: "sob-demanda",
-    cena: "sala",
-    promessa: "As regras do jogo antes de a IA se espalhar pela empresa.",
+    imagem:
+      "Política de uso de IA em duas páginas, o caminho para liberar uma ferramenta nova e o comitê de IA com reunião mensal.",
+    promessa: "As regras de uso de IA definidas antes de ela se espalhar pela empresa.",
     paraQuem: "Para quem decide o que pode, o que não pode e quem responde pelo uso de IA.",
     temas: [
       "O que a LGPD já pede no uso de IA",
       "Política de uso em duas páginas",
-      "Comitê de IA e rito mensal",
-      "Fluxo para liberar ferramenta nova",
+      "Comitê de IA e reunião mensal",
+      "Passo a passo para liberar ferramenta nova",
       "Regra de dados para agentes",
     ],
-    leva: "Política, comitê e fluxo prontos para aprovar.",
+    leva: "Política de uso, comitê e passo a passo prontos para aprovar.",
     ofertas: [{ formato: "in-company", detalhe: "Com as áreas que decidem." }],
   },
   {
@@ -222,13 +231,14 @@ const lista: Formacao[] = [
     nome: "Projetos e Processos com IA",
     subtitulo: "Oficina ao vivo para quem tem os agentes do Projetos e Processos em Ordem",
     prateleira: "sob-demanda",
-    cena: "agentes",
+    imagem:
+      "Um processo desenhado com o gargalo marcado e redesenhado com um agente, ao lado do projeto acompanhado por etapas.",
     promessa: "Os agentes de projetos e processos aplicados em um caso seu, com acompanhamento.",
     paraQuem: "Para quem já tem os agentes do Projetos e Processos em Ordem e quer colocar em uso.",
     temas: [
       "Abrir um projeto com os agentes",
       "Cronograma, riscos e status semanal",
-      "Mapear um processo e desenhar em BPMN",
+      "Mapear um processo e desenhar o fluxo (BPMN)",
       "Custo do gargalo em horas e reais",
       "Painel do projeto",
     ],
@@ -279,7 +289,7 @@ const perguntas: Pergunta[] = [
   {
     pergunta: "O que acontece depois da formação?",
     resposta:
-      "Você sai com entregas prontas da sua área. Quem quer continuar tem as mentorias. Nas empresas, o acompanhamento mantém os agentes rodando e o indicador medido.",
+      "Você sai com trabalhos prontos da sua área. Quem quer continuar tem as mentorias. Nas empresas, o acompanhamento mantém os agentes funcionando e o resultado medido.",
   },
 ];
 
@@ -287,7 +297,7 @@ export const formacoes = {
   hero: {
     kicker: "Formações 2027",
     titulo: ["Seis formações.", "*Um tema: liderar pessoas e agentes de IA.*"],
-    lead: "Duas formações puxam o ano, uma abre a porta e três acontecem dentro das empresas. Todas partem do trabalho real de quem participa.",
+    lead: "Duas são as principais do ano, uma é para quem está começando com agentes e três são feitas dentro das empresas. Em todas, você trabalha com casos do seu próprio dia a dia.",
   },
   lista,
   assinatura: "Com Diego Nogueira. Uma formação da Reset IA.",
@@ -318,7 +328,7 @@ export const formacoes = {
   },
   cta: {
     kicker: "Lista de espera",
-    titulo: ["As turmas são pequenas.", "*A lista sabe primeiro.*"],
+    titulo: ["As turmas são pequenas.", "*Quem está na lista sabe antes.*"],
     apoio:
       "Diga qual formação e qual cidade interessam. Quem está na lista recebe data, local e condições antes de todo mundo.",
     botao: "Entrar na lista de espera",

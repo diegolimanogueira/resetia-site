@@ -8,6 +8,7 @@ import { Botao } from "@/components/ui/botao";
 import { CabecalhoSecao } from "@/components/ui/cabecalho-secao";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { LinkSeta } from "@/components/ui/link-seta";
+import { Peca } from "@/components/ui/peca";
 import { Section } from "@/components/ui/section";
 import { agenda } from "@/content/agenda";
 import {
@@ -59,7 +60,7 @@ export default async function PaginaFormacao({ params }: PageProps<"/formacoes/[
         kicker={prateleiras[f.prateleira].nome}
         titulo={f.nome}
         lead={f.subtitulo}
-        cena={f.cena}
+        figura={<Peca base={`/cursos/${f.slug}`} alt={f.imagem} prioridade />}
       >
         <p className="text-fg mb-8 max-w-[640px] text-[18px] leading-[1.7]">{f.promessa}</p>
         <div className="flex flex-wrap gap-3">

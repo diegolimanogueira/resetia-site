@@ -73,7 +73,8 @@ Desde 24/12/2026 o site usa ilustrações e vídeos gerados por IA, a pedido do 
 - **Peões de vidro e cubos verdes**: peão é pessoa, cubo é agente de IA, linha verde é a ligação entre eles. `lideres` (o líder à frente do grupo), `champions` (o time construindo com cubos), `agentes` (cubos em ciclo, com uma pessoa conferindo), `mentoria` (duas pessoas e um agente), `camadas` (os três andares da oferta) e `rede` (fecho da home, também em vídeo).
 - **Mapa do Brasil** (`brasil`): ligação entre o Nordeste e o Sudeste, para a agenda. **Sala com globo** (`sala`): palestra e Para empresas.
 - Sempre sobre carvão (`tom="noite"`), sem moldura: a borda some no fundo (`cena-fundir`) ou a cena ocupa o topo de um card. O verde continua sendo o único acento.
-- São ilustrações: o rodapé avisa que as imagens foram geradas por IA. Nada de foto falsa de aula, rosto, tela de sistema ou marca de cliente.
+- São ilustrações: o rodapé avisa que as imagens foram geradas por IA. Nada de foto falsa de aula ou de rosto, e nada de marca de cliente.
+- **Peças desenhadas em código** (`design/telas`, `npm run images:telas`, 1200×800 em AVIF, WebP e JPG): as das formações (`curso-*.html`, em `public/cursos`) seguem a identidade do site e mostram o que se leva de cada curso; as das soluções (`entrega-*.html`, em `public/entregas`) têm, de propósito, paleta, letra e formato próprios, uma para cada produto, sem logomarca e com dados de demonstração. Regra do Diego: nunca nome, marca ou dado de cliente nessas telas, e nunca todas com a cara da Reset. Componente: `components/ui/peca.tsx`.
 - Matrizes em `design/cenas` (JPG e MP4); `npm run images:cenas` gera AVIF, WebP e JPG e os vídeos em laço (WebM e MP4, sem som) em `public/cenas`. O vídeo só carrega no desktop, com movimento permitido e sem economia de dados.
 
 ## Imagens
