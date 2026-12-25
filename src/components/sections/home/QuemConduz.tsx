@@ -36,7 +36,7 @@ export function QuemConduz() {
         </ul>
         <dl className="border-line mt-10 grid gap-x-8 gap-y-8 border-t pt-8 sm:grid-cols-3">
           {q.numeros.map((n) => (
-            <div key={n.rotulo} className="flex flex-col-reverse gap-2">
+            <div key={n.rotulo} className="flex flex-col-reverse justify-end gap-2">
               <dt className="text-fg-2 text-[14px] leading-[1.5]">{n.rotulo}</dt>
               <dd className="text-verde text-[clamp(40px,4.2vw,60px)] leading-none font-bold tracking-[-0.04em]">
                 {n.valor}

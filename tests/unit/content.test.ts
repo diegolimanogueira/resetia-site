@@ -12,8 +12,10 @@ import {
   formacoesComPagina,
   formatos,
   mensagemFormacao,
+  perguntasDaFormacao,
   produto,
 } from "@/content/formacoes";
+import { depoimentos } from "@/content/depoimentos";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias";
 import { privacidade } from "@/content/privacidade";
@@ -362,15 +364,62 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       expect(f.imagem.length, f.slug).toBeGreaterThan(40);
     }
     for (const f of formacoesComPagina) expect(f.dor, f.slug).toBeTruthy();
+    // Filtro da página Formações e entrada "Qual é o seu desafio?" da home: toda formação tem público e desafio.
+    for (const f of formacoes.lista) {
+      expect(f.publico.length, f.slug).toBeGreaterThan(0);
+      expect(f.desafio.length, f.slug).toBeGreaterThan(20);
+    }
     // Nenhum slug pode ser prefixo de outro: o data-cta das listas de espera é lido pelo prefixo.
     const slugs = formacoes.lista.map((f) => f.slug);
     for (const a of slugs) for (const b of slugs) if (a !== b) expect(b.startsWith(a), `${a} / ${b}`).toBe(false);
+  });
+
+  it("página de formação no molde longo: gancho, quatro fatos, três dores e uma frase por tema", () => {
+    for (const f of formacoesComPagina) {
+      const p = f.pagina!;
+      expect(p, f.slug).toBeTruthy();
+      for (const linha of p.gancho) expect((linha.match(/\*/g) ?? []).length % 2, f.slug).toBe(0);
+      expect(p.gancho.join(" "), f.slug).toMatch(/\*.+\*/);
+      expect(p.fatos, f.slug).toHaveLength(4);
+      expect(p.dores, f.slug).toHaveLength(3);
+      // Uma frase para cada tema, no nível macro: nada de "encontro 1", "aula 2" ou carga horária por encontro.
+      expect(p.temas, f.slug).toHaveLength(f.temas.length);
+      expect(JSON.stringify(p), f.slug).not.toMatch(/encontro \d|aula \d|módulo \d/i);
+      expect(p.muda.length, f.slug).toBeGreaterThanOrEqual(3);
+      expect(p.ferramentas, f.slug).toContain("Claude");
+      const faq = perguntasDaFormacao(f).map((q) => q.pergunta);
+      expect(faq, f.slug).toContain("Quanto custa?");
+      expect(new Set(faq).size, f.slug).toBe(faq.length);
+    }
+    // Só as formações com página própria têm o molde longo.
+    expect(formacoes.lista.filter((f) => f.pagina).map((f) => f.slug)).toEqual(formacoesComPagina.map((f) => f.slug));
+    expect(formacoes.detalhe.atalhos.map((a) => a.href)).toEqual([
+      "#programa",
+      "#resultado",
+      "#quem-ensina",
+      "#formatos",
+      "#perguntas",
+    ]);
+    expect(existsSync("public/brand/diego-estudio.avif")).toBe(true);
+  });
+
+  it("depoimentos: reais, sem nome de pessoa nem de empresa, assinados só pelo tipo de turma e pelo tema", () => {
+    expect(depoimentos.length).toBeGreaterThanOrEqual(3);
+    for (const d of depoimentos) {
+      expect(d.quem).toBe("Participante de turma in company");
+      expect(d.turma.length).toBeGreaterThan(5);
+      expect(d.texto.length).toBeGreaterThan(40);
+    }
+    // Nenhum cliente é citado: nem na frase, nem na assinatura.
+    expect(JSON.stringify(depoimentos)).not.toMatch(/Somapay|Fortes|Unimed|Longevidade|IEL|Spotlite/i);
+    expect(formacoes.detalhe.depoimentos.nota).toMatch(/Nomes e empresas não são divulgados/);
   });
 
   it("nenhum valor no site: preço é combinado na conversa (decisão do Diego em 24/12/2026)", () => {
     const tudo = JSON.stringify({
       home,
       formacoes,
+      depoimentos,
       formatos,
       produto,
       palestra,

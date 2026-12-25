@@ -2,7 +2,7 @@ import { Botao } from "@/components/ui/botao";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Linhas } from "@/components/ui/linhas";
 import { Section } from "@/components/ui/section";
-import type { CtaFinal as Cta } from "@/content/types";
+import type { CtaFinal as Cta, Tom } from "@/content/types";
 import { site } from "@/content/site";
 import { tema } from "@/lib/tema";
 import { waDiagnostico } from "@/lib/whatsapp";
@@ -21,6 +21,7 @@ export function CtaFinal({
   primario,
   secundario,
   menor = false,
+  tom,
 }: {
   cta: Cta;
   origem: string;
@@ -28,13 +29,15 @@ export function CtaFinal({
   secundario?: Acao;
   /** Título longo (landing pages das soluções): corpo menor. */
   menor?: boolean;
+  /** Fundo próprio (as páginas de formação fecham em marinho). Sem ele, segue o tema. */
+  tom?: Tom;
 }) {
   const aiScore = { label: cta.botao, href: "/ai-score/", origem: `ai-score-${origem}` };
   const especialista = { label: site.ctaDiagnostico, href: waDiagnostico(), origem: `diagnostico-${origem}` };
   const principal = primario ?? aiScore;
   const segundo = secundario ?? especialista;
   return (
-    <Section tom={tema === "claro" ? "noite" : "contraste"} className="border-line border-t text-center">
+    <Section tom={tom ?? (tema === "claro" ? "noite" : "contraste")} className="border-line border-t text-center">
       <div className="container-site">
         {cta.kicker ? <Eyebrow>{cta.kicker}</Eyebrow> : null}
         <h2

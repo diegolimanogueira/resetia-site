@@ -753,7 +753,7 @@ export const palestra = {
   titulo: "IA em 2027: o que é fato, o que é previsão e o que decidir agora.",
   texto:
     "Para reunião de diretoria, convenção e entidade de classe. Sem adivinhar o futuro: o que já mudou no trabalho e as decisões que cabem ao líder neste ano.",
-  botao: "Levar a palestra",
+  botao: "Quero levar a palestra",
   mensagem: "Olá! Quero levar a palestra “IA em 2027” para um evento.",
 };
 

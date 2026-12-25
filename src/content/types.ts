@@ -1,5 +1,8 @@
-/** Fundo da seção (superfície do tema). "noite" é carvão nos dois temas: no claro, é o fecho escuro (CTA final e rodapé). */
-export type Tom = "carvao" | "escuro" | "contraste" | "noite";
+/**
+ * Fundo da seção (superfície do tema). "noite" é carvão nos dois temas: no claro, é o fecho escuro (CTA final e
+ * rodapé). "marinho" e "marinho-2" são o azul-marinho das páginas de formação, também nos dois temas.
+ */
+export type Tom = "carvao" | "escuro" | "contraste" | "noite" | "marinho" | "marinho-2";
 
 export interface Link {
   label: string;

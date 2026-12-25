@@ -16,7 +16,7 @@ export function Perguntas({
   tom?: Tom;
 }) {
   return (
-    <Section tom={tom} id="perguntas">
+    <Section tom={tom} id="perguntas" className="scroll-mt-[130px]">
       <div className="container-site grid gap-10 md:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] md:gap-[90px]">
         <div>
           <Eyebrow>{kicker}</Eyebrow>

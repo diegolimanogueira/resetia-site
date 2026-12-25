@@ -17,7 +17,7 @@ export const home = {
     eyebrow: site.assinatura,
     titulo: ["Lidere *pessoas*", "*e agentes de IA.*"],
     lead: "A Reset IA ensina líderes e equipes a trabalhar com IA e desenvolve agentes de IA para Marketing, Vendas e Customer Success. Especialista em Claude para negócios.",
-    ctaPrimario: { label: "Ver as formações de 2027", href: "/formacoes/" } satisfies Link,
+    ctaPrimario: { label: "Quero ver as formações de 2027", href: "/formacoes/" } satisfies Link,
     ctaSecundario: "Falar com a Reset",
     /** O que a empresa encontra aqui, em três palavras. */
     pilulas: ["Formação de líderes", "Equipes que constroem com IA", "Agentes de IA funcionando"],
@@ -155,9 +155,17 @@ export const home = {
   },
   formacoes: {
     kicker: "Formações 2027",
-    titulo: ["Seis formações", "*para líderes e equipes.*"],
-    lead: "Duas são as principais do ano, uma é para quem está começando e três são feitas dentro das empresas.",
+    titulo: ["Qual é o seu desafio", "*com IA hoje?*"],
+    lead: "Escolha o que mais parece com a sua situação. Cada desafio leva a uma formação.",
     link: { label: "Ver todas as formações", href: "/formacoes" } satisfies Link,
+    /** Rótulo que liga o desafio à formação. */
+    formacao: "Formação",
+    turmas: {
+      titulo: "Próximas turmas",
+      selo: "Previsão 2027",
+      vaga: "Quero uma vaga",
+      link: { label: "Ver a agenda 2027", href: "/agenda" } satisfies Link,
+    },
   },
   /**
    * Quem está por trás: a Élida e o Diego, lado a lado, com as bios da página Sobre (o título da seção também vem
@@ -183,7 +191,7 @@ export const home = {
     kicker: "2027 começa aqui",
     titulo: ["O seu time já usa IA.", "*Falta alguém liderar.*"],
     apoio: "Entre na lista de espera das turmas ou leve uma formação para a sua empresa.",
-    botao: "Entrar na lista de espera",
+    botao: "Quero entrar na lista de espera",
   },
   /** Aviso das imagens: são ilustrações e telas de demonstração, não fotos de aula nem de cliente. */
   avisoImagens: "As ilustrações deste site são geradas por IA. As telas são demonstrações, sem dados de clientes.",
