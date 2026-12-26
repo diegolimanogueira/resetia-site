@@ -45,9 +45,9 @@ export const sobre = {
       {
         nome: site.fundadores.diego.nome,
         cargo: site.fundadores.diego.cargo,
-        /** Bio autorizada da fonte oficial de vendas (Unimed CNU só em bio, proposta e página de vendas). */
+        /** Bio do Diego. Regra dele (26/12): o empregador nunca é citado pelo nome, só como "uma grande operadora de saúde". */
         descricao:
-          "Founder da Reset IA, FDE (Forward Deployed Engineer) na Unimed CNU e especialista em IA para negócios. Está à frente, na Unimed CNU, dos programas Champions de IA, com 250 Champions, e IA para Líderes, com mais de 100 líderes. Tem mais de 15 anos em tecnologia.",
+          "Founder da Reset IA, arquiteto de IA e FDE (Forward Deployed Engineer) em uma grande operadora de saúde e especialista em IA para negócios. Nessa operadora, está à frente dos programas Champions de IA, com 250 Champions, e IA para Líderes, com mais de 100 líderes. Tem mais de 15 anos em tecnologia.",
         link: { label: "Ver LinkedIn", href: site.fundadores.diego.linkedin },
         foto: { base: "/brand/diego", alt: "Diego Nogueira, founder, CEO e CAIO da Reset IA" },
         monograma: "DN",

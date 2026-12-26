@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { agentes, areas, categoriasAgentes, consolidacao } from "@/content/agentes";
 import { aiScore } from "@/content/ai-score";
@@ -478,11 +478,18 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(site.whatsapp).toBe("5511916170606");
   });
 
-  it("o que não vai para o site: valores internos, ementa por encontro e dados da Unimed CNU fora da bio", () => {
+  it("o que não vai para o site: valores internos, ementa por encontro e o nome do empregador do Diego", () => {
     const tudo = JSON.stringify({ home, formacoes, mentorias, agenda, solucoes, footer });
     expect(tudo).not.toMatch(/faturamento|R\$ \d+ mil|por hora/i);
-    // A Unimed CNU aparece só na bio do Diego (página Sobre) e nos três números de quem conduz.
-    expect(JSON.stringify({ formacoes, mentorias, agenda, solucoes, footer })).not.toMatch(/Unimed/);
+    // Regra do Diego (26/12): o empregador dele nunca é citado pelo nome, em nenhum arquivo do site. Vale
+    // "uma grande operadora de saúde".
+    const fontes = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) =>
+      /\.(ts|tsx|css|json)$/.test(f),
+    );
+    expect(fontes.length).toBeGreaterThan(50);
+    for (const f of fontes) expect(readFileSync(`src/${f}`, "utf8"), f).not.toMatch(/Unimed|\bCNU\b/i);
+    expect(sobre.fundadores.pessoas[0]!.descricao).toMatch(/em uma grande operadora de saúde/);
+    expect(JSON.stringify(home.quemConduz.numeros)).toMatch(/grande operadora de saúde/);
     expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["250", "+100", "+15"]);
     // O que a Reset constrói: seis soluções, cada uma com a sua tela, sem nunca dizer para qual empresa foi.
     // "Em produção" só nas três entregas confirmadas pelo Diego.

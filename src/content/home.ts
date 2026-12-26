@@ -169,12 +169,12 @@ export const home = {
   },
   /**
    * Quem está por trás: a Élida e o Diego, lado a lado, com as bios da página Sobre (o título da seção também vem
-   * de lá). Os números são os da bio autorizada do Diego.
+   * de lá). Os números são os da bio do Diego, sem o nome do empregador.
    */
   quemConduz: {
     numeros: [
-      { valor: "250", rotulo: "Champions no programa Champions de IA da Unimed CNU" },
-      { valor: "+100", rotulo: "líderes no programa IA para Líderes da Unimed CNU" },
+      { valor: "250", rotulo: "Champions de IA em uma grande operadora de saúde" },
+      { valor: "+100", rotulo: "líderes no programa IA para Líderes da mesma operadora" },
       { valor: "+15", rotulo: "anos em tecnologia" },
     ],
     link: { label: "Conheça a Reset", href: "/sobre" } satisfies Link,
