@@ -45,9 +45,12 @@ export const sobre = {
       {
         nome: site.fundadores.diego.nome,
         cargo: site.fundadores.diego.cargo,
-        /** Bio do Diego. Regra dele (26/12): o empregador nunca é citado pelo nome, só como "uma grande operadora de saúde". */
+        /**
+         * Bio do Diego. Regra dele (26/12): nada sobre o emprego atual dele, nem o nome, nem o setor, nem os números
+         * de lá. Entram só os projetos feitos como consultor, pela Reset, sem dizer para qual cliente.
+         */
         descricao:
-          "Founder da Reset IA, arquiteto de IA e FDE (Forward Deployed Engineer) em uma grande operadora de saúde e especialista em IA para negócios. Nessa operadora, está à frente dos programas Champions de IA, com 250 Champions, e IA para Líderes, com mais de 100 líderes. Tem mais de 15 anos em tecnologia.",
+          "Founder da Reset IA e especialista em IA para negócios, com mais de 15 anos em tecnologia. Como consultor, formou líderes e Champions de IA dentro de empresas, escreveu a política de uso de IA que a diretoria aprovou e colocou agentes de IA em produção. Também especificou um CRM próprio do zero e treinou equipes inteiras para usar IA no trabalho.",
         link: { label: "Ver LinkedIn", href: site.fundadores.diego.linkedin },
         foto: { base: "/brand/diego", alt: "Diego Nogueira, founder, CEO e CAIO da Reset IA" },
         monograma: "DN",

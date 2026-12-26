@@ -169,12 +169,12 @@ export const home = {
   },
   /**
    * Quem está por trás: a Élida e o Diego, lado a lado, com as bios da página Sobre (o título da seção também vem
-   * de lá). Os números são os da bio do Diego, sem o nome do empregador.
+   * de lá). Os números são de projetos de consultoria da Reset, sem o nome do cliente. Nada do emprego atual do Diego.
    */
   quemConduz: {
     numeros: [
-      { valor: "250", rotulo: "Champions de IA em uma grande operadora de saúde" },
-      { valor: "+100", rotulo: "líderes no programa IA para Líderes da mesma operadora" },
+      { valor: "5", rotulo: "empresas atendidas com formação e consultoria em IA" },
+      { valor: "28", rotulo: "pessoas formadas em um só programa dentro de uma empresa" },
       { valor: "+15", rotulo: "anos em tecnologia" },
     ],
     link: { label: "Conheça a Reset", href: "/sobre" } satisfies Link,

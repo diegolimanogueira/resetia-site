@@ -478,19 +478,23 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(site.whatsapp).toBe("5511916170606");
   });
 
-  it("o que não vai para o site: valores internos, ementa por encontro e o nome do empregador do Diego", () => {
+  it("o que não vai para o site: valores internos, ementa por encontro e o emprego atual do Diego", () => {
     const tudo = JSON.stringify({ home, formacoes, mentorias, agenda, solucoes, footer });
     expect(tudo).not.toMatch(/faturamento|R\$ \d+ mil|por hora/i);
-    // Regra do Diego (26/12): o empregador dele nunca é citado pelo nome, em nenhum arquivo do site. Vale
-    // "uma grande operadora de saúde".
+    // Regra do Diego (26/12): o site não fala do emprego atual dele. Nem o nome, nem o setor, nem o cargo de lá,
+    // nem os números de lá. A bio traz só projetos feitos como consultor, sem dizer para qual cliente.
     const fontes = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) =>
       /\.(ts|tsx|css|json)$/.test(f),
     );
     expect(fontes.length).toBeGreaterThan(50);
-    for (const f of fontes) expect(readFileSync(`src/${f}`, "utf8"), f).not.toMatch(/Unimed|\bCNU\b/i);
-    expect(sobre.fundadores.pessoas[0]!.descricao).toMatch(/em uma grande operadora de saúde/);
-    expect(JSON.stringify(home.quemConduz.numeros)).toMatch(/grande operadora de saúde/);
-    expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["250", "+100", "+15"]);
+    for (const f of fontes)
+      expect(readFileSync(`src/${f}`, "utf8"), f).not.toMatch(/Unimed|\bCNU\b|operadora|Forward Deployed|\bFDE\b/i);
+    const bio = sobre.fundadores.pessoas[0]!.descricao;
+    expect(bio).toMatch(/Como consultor/);
+    expect(bio).not.toMatch(/\b250\b|100 líderes|arquiteto/i);
+    for (const empresa of home.prova.empresas) expect(bio).not.toContain(empresa);
+    expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["5", "28", "+15"]);
+    expect(home.prova.empresas).toHaveLength(5);
     // O que a Reset constrói: seis soluções, cada uma com a sua tela, sem nunca dizer para qual empresa foi.
     // "Em produção" só nas três entregas confirmadas pelo Diego.
     expect(home.entregas.itens.map((i) => [i.id, i.emProducao])).toEqual([
