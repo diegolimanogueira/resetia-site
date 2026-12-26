@@ -532,11 +532,6 @@ export const formacoes = {
     quemEnsina: {
       kicker: "Quem ensina",
       titulo: ["Com quem forma líderes e Champions", "*dentro das empresas.*"],
-      /** Foto real (captação de 05/09/2026), gerada por scripts/foto-estudio.mjs. */
-      foto: {
-        base: "/brand/diego-estudio",
-        alt: "Diego Nogueira, founder da Reset IA, sentado em um estúdio com luz verde",
-      },
     },
     depoimentos: {
       kicker: "Quem já participou",

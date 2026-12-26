@@ -400,7 +400,6 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       "#formatos",
       "#perguntas",
     ]);
-    expect(existsSync("public/brand/diego-estudio.avif")).toBe(true);
   });
 
   it("depoimentos: reais, sem nome de pessoa nem de empresa, assinados só pelo tipo de turma e pelo tema", () => {
