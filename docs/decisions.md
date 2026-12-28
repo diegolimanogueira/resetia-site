@@ -298,3 +298,19 @@ Pedido do Diego em 26/12, em dois passos. Primeiro, tirar o nome da empresa em q
 - **Trava:** um teste lê todos os arquivos de `src/` e falha se o nome, o setor ou o cargo de lá voltarem.
 - Os registros antigos deste arquivo e o protótipo em `design/handoff` foram ajustados; o histórico do git ainda traz o nome, e o repositório é público.
 - **Pendência:** o documento de cases pede o ok do cliente antes de publicar número dele. O "28" está sem nome de cliente; o Diego decide se fica.
+
+## 2026-12-28 · Laboratório de IA no lugar da calculadora de horas
+
+O Diego achou as simulações fracas ("quero algo mais inovador, construtor de fluxo, criador de prompt, simulador real e eficaz"). A calculadora de 24/12 (vezes por mês, minutos e um controle de "parte que o agente assume") saiu. No lugar entrou o Laboratório de IA, no mesmo endereço (`/simulador/`), para não quebrar links nem o sitemap:
+
+- **Construtor de fluxo.** Quatro processos de exemplo, cada um com um fluxo modelo. A pessoa tira, acrescenta e reordena blocos de quatro tipos (gatilho, agente, pessoa, ação). Sem biblioteca de arrastar: botão de mais entre os passos e setas de subir e descer, que funcionam no teclado e no celular. Cada bloco entra uma vez e o gatilho fica no topo.
+- **Diagnóstico do fluxo.** Regras fixas em `diagnosticar` (`src/lib/simulador.ts`): sem gatilho ou sem ação o fluxo não roda; escrever sem consultar, entregar sem uma pessoa olhar e não registrar viram alertas.
+- **Simulação.** Um caso de exemplo passa pelo fluxo, um passo por vez; a aprovação para e espera o clique. Cada processo tem um caso comum e, quando faz sentido, um caso delicado, que só fecha bem se houver uma pessoa antes da primeira ação. Os casos são inventados e a tela diz isso; nada é enviado.
+- **Prompt do agente e conta de tempo.** O prompt é montado a partir dos blocos. A conta de tempo soma os minutos de cada passo: os do agente e das ações voltam para o time, os de pessoa continuam. Os minutos e as vezes por mês são ponto de partida, e a pessoa ajusta. Sem valores em reais.
+- **Criador de prompt.** Seis áreas, duas tarefas por área; a pessoa conta o contexto e escolhe tom, formato e regras. O texto sai pronto para copiar ou abrir no Claude e no ChatGPT (`claude.ai/new?q=` e `chatgpt.com/?q=`).
+
+**Sem IA de verdade no site.** O site é estático e a função do Supabase está pausada, então nada aqui chama um modelo: as saídas da simulação são escritas à mão, por caso e por bloco. É uma demonstração do desenho de um fluxo, e não promete resultado. O que a pessoa escreve (contexto, nome da empresa) fica no navegador e não vai para o analytics; só sai se ela copiar, abrir no Claude ou no ChatGPT, ou mandar o fluxo pelo WhatsApp (a mensagem leva o processo, os passos e a conta, não o texto digitado).
+
+**Na home** fica só a bancada de montar e rodar; prompt, tempo e criador de prompt ficam na página do laboratório.
+
+**Peso.** A bancada pesa 11,6 kB (gzip) e o criador de prompt 5,1 kB. A soma de todos os chunks foi de 275,7 para 283 kB, e o teto do `size-limit` subiu de 280 para 290 kB. O teto por página não mudou (228 kB): a home foi de 206,5 para 213,5 kB e o laboratório ficou em 217 kB.

@@ -82,7 +82,7 @@ export const footer = {
       { label: "Agentes de IA", href: "/agentes-de-ia" },
       { label: "Mentorias", href: "/mentorias" },
       { label: "Agenda 2027", href: "/agenda" },
-      { label: "Simulador de automações", href: "/simulador" },
+      { label: "Laboratório de IA", href: "/simulador" },
       { label: "Sobre a Reset", href: "/sobre" },
       { label: "RESET AI Score", href: "/ai-score" },
       { label: "Análise Estratégica", href: "/diagnostico-gratuito" },
