@@ -17,16 +17,16 @@ export const sobre = {
   hero: {
     kicker: "Sobre a Reset",
     titulo: ["Duas experiências.", "*Uma visão de futuro.*"],
-    lead: "A tecnologia transforma possibilidades. A visão de negócio transforma possibilidades em resultados.",
+    lead: "A Reset junta duas experiências: tecnologia e negócios.",
     apoio:
-      "A Reset une quem forma líderes e Champions dentro de empresas à experiência executiva em Marketing, Vendas e crescimento.",
+      "De um lado, quem forma líderes e equipes para usar IA dentro das empresas. Do outro, a experiência executiva em Marketing, Vendas e crescimento.",
   },
   historia: {
     kicker: "Nossa história",
     titulo: ["De treinamentos", "*à transformação.*"],
     paragrafos: [
-      "A Reset começou formando equipes para usar inteligência artificial no trabalho do dia a dia. Hoje o trabalho tem três camadas: a liderança, o time e a operação.",
-      "Formamos os líderes que decidem, os Champions que constroem as soluções da área e deixamos os agentes rodando, com indicador acompanhado. A ferramenta principal é o Claude.",
+      "A Reset começou formando equipes para usar inteligência artificial no trabalho do dia a dia. Hoje o trabalho tem três frentes: a liderança, o time e a operação.",
+      "Formamos os líderes que decidem e os Champions, as pessoas que constroem as soluções de cada área. Também desenvolvemos agentes de IA e mantemos tudo funcionando, com o resultado medido. A ferramenta principal é o Claude.",
       "Acreditamos que o potencial da IA está em transformar rotinas e ampliar a capacidade das pessoas, não em contratar mais uma plataforma.",
     ],
     prova: home.prova,
@@ -34,8 +34,8 @@ export const sobre = {
   proposta: {
     kicker: "Proposta de valor",
     titulo: [
-      "A Reset não vende curso solto nem sistema sob medida.",
-      "*Forma líderes e Champions e deixa a IA rodando, com resultado medido.*",
+      "A Reset não entrega só um curso.",
+      "*Forma as pessoas, constrói as soluções de IA e acompanha o resultado.*",
     ],
   },
   fundadores: {
@@ -45,11 +45,14 @@ export const sobre = {
       {
         nome: site.fundadores.diego.nome,
         cargo: site.fundadores.diego.cargo,
-        /** Bio autorizada da fonte oficial de vendas (Unimed CNU só em bio, proposta e página de vendas). */
+        /**
+         * Bio do Diego. Regra dele (26/12): nada sobre o emprego atual dele, nem o nome, nem o setor, nem os números
+         * de lá. Entram só os projetos feitos como consultor, pela Reset, sem dizer para qual cliente.
+         */
         descricao:
-          "Founder da Reset IA, FDE (Forward Deployed Engineer) na Unimed CNU e especialista em IA para negócios. Está à frente, na Unimed CNU, dos programas Champions de IA, com 250 Champions, e IA para Líderes, com mais de 100 líderes. Tem mais de 15 anos em tecnologia.",
+          "Founder da Reset IA e especialista em IA para negócios, com mais de 15 anos em tecnologia. Como consultor, formou líderes e Champions de IA dentro de empresas, escreveu a política de uso de IA que a diretoria aprovou e colocou agentes de IA em produção. Também especificou um CRM próprio do zero e treinou equipes inteiras para usar IA no trabalho.",
         link: { label: "Ver LinkedIn", href: site.fundadores.diego.linkedin },
-        foto: { base: "/brand/diego", alt: "Diego Nogueira, co-founder, CEO e CAIO da Reset IA" },
+        foto: { base: "/brand/diego", alt: "Diego Nogueira, founder, CEO e CAIO da Reset IA" },
         monograma: "DN",
       },
       {

@@ -64,6 +64,7 @@ test.describe("navegação", () => {
     await expect(page).toHaveURL(/\/formacoes\/$/);
     await page.getByRole("link", { name: formacoes.rotulos.conhecer }).first().click();
     await expect(page).toHaveURL(/\/formacoes\/ia-para-lideres\/$/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("IA para Líderes");
+    // O título do topo é o nome da formação seguido do gancho.
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("IA para Líderes");
   });
 });

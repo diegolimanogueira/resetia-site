@@ -1,5 +1,5 @@
 import { Botao } from "@/components/ui/botao";
-import { Cena } from "@/components/ui/cena";
+import { Peca } from "@/components/ui/peca";
 import { LinkSeta } from "@/components/ui/link-seta";
 import { type Formacao, formacoes, formatos, mensagemFormacao, prateleiras } from "@/content/formacoes";
 import { waUrl } from "@/lib/whatsapp";
@@ -19,8 +19,8 @@ function Etiquetas({ f }: { f: Formacao }) {
 }
 
 /**
- * Card de uma formação com página própria: cena, nome, a promessa, para quem é e os formatos.
- * `deitado` põe a cena ao lado do texto no desktop (porta de entrada).
+ * Card de uma formação com página própria: a peça (o que se leva), nome, a promessa, para quem é e os formatos.
+ * `deitado` põe a peça ao lado do texto no desktop (porta de entrada).
  */
 export function CardFormacao({ f, deitado = false }: { f: Formacao; deitado?: boolean }) {
   const r = formacoes.rotulos;
@@ -31,11 +31,8 @@ export function CardFormacao({ f, deitado = false }: { f: Formacao; deitado?: bo
         deitado && "md:grid md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]",
       )}
     >
-      <div className={cn("overflow-hidden bg-[#0b0f0e]", deitado ? "aspect-[3/2] md:aspect-auto" : "aspect-[3/2]")}>
-        <Cena
-          id={f.cena}
-          className="size-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-[1.03]"
-        />
+      <div className={cn("bg-[#0b0f0e]", deitado && "md:flex md:items-center")}>
+        <Peca base={`/cursos/${f.slug}`} alt={f.imagem} />
       </div>
       <div className="flex flex-1 flex-col p-[26px] md:p-[36px]">
         <p className="eyebrow text-verde text-[11px]">{prateleiras[f.prateleira].nome}</p>
@@ -59,32 +56,35 @@ export function CardSobDemanda({ f }: { f: Formacao }) {
   const r = formacoes.rotulos;
   const oferta = f.ofertas[0]!;
   return (
-    <article id={f.slug} className="border-line bg-painel flex scroll-mt-24 flex-col border p-[26px] md:p-[32px]">
-      <h3 className="text-[24px] leading-[1.12] font-bold tracking-[-0.02em]">{f.nome}</h3>
-      <p className="text-fg mt-2 text-[15px] font-semibold">{f.subtitulo}</p>
-      <p className="text-fg-2 mt-4 text-[15px] leading-[1.65]">{f.paraQuem}</p>
-      <p className="eyebrow text-fg-2 mt-7 mb-3 text-[11px]">{r.temas}</p>
-      <ul className="text-fg mb-6 flex flex-col gap-2 text-[14px] leading-[1.5]">
-        {f.temas.map((t) => (
-          <li key={t} className="flex gap-2.5">
-            <span aria-hidden="true" className="bg-verde-vivo mt-[8px] size-[5px] shrink-0 rounded-full" />
-            {t}
-          </li>
-        ))}
-      </ul>
-      <p className="border-verde text-fg mb-7 border-l-2 pl-4 text-[14px] leading-[1.6]">
-        <span className="text-fg-2">{r.leva}: </span>
-        {f.leva}
-      </p>
-      <div className="mt-auto">
-        <Botao
-          href={waUrl(mensagemFormacao(f, oferta.formato))}
-          origem={`lista-${f.slug}-${oferta.formato}`}
-          variante="secundario"
-          tamanho="sm"
-        >
-          {formatos[oferta.formato].cta}
-        </Botao>
+    <article id={f.slug} className="border-line bg-painel flex scroll-mt-24 flex-col border">
+      <Peca base={`/cursos/${f.slug}`} alt={f.imagem} />
+      <div className="flex flex-1 flex-col p-[26px] md:p-[32px]">
+        <h3 className="text-[24px] leading-[1.12] font-bold tracking-[-0.02em]">{f.nome}</h3>
+        <p className="text-fg mt-2 text-[15px] font-semibold">{f.subtitulo}</p>
+        <p className="text-fg-2 mt-4 text-[15px] leading-[1.65]">{f.paraQuem}</p>
+        <p className="eyebrow text-fg-2 mt-7 mb-3 text-[11px]">{r.temas}</p>
+        <ul className="text-fg mb-6 flex flex-col gap-2 text-[14px] leading-[1.5]">
+          {f.temas.map((t) => (
+            <li key={t} className="flex gap-2.5">
+              <span aria-hidden="true" className="bg-verde-vivo mt-[8px] size-[5px] shrink-0 rounded-full" />
+              {t}
+            </li>
+          ))}
+        </ul>
+        <p className="border-verde text-fg mb-7 border-l-2 pl-4 text-[14px] leading-[1.6]">
+          <span className="text-fg-2">{r.leva}: </span>
+          {f.leva}
+        </p>
+        <div className="mt-auto">
+          <Botao
+            href={waUrl(mensagemFormacao(f, oferta.formato))}
+            origem={`lista-${f.slug}-${oferta.formato}`}
+            variante="secundario"
+            tamanho="sm"
+          >
+            {formatos[oferta.formato].cta}
+          </Botao>
+        </div>
       </div>
     </article>
   );

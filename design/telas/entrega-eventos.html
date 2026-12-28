@@ -1,0 +1,28 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body { --card:#fff; --line:#d7e3e8; --mut:#587482; --acc:#0b8a96; --soft:#d8f1f3; --r:4px; background:#eef4f6; color:#0f2942; display:flex; flex-direction:column; }
+nav { background:#0f2942; color:#fff; padding:11px 18px; display:flex; gap:18px; align-items:center; font-size:12.5px; } nav b { font-size:14px; margin-right:8px; } nav span { color:rgba(255,255,255,.6); } nav span.on { color:#fff; font-weight:700; border-bottom:2px solid #37c8d4; padding-bottom:2px; }
+main { padding:14px 18px; display:flex; flex-direction:column; gap:10px; flex:1; min-height:0; }
+</style>
+<body>
+<nav><b>Eventos</b><span class="on">Radar</span><span>Calendário</span><span>Simulador</span><span>Orçamento</span><span>Resultados</span></nav>
+<main>
+  <div class="row between mid"><div style="font-size:20px;font-weight:700;letter-spacing:-.02em">Radar de eventos da praça</div><div class="t-mut" style="font-size:11.5px">27 eventos analisados · 6 recomendados</div></div>
+  <div class="row" style="align-items:stretch;flex:1">
+    <div class="col grow" style="gap:8px">
+      <div class="t-card row between mid grow"><div><div class="b">Feira de Negócios do Nordeste</div><div class="t-mut" style="font-size:11.5px">12 a 14 mai · Fortaleza/CE</div><div style="font-size:11.5px;margin-top:2px">Público com o perfil que a empresa procura.</div></div><div style="text-align:right"><div class="t-num" style="color:var(--acc)">86</div><span class="t-tag">Participar</span></div></div>
+      <div class="t-card row between mid grow"><div><div class="b">Congresso Nacional de Gestão</div><div class="t-mut" style="font-size:11.5px">3 a 5 ago · São Paulo/SP</div><div style="font-size:11.5px;margin-top:2px">Bom público, custo alto para o retorno.</div></div><div style="text-align:right"><div class="t-num">64</div><span class="t-tag" style="background:#fff1d6;color:#8a5200">Avaliar</span></div></div>
+      <div class="t-card row between mid grow"><div><div class="b">Encontro Regional de Serviços</div><div class="t-mut" style="font-size:11.5px">21 set · Recife/PE</div><div style="font-size:11.5px;margin-top:2px">Pouca aderência ao perfil da empresa.</div></div><div style="text-align:right"><div class="t-num" style="color:#8aa0ab">38</div><span class="t-tag" style="background:#e6ecef;color:#587482">Não ir</span></div></div>
+    </div>
+    <div class="col" style="width:200px;gap:8px">
+      <div class="t-card col grow" style="gap:5px"><div class="b" style="font-size:12.5px">Previsão de público</div>
+        <svg viewBox="0 0 170 60" width="100%" height="58"><polyline fill="none" stroke="#b9cbd3" stroke-width="2" points="0,50 28,44 56,46 84,35 112,30"/><polyline fill="none" stroke="#0b8a96" stroke-width="2.5" stroke-dasharray="5 4" points="112,30 141,20 170,10"/><circle cx="112" cy="30" r="3.5" fill="#0b8a96"/><line x1="0" y1="58" x2="170" y2="58" stroke="#d7e3e8"/></svg>
+        <div class="t-mut" style="font-size:10.5px">Edições anteriores e estimativa</div></div>
+      <div class="t-card col grow" style="gap:5px"><div class="b" style="font-size:12.5px">Onde a empresa se encaixa</div>
+        <div style="font-size:11px">Público decisor</div><div class="t-barra" style="height:6px"><i style="width:82%"></i></div>
+        <div style="font-size:11px">Região prioritária</div><div class="t-barra" style="height:6px"><i style="width:90%"></i></div>
+        <div style="font-size:11px">Custo e retorno</div><div class="t-barra" style="height:6px"><i style="width:61%"></i></div></div>
+    </div>
+  </div>
+</main>
+</body></html>

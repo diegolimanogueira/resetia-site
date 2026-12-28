@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><link rel="stylesheet" href="base.css">
+<style>
+body { --card:#182132; --line:#2a3650; --mut:#93a1bd; --acc:#f5a524; --soft:rgba(245,165,36,.16); --r:6px; background:#0e1420; color:#eef2fb; padding:16px 18px; display:flex; flex-direction:column; gap:11px; font-family:"DejaVu Sans", Inter, sans-serif; font-size:12.5px; }
+.colu { flex:1; min-width:0; display:flex; flex-direction:column; gap:7px; } .colu h3 { font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--mut); display:flex; justify-content:space-between; }
+.neg { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 9px; font-size:11.5px; } .neg b { display:block; font-size:12px; } .neg.v { border-color:var(--acc); }
+.no { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 10px; font-size:11.5px; flex:1; } .no small { display:block; color:var(--acc); font-weight:700; font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; margin-bottom:3px; }
+</style>
+<body>
+  <div class="row between mid"><div style="font-size:18px;font-weight:700">Funil de vendas</div><span class="t-tag">3 automações ligadas</span></div>
+  <div class="row" style="gap:9px;flex:1">
+    <div class="colu"><h3><span>Novo</span><span>5</span></h3><div class="neg"><b>Clínica de imagem</b>Veio pelo site</div><div class="neg"><b>Rede de lojas</b>Indicação</div><div class="neg"><b>Escritório contábil</b>Veio pelo WhatsApp</div></div>
+    <div class="colu"><h3><span>Qualificado</span><span>3</span></h3><div class="neg"><b>Indústria de embalagens</b>Reunião marcada</div><div class="neg"><b>Distribuidora</b>Aguardando dados</div></div>
+    <div class="colu"><h3><span>Proposta</span><span>2</span></h3><div class="neg v"><b>Construtora</b><span style="color:var(--acc)">Parada há 3 dias</span></div><div class="neg"><b>Transportadora</b>Enviada ontem</div></div>
+    <div class="colu"><h3><span>Fechado</span><span>4</span></h3><div class="neg"><b>Laboratório</b>Contrato assinado</div><div class="neg"><b>Colégio</b>Contrato assinado</div></div>
+  </div>
+  <div style="font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700">Fluxo automático</div>
+  <div class="row mid" style="gap:7px"><div class="no"><small>Quando</small>Proposta parada há 3 dias</div><span style="color:var(--acc);font-weight:700">→</span><div class="no"><small>Agente de IA</small>Escreve e envia o retorno</div><span style="color:var(--acc);font-weight:700">→</span><div class="no"><small>CRM</small>Atualiza e avisa o vendedor</div></div>
+</body></html>

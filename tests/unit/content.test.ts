@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { agentes, areas, categoriasAgentes, consolidacao } from "@/content/agentes";
 import { aiScore } from "@/content/ai-score";
@@ -12,8 +12,10 @@ import {
   formacoesComPagina,
   formatos,
   mensagemFormacao,
+  perguntasDaFormacao,
   produto,
 } from "@/content/formacoes";
+import { depoimentos } from "@/content/depoimentos";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias";
 import { privacidade } from "@/content/privacidade";
@@ -185,7 +187,7 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
 
   it("Sobre apresenta Diego (CEO e CAIO) e Élida com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
     expect(sobre.fundadores.pessoas.map((p) => [p.nome, p.cargo])).toEqual([
-      ["Diego Nogueira", "Co-founder, CEO & CAIO"],
+      ["Diego Nogueira", "Founder, CEO & CAIO"],
       ["Élida Almeida", "Co-founder"],
     ]);
     for (const p of sobre.fundadores.pessoas) {
@@ -354,18 +356,69 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       expect(f.temas.length, f.slug).toBeGreaterThanOrEqual(5);
       expect(f.ofertas.length, f.slug).toBeGreaterThan(0);
       expect(f.leva.length, f.slug).toBeGreaterThan(20);
-      expect(existsSync(`public/cenas/${f.cena}.avif`), f.cena).toBe(true);
+      // Cada formação tem a sua peça (o que se leva), desenhada em design/telas, com a descrição no alt.
+      for (const ext of ["avif", "webp", "jpg"]) {
+        expect(existsSync(`public/cursos/${f.slug}.${ext}`), `${f.slug}.${ext}`).toBe(true);
+      }
+      expect(existsSync(`design/telas/curso-${f.slug}.html`), f.slug).toBe(true);
+      expect(f.imagem.length, f.slug).toBeGreaterThan(40);
     }
     for (const f of formacoesComPagina) expect(f.dor, f.slug).toBeTruthy();
+    // Filtro da página Formações e entrada "Qual é o seu desafio?" da home: toda formação tem público e desafio.
+    for (const f of formacoes.lista) {
+      expect(f.publico.length, f.slug).toBeGreaterThan(0);
+      expect(f.desafio.length, f.slug).toBeGreaterThan(20);
+    }
     // Nenhum slug pode ser prefixo de outro: o data-cta das listas de espera é lido pelo prefixo.
     const slugs = formacoes.lista.map((f) => f.slug);
     for (const a of slugs) for (const b of slugs) if (a !== b) expect(b.startsWith(a), `${a} / ${b}`).toBe(false);
+  });
+
+  it("página de formação no molde longo: gancho, quatro fatos, três dores e uma frase por tema", () => {
+    for (const f of formacoesComPagina) {
+      const p = f.pagina!;
+      expect(p, f.slug).toBeTruthy();
+      for (const linha of p.gancho) expect((linha.match(/\*/g) ?? []).length % 2, f.slug).toBe(0);
+      expect(p.gancho.join(" "), f.slug).toMatch(/\*.+\*/);
+      expect(p.fatos, f.slug).toHaveLength(4);
+      expect(p.dores, f.slug).toHaveLength(3);
+      // Uma frase para cada tema, no nível macro: nada de "encontro 1", "aula 2" ou carga horária por encontro.
+      expect(p.temas, f.slug).toHaveLength(f.temas.length);
+      expect(JSON.stringify(p), f.slug).not.toMatch(/encontro \d|aula \d|módulo \d/i);
+      expect(p.muda.length, f.slug).toBeGreaterThanOrEqual(3);
+      expect(p.ferramentas, f.slug).toContain("Claude");
+      const faq = perguntasDaFormacao(f).map((q) => q.pergunta);
+      expect(faq, f.slug).toContain("Quanto custa?");
+      expect(new Set(faq).size, f.slug).toBe(faq.length);
+    }
+    // Só as formações com página própria têm o molde longo.
+    expect(formacoes.lista.filter((f) => f.pagina).map((f) => f.slug)).toEqual(formacoesComPagina.map((f) => f.slug));
+    expect(formacoes.detalhe.atalhos.map((a) => a.href)).toEqual([
+      "#programa",
+      "#resultado",
+      "#quem-ensina",
+      "#formatos",
+      "#perguntas",
+    ]);
+  });
+
+  it("depoimentos: reais, sem nome de pessoa nem de empresa, assinados só pelo tipo de turma e pelo tema", () => {
+    expect(depoimentos.length).toBeGreaterThanOrEqual(3);
+    for (const d of depoimentos) {
+      expect(d.quem).toBe("Participante de turma in company");
+      expect(d.turma.length).toBeGreaterThan(5);
+      expect(d.texto.length).toBeGreaterThan(40);
+    }
+    // Nenhum cliente é citado: nem na frase, nem na assinatura.
+    expect(JSON.stringify(depoimentos)).not.toMatch(/Somapay|Fortes|Unimed|Longevidade|IEL|Spotlite/i);
+    expect(formacoes.detalhe.depoimentos.nota).toMatch(/Nomes e empresas não são divulgados/);
   });
 
   it("nenhum valor no site: preço é combinado na conversa (decisão do Diego em 24/12/2026)", () => {
     const tudo = JSON.stringify({
       home,
       formacoes,
+      depoimentos,
       formatos,
       produto,
       palestra,
@@ -425,20 +478,49 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(site.whatsapp).toBe("5511916170606");
   });
 
-  it("o que não vai para o site: valores internos, ementa por encontro e dados da Unimed CNU fora da bio", () => {
+  it("o que não vai para o site: valores internos, ementa por encontro e o emprego atual do Diego", () => {
     const tudo = JSON.stringify({ home, formacoes, mentorias, agenda, solucoes, footer });
     expect(tudo).not.toMatch(/faturamento|R\$ \d+ mil|por hora/i);
-    // A Unimed CNU aparece só na bio do Diego (página Sobre) e nos três números de quem conduz.
-    expect(JSON.stringify({ formacoes, mentorias, agenda, solucoes, footer })).not.toMatch(/Unimed/);
-    expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["250", "+100", "+15"]);
-    // O que já está em produção: três entregas, sem nunca dizer para qual empresa foi cada uma.
-    expect(home.entregas.itens.map((i) => i.nome)).toEqual([
-      "Fábrica de agentes de IA",
-      "Agente de diagnóstico",
-      "Plataforma de eventos",
+    // Regra do Diego (26/12): o site não fala do emprego atual dele. Nem o nome, nem o setor, nem o cargo de lá,
+    // nem os números de lá. A bio traz só projetos feitos como consultor, sem dizer para qual cliente.
+    const fontes = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) =>
+      /\.(ts|tsx|css|json)$/.test(f),
+    );
+    expect(fontes.length).toBeGreaterThan(50);
+    for (const f of fontes)
+      expect(readFileSync(`src/${f}`, "utf8"), f).not.toMatch(/Unimed|\bCNU\b|operadora|Forward Deployed|\bFDE\b/i);
+    const bio = sobre.fundadores.pessoas[0]!.descricao;
+    expect(bio).toMatch(/Como consultor/);
+    expect(bio).not.toMatch(/\b250\b|100 líderes|arquiteto/i);
+    for (const empresa of home.prova.empresas) expect(bio).not.toContain(empresa);
+    expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["5", "28", "+15"]);
+    expect(home.prova.empresas).toHaveLength(5);
+    // O que a Reset constrói: seis soluções, cada uma com a sua tela, sem nunca dizer para qual empresa foi.
+    // "Em produção" só nas três entregas confirmadas pelo Diego.
+    expect(home.entregas.itens.map((i) => [i.id, i.emProducao])).toEqual([
+      ["fabrica", true],
+      ["diagnostico", true],
+      ["eventos", true],
+      ["sdr", false],
+      ["crm", false],
+      ["relatorio", false],
     ]);
+    for (const i of home.entregas.itens) {
+      for (const ext of ["avif", "webp", "jpg"]) {
+        expect(existsSync(`public/entregas/${i.id}.${ext}`), `${i.id}.${ext}`).toBe(true);
+      }
+      expect(existsSync(`design/telas/entrega-${i.id}.html`), i.id).toBe(true);
+      expect(i.alt.length, i.id).toBeGreaterThan(30);
+    }
+    expect(home.entregas.nota).toMatch(/demonstração/);
     const entregas = JSON.stringify(home.entregas);
     for (const empresa of [...home.prova.empresas, "Fortes", "Unimed", "CNU"]) expect(entregas).not.toContain(empresa);
+    // Nem as telas desenhadas citam cliente.
+    for (const i of home.entregas.itens) {
+      const tela = readFileSync(`design/telas/entrega-${i.id}.html`, "utf8");
+      for (const empresa of [...home.prova.empresas, "Fortes", "Unimed", "CNU"])
+        expect(tela, i.id).not.toContain(empresa);
+    }
     // A home apresenta os dois fundadores, com foto: primeiro o Diego, depois a Élida.
     expect(sobre.fundadores.pessoas.map((p) => [p.nome, Boolean(p.foto)])).toEqual([
       ["Diego Nogueira", true],

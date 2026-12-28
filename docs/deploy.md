@@ -50,7 +50,7 @@ Checar, nesta ordem, em Apps → resetia-site → Settings → componente:
 
 ## RESET AI Score: Supabase
 
-Configurado em 28/10/2026 no projeto **`site_resetia`** (`pjjzjbjamalwkjtlifgm`, South America / São Paulo, plano gratuito; o `projetosunimed` foi pausado para liberar a vaga).
+Configurado em 28/10/2026 no projeto **`site_resetia`** (`pjjzjbjamalwkjtlifgm`, South America / São Paulo, plano gratuito; um projeto antigo do Diego foi pausado para liberar a vaga).
 
 - **Migrações aplicadas:** `supabase/migrations/0001_ai_score.sql` (tabelas, RLS, permissões, `ping()`), `0002_cadastro_fechado.sql` (um gatilho em `auth.users` recusa qualquer cadastro novo; também tira da API a função `rls_auto_enable` do RLS automático do Supabase), `0003_captura_em_duas_etapas.sql` (`completar_lead`), `0004_crm_email_dicas.sql` (CRM, e-mails, dicas e `lead_liberado`) e `0005_materiais.sql` (materiais para baixar, em 25/11). Conferido pela API pública: o anônimo só insere, cadastro por e-mail e anônimo recusados, o admin lê e só muda os campos do CRM.
 - **Admin:** `contato@resetia.com.br`, criado direto no banco e já em `public.admins`. A senha foi entregue ao Diego; a recuperação por e-mail passa a funcionar quando a caixa existir.

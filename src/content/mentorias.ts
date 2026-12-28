@@ -24,9 +24,9 @@ const lista: Mentoria[] = [
     nome: "Mentoria Executiva de IA",
     paraQuem: "Para o diretor ou dono que quer decidir onde a IA entra no negócio.",
     temas: [
-      "Leitura do negócio e do time",
+      "Entender o negócio e o time",
       "O assistente do líder configurado",
-      "Primeiro caso com número",
+      "Primeiro caso com resultado medido",
       "Regras, riscos e adoção",
       "Plano de 90 dias",
     ],
@@ -40,7 +40,7 @@ const lista: Mentoria[] = [
     paraQuem: "Para quem fez o IA para Líderes e quer continuar com acompanhamento.",
     temas: [
       "Um caso real por encontro, trazido pelo grupo",
-      "Indicador antes e depois",
+      "O resultado medido antes e depois",
       "O agente da área revisado em conjunto",
       "Plano de 90 dias acompanhado",
     ],
@@ -51,7 +51,7 @@ const lista: Mentoria[] = [
     id: "projeto-champions",
     tipo: "Trios",
     nome: "Mentoria de Projeto para Champions",
-    paraQuem: "Para quem saiu da turma aberta com um protótipo e quer colocar no ar.",
+    paraQuem: "Para quem saiu da turma aberta com uma primeira versão (protótipo) e quer colocar em uso.",
     temas: ["Problema certo", "Construção", "Segurança", "Resultado medido"],
     formato: "Trios, 4 encontros quinzenais.",
     abre: "Setembro",
@@ -62,7 +62,7 @@ const lista: Mentoria[] = [
     nome: "Mentoria para Consultores e Instrutores de IA",
     paraQuem: "Para quem quer dar treinamento de IA em empresas.",
     temas: [
-      "Desenhar um letramento e um Champions",
+      "Montar um treinamento de IA por área e um programa de Champions",
       "Aula prática em 90 minutos",
       "Diagnóstico antes e depois",
       "Proposta e preço",
@@ -88,12 +88,12 @@ export const mentorias = {
   hero: {
     kicker: "Mentorias 2027",
     titulo: ["Depois da sala,", "*o trabalho continua.*"],
-    lead: "Quatro mentorias, da mais simples à mais ambiciosa. Cada uma nasce de uma formação e leva o que você aprendeu até o resultado medido.",
+    lead: "Quatro mentorias para quem quer acompanhamento de perto. Cada uma continua uma formação e ajuda você a colocar em prática o que aprendeu, até medir o resultado.",
   },
   cena: "mentoria" as CenaId,
   lista,
   rotulos: { temas: "O que acontece", formato: "Formato", abre: "Previsão de abertura", cta: "Quero conversar" },
-  nota: "Previsão de abertura em 2027. As vagas são poucas e a entrada é por conversa.",
+  nota: "Previsão de abertura em 2027. As vagas são poucas e tudo começa com uma conversa.",
   comoFunciona: {
     kicker: "Como funciona",
     titulo: ["Uma conversa curta", "*antes de qualquer proposta.*"],
@@ -107,7 +107,7 @@ export const mentorias = {
       {
         numero: "02",
         titulo: "Conversa de 20 minutos",
-        texto: "Para entender o caso e ver se é assunto de mentoria ou de um programa para a empresa.",
+        texto: "Para entender o seu caso e ver se o melhor caminho é uma mentoria ou um programa para a empresa.",
       },
       {
         numero: "03",
@@ -119,7 +119,7 @@ export const mentorias = {
   empresa: {
     titulo: "E a mentoria da empresa inteira?",
     texto:
-      "Para a empresa, o acompanhamento contínuo é o RESET Performance: agentes em produção, comitê mensal e atualização a cada trimestre.",
+      "Para a empresa, o acompanhamento contínuo se chama RESET Performance: a Reset mantém os agentes de IA funcionando, participa da reunião mensal do comitê de IA e atualiza tudo a cada trimestre.",
     link: { label: "Ver o trabalho com empresas", href: "/solucoes" },
   },
   cta: {

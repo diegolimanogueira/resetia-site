@@ -25,7 +25,7 @@ export const site = {
     elida: { nome: "Élida Almeida", cargo: "Co-founder", linkedin: "https://www.linkedin.com/in/elidaalmeida/" },
     diego: {
       nome: "Diego Nogueira",
-      cargo: "Co-founder, CEO & CAIO",
+      cargo: "Founder, CEO & CAIO",
       linkedin: "https://www.linkedin.com/in/diegonogueira1/",
     },
   },
@@ -73,7 +73,7 @@ export const rotaAtiva = (caminho: string, href: string) =>
   href === "/" ? caminho === "/" : caminho === href || caminho.startsWith(`${href}/`);
 
 export const footer = {
-  frase: ["Especialista em Claude para negócios.", "Forma líderes e Champions."],
+  frase: ["Especialista em Claude para negócios.", "Forma líderes e equipes e desenvolve agentes de IA."],
   formacoes: { titulo: "Formações" },
   solucoes: { titulo: "Para empresas" },
   explore: {
@@ -108,9 +108,9 @@ export const seo = {
       "Especialista em Claude para negócios: a Reset IA forma líderes e Champions e desenvolve agentes de IA para Marketing, Vendas e Customer Success.",
   },
   solucoes: {
-    title: "Para empresas: liderança, time e agentes em produção | Reset IA",
+    title: "Para empresas: liderança, time e agentes de IA | Reset IA",
     description:
-      "Uma oferta em três camadas: a liderança decide com IA, o time constrói as soluções e os agentes seguem em produção, com indicador acompanhado.",
+      "Três frentes para a IA dar resultado: a liderança decide com IA, o time constrói as soluções e os agentes seguem funcionando, com o resultado medido.",
   },
   agentes: {
     title: "Agentes de IA para Marketing, Vendas e CS | Reset IA",
@@ -125,7 +125,7 @@ export const seo = {
   sobre: {
     title: "Sobre a Reset: Diego Nogueira e Élida Almeida | Reset IA",
     description:
-      "Quem está por trás da Reset IA: Diego Nogueira, co-founder, CEO e CAIO, e Élida Almeida, co-founder, à frente das formações de líderes e Champions.",
+      "Quem está por trás da Reset IA: Diego Nogueira, founder, CEO e CAIO, e Élida Almeida, co-founder, à frente das formações de líderes e Champions.",
   },
   diagnostico: {
     title: "Análise Estratégica RESET: IA com especialistas | Reset IA",

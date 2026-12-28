@@ -122,21 +122,26 @@ export const agenda = {
   },
   cena: "brasil" as CenaId,
   itens,
-  rotulos: { previsao: "Previsão", confirmada: "Confirmada", cta: "Entrar na lista", ctaMentoria: "Quero conversar" },
+  rotulos: {
+    previsao: "Previsão",
+    confirmada: "Confirmada",
+    cta: "Quero entrar na lista",
+    ctaMentoria: "Quero conversar",
+  },
   aviso:
     "Esta é a previsão para 2027. Data e local de cada turma são confirmados primeiro com quem está na lista de espera.",
   /** Link para a agenda completa, nas páginas das formações. */
   link: { label: "Ver a agenda completa", href: "/agenda" },
   empresa: {
     titulo: "Quer uma data só para a sua empresa?",
-    texto: "No in company, a formação acontece no calendário do seu time, com os casos da sua operação.",
-    botao: "Levar para a minha empresa",
+    texto: "Na sua empresa, a formação acontece no calendário do seu time, com os casos do seu dia a dia.",
+    botao: "Quero levar para a minha empresa",
   },
   cta: {
     kicker: "Lista de espera",
     titulo: ["Não achou a sua cidade", "*ou o seu mês?*"],
-    apoio: "Diga onde você está e o que quer aprender. A lista é o que decide as próximas turmas.",
-    botao: "Entrar na lista de espera",
+    apoio: "Diga onde você está e o que quer aprender. As próximas turmas abrem onde há mais gente na lista.",
+    botao: "Quero entrar na lista de espera",
     secundario: { label: "Ver as formações", href: "/formacoes/" },
   },
   seo: {

@@ -143,7 +143,7 @@ export const modelos: ModeloProcesso[] = [
 export const simulador = {
   hero: {
     kicker: "Simulador de automações",
-    titulo: ["Quanto tempo esse processo", "*devolve para o seu time?*"],
+    titulo: ["Quanto tempo um agente de IA", "*devolve para o seu time?*"],
     lead: "Escolha um processo, diga quantas vezes ele acontece por mês e quanto tempo leva. O simulador mostra como ele fica com um agente de IA e quanto tempo volta para as pessoas.",
   },
   cena: "agentes" as CenaId,
@@ -162,7 +162,7 @@ export const simulador = {
     vezes: "Vezes por mês",
     minutos: "Minutos por vez",
     parte: "Parte que o agente assume",
-    parteApoio: "Arraste para ajustar. O número certo aparece no diagnóstico do processo.",
+    parteApoio: "Arraste para ajustar. O número certo só aparece quando a Reset analisa o seu processo.",
     hoje: "Como é hoje",
     comAgente: "Como fica com o agente",
     agente: "Agente",
@@ -180,7 +180,7 @@ export const simulador = {
     dias: "dias",
     vazio: "Preencha as vezes por mês e os minutos por vez para ver a conta.",
     aviso:
-      "É uma estimativa feita com os seus números, considerando um dia de trabalho de 8 horas. O número real sai do diagnóstico do processo.",
+      "É uma estimativa feita com os seus números, considerando um dia de trabalho de 8 horas. O número real sai da análise do seu processo, na conversa com a Reset.",
     cta: "Enviar esta simulação para a Reset",
     ctaApoio: "Abre o WhatsApp com os números acima. Um especialista responde.",
   },
@@ -213,11 +213,11 @@ export const simulador = {
   },
   aiScore: {
     texto: "Quer saber o que faz mais sentido para a sua empresa hoje?",
-    apoio: "O RESET AI Score mostra o nível de maturidade em IA e os próximos passos, em 5 minutos.",
+    apoio: "O RESET AI Score mostra em que nível sua empresa está no uso de IA e os próximos passos, em 5 minutos.",
   },
   cta: {
     titulo: ["Leve a simulação", "*para uma conversa.*"],
-    apoio: "Descubra o nível de maturidade em IA da sua empresa ou fale direto com um especialista.",
+    apoio: "Descubra em que nível sua empresa está no uso de IA ou fale direto com um especialista.",
     botao: site.ctaAiScore,
   } satisfies CtaFinal,
   seo: {

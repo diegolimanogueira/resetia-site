@@ -12,6 +12,12 @@
   /* Verde puro para preenchimentos (botões, pontos, barras). No tema escuro é o próprio verde. */
   --color-verde-vivo: #00e676;
   --color-cinza: #9ca3af;
+  /*
+   * Azul elétrico: segunda cor desde 26/12 (etiquetas, números e links de apoio). O verde continua sendo a marca
+   * e a cor dos botões. `azul` é a cor de texto (clara sobre fundo escuro); `azul-vivo` é para traços e brilhos.
+   */
+  --color-azul: #6aa9ff;
+  --color-azul-vivo: #2f7dff;
   /* Seção escura, seção de contraste e painel (cards): 3%, 5% e 7% de neutro sobre carvão. */
   --color-escuro: color-mix(in srgb, #f6f7f5 3%, #0b0f0e);
   --color-contraste: color-mix(in srgb, #f6f7f5 5%, #0b0f0e);
@@ -52,6 +58,33 @@
 }
 
 /*
+ * "marinho" é o fundo das páginas de formação (26/12): azul-marinho escuro nos dois temas, com o verde e o azul
+ * puros por cima. "marinho-2" é o mesmo tom um passo mais claro, para alternar as seções.
+ */
+[data-tom="marinho"],
+[data-tom="marinho-2"] {
+  --bg: #070b1d;
+  --fg: #f4f6fb;
+  --fg-2: #e3e8f6;
+  --line: rgba(148, 170, 230, 0.22);
+  --color-verde: #00e676;
+  --verde-titulo: #00e676;
+  --color-azul: #6aa9ff;
+  --color-painel: color-mix(in srgb, #dfe8ff 6%, #070b1d);
+}
+
+/* Nas páginas em marinho, as etiquetas de seção ficam no azul; o verde fica para títulos e botões. */
+[data-tom="marinho"] .eyebrow,
+[data-tom="marinho-2"] .eyebrow {
+  color: var(--color-azul);
+}
+
+[data-tom="marinho-2"] {
+  --bg: #0b112b;
+  --color-painel: color-mix(in srgb, #dfe8ff 7%, #0b112b);
+}
+
+/*
  * Tema claro (desde 29/10, data-tema="claro" no <html>): texto carvão sobre neutro, superfícies de carvão
  * sobre neutro (escuro 3%, contraste 5%) e cards brancos. O verde puro no claro fica em ~1,6:1,
  * então `verde` (texto, traços, foco) vira a mistura com carvão a 45% (≥5,1:1 em todas as superfícies) e o
@@ -64,6 +97,8 @@
   --color-escuro: color-mix(in srgb, #0b0f0e 3%, #f6f7f5);
   --color-contraste: color-mix(in srgb, #0b0f0e 5%, #f6f7f5);
   --color-painel: #ffffff;
+  /* Azul de texto no claro: ≥5,8:1 sobre o neutro. */
+  --color-azul: #1456d9;
 }
 
 [data-tema="claro"],
@@ -82,6 +117,7 @@
   --line: rgba(156, 163, 175, 0.25);
   --color-verde: #00e676;
   --verde-titulo: #00e676;
+  --color-azul: #6aa9ff;
   --color-painel: color-mix(in srgb, #f6f7f5 7%, #0b0f0e);
 }
 
@@ -266,6 +302,27 @@
 @utility esteira-copia {
   @media (prefers-reduced-motion: reduce) {
     display: none;
+  }
+}
+/*
+ * Brilho do topo das páginas de formação: duas manchas (azul e verde) que se deslocam bem devagar. Com movimento
+ * reduzido ficam paradas.
+ */
+@keyframes brilho {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-6%, 8%, 0) scale(1.12);
+  }
+}
+@utility brilho {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: brilho 14s ease-in-out infinite alternate;
   }
 }
 /* Cenas (public/cenas): a borda da imagem some no fundo escuro, sem moldura. */
