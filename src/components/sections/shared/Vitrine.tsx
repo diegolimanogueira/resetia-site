@@ -1,21 +1,41 @@
 "use client";
 
-import { useState } from "react";
-import { CardFormacao, CardSobDemanda } from "@/components/sections/shared/CardFormacao";
-import { type FormatoId, type PublicoId, formacoes, formatos, publicos } from "@/content/formacoes";
+import { type ReactNode, useState } from "react";
 import { cn } from "@/lib/utils";
 
+type Opcao = [id: string, nome: string];
+
+export interface ItemVitrine {
+  slug: string;
+  publico: string[];
+  formatos: string[];
+  /** O card já pronto, montado no servidor: o conteúdo das formações não vai para o JavaScript do navegador. */
+  cartao: ReactNode;
+}
+
+interface Textos {
+  titulo: string;
+  publico: string;
+  formato: string;
+  todos: string;
+  contagem: { uma: string; varias: string };
+  vazio: string;
+  limpar: string;
+}
+
 /** Um filtro da vitrine: botões de escolha única, com "Todos" na frente. */
-function Filtro<T extends string>({
+function Filtro({
   rotulo,
+  todos,
   opcoes,
   valor,
   aoMudar,
 }: {
   rotulo: string;
-  opcoes: [T, string][];
-  valor: T | null;
-  aoMudar: (v: T | null) => void;
+  todos: string;
+  opcoes: Opcao[];
+  valor: string | null;
+  aoMudar: (v: string | null) => void;
 }) {
   const botao = (ativo: boolean) =>
     cn(
@@ -31,7 +51,7 @@ function Filtro<T extends string>({
         className={botao(valor === null)}
         onClick={() => aoMudar(null)}
       >
-        {formacoes.vitrine.todos}
+        {todos}
       </button>
       {opcoes.map(([id, nome]) => (
         <button
@@ -50,33 +70,32 @@ function Filtro<T extends string>({
 
 /**
  * Vitrine das formações: as seis em uma grade só, com filtro por público e por formato. Sem JavaScript, todas
- * aparecem. As três com página própria levam à página; as sob demanda abrem o pedido pelo WhatsApp.
+ * aparecem. Este componente só guarda o filtro e esconde os cards: textos, opções e cards chegam prontos da
+ * página, para o conteúdo não pesar no JavaScript.
  */
-export function Vitrine() {
-  const v = formacoes.vitrine;
-  const [publico, setPublico] = useState<PublicoId | null>(null);
-  const [formato, setFormato] = useState<FormatoId | null>(null);
-  const visivel = formacoes.lista.filter(
-    (f) => (!publico || f.publico.includes(publico)) && (!formato || f.ofertas.some((o) => o.formato === formato)),
-  );
-  const total = visivel.length;
+export function Vitrine({
+  textos: v,
+  publicos,
+  formatos,
+  itens,
+}: {
+  textos: Textos;
+  publicos: Opcao[];
+  formatos: Opcao[];
+  itens: ItemVitrine[];
+}) {
+  const [publico, setPublico] = useState<string | null>(null);
+  const [formato, setFormato] = useState<string | null>(null);
+  const visivel = (i: ItemVitrine) =>
+    (!publico || i.publico.includes(publico)) && (!formato || i.formatos.includes(formato));
+  const total = itens.filter(visivel).length;
   return (
     <div>
       <div className="border-line bg-painel border p-[22px] md:p-[28px]">
         <h2 className="mb-5 text-[20px] font-bold tracking-[-0.015em]">{v.titulo}</h2>
         <div className="flex flex-col gap-4">
-          <Filtro
-            rotulo={v.publico}
-            opcoes={Object.entries(publicos) as [PublicoId, string][]}
-            valor={publico}
-            aoMudar={setPublico}
-          />
-          <Filtro
-            rotulo={v.formato}
-            opcoes={(Object.keys(formatos) as FormatoId[]).map((id) => [id, formatos[id].nome])}
-            valor={formato}
-            aoMudar={setFormato}
-          />
+          <Filtro rotulo={v.publico} todos={v.todos} opcoes={publicos} valor={publico} aoMudar={setPublico} />
+          <Filtro rotulo={v.formato} todos={v.todos} opcoes={formatos} valor={formato} aoMudar={setFormato} />
         </div>
       </div>
       <p aria-live="polite" className="text-fg-2 mt-6 mb-5 text-[14px] font-semibold">
@@ -98,9 +117,9 @@ export function Vitrine() {
         </p>
       ) : null}
       <ul className="grid gap-[14px] md:grid-cols-2 min-[74rem]:grid-cols-3">
-        {formacoes.lista.map((f) => (
-          <li key={f.slug} hidden={!visivel.includes(f)} className="[&:not([hidden])]:flex [&>article]:w-full">
-            {f.seo ? <CardFormacao f={f} /> : <CardSobDemanda f={f} />}
+        {itens.map((i) => (
+          <li key={i.slug} hidden={!visivel(i)} className="[&:not([hidden])]:flex [&>article]:w-full">
+            {i.cartao}
           </li>
         ))}
       </ul>

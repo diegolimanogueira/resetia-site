@@ -5,11 +5,12 @@ import { Formatos } from "@/components/sections/shared/Formatos";
 import { Produto } from "@/components/sections/shared/Produto";
 import { HeroPagina } from "@/components/sections/shared/HeroPagina";
 import { Perguntas } from "@/components/sections/shared/Perguntas";
-import { Vitrine } from "@/components/sections/shared/Vitrine";
+import { CardFormacao, CardSobDemanda } from "@/components/sections/shared/CardFormacao";
+import { type ItemVitrine, Vitrine } from "@/components/sections/shared/Vitrine";
 import { Botao } from "@/components/ui/botao";
 import { Linhas } from "@/components/ui/linhas";
 import { Section } from "@/components/ui/section";
-import { formacoes } from "@/content/formacoes";
+import { type FormatoId, formacoes, formatos, publicos } from "@/content/formacoes";
 import { waEmpresa, waListaEspera } from "@/lib/pedidos";
 
 export const metadata: Metadata = {
@@ -26,6 +27,13 @@ export default function Formacoes() {
   const h = formacoes.hero;
   const c = formacoes.cta;
   const p = formacoes.perguntas;
+  // Os cards são montados aqui, no servidor; a vitrine só guarda o filtro e esconde os que não entram.
+  const itens: ItemVitrine[] = formacoes.lista.map((f) => ({
+    slug: f.slug,
+    publico: f.publico,
+    formatos: f.ofertas.map((o) => o.formato),
+    cartao: f.seo ? <CardFormacao f={f} /> : <CardSobDemanda f={f} />,
+  }));
   return (
     <main data-tom="carvao" className="text-fg bg-(--bg)">
       <HeroPagina kicker={h.kicker} titulo={<Linhas itens={h.titulo} />} lead={h.lead} cena="lideres" tituloMenor>
@@ -41,7 +49,12 @@ export default function Formacoes() {
 
       <Section id="vitrine">
         <div className="container-site">
-          <Vitrine />
+          <Vitrine
+            textos={formacoes.vitrine}
+            publicos={Object.entries(publicos)}
+            formatos={(Object.keys(formatos) as FormatoId[]).map((id) => [id, formatos[id].nome])}
+            itens={itens}
+          />
         </div>
       </Section>
 
