@@ -15,6 +15,7 @@ const lista: Solucao[] = [
     slug: "ai-champions",
     num: "01",
     nome: nomesSolucoes["ai-champions"],
+    nomePt: "Champions de IA",
     icone: "champions",
     frase: "Forme os líderes e as equipes que vão espalhar o uso de IA pela empresa.",
     headline: [
@@ -138,6 +139,7 @@ const lista: Solucao[] = [
     slug: "processos-com-ia",
     num: "02",
     nome: nomesSolucoes["processos-com-ia"],
+    nomePt: "Processos com IA",
     icone: "processos",
     frase: "Antes de automatizar, redesenhe o trabalho.",
     headline: ["Automatizar processos ruins não é transformação.", "*É acelerar a ineficiência.*"],
@@ -263,6 +265,7 @@ const lista: Solucao[] = [
     slug: "agent-factory",
     num: "03",
     nome: nomesSolucoes["agent-factory"],
+    nomePt: "Fábrica de agentes de IA",
     icone: "agentes",
     frase: "Agentes inteligentes feitos para desafios reais.",
     headline: ["E se sua empresa pudesse fazer mais,", "*sem precisar multiplicar ferramentas e tarefas?*"],
@@ -386,6 +389,7 @@ const lista: Solucao[] = [
     slug: "governance",
     num: "04",
     nome: nomesSolucoes.governance,
+    nomePt: "Governança",
     icone: "governanca",
     frase: "Regras claras para a empresa usar IA com segurança.",
     headline: [
@@ -510,6 +514,7 @@ const lista: Solucao[] = [
     slug: "performance",
     num: "05",
     nome: nomesSolucoes.performance,
+    nomePt: "Resultados medidos",
     icone: "performance",
     frase: "Implantar é o começo. Evoluir é o diferencial.",
     headline: ["Sua empresa já implementou IA.", "*Agora é hora de provar o valor que ela gera.*"],
@@ -756,6 +761,9 @@ export const palestra = {
   botao: "Quero levar a palestra",
   mensagem: "Olá! Quero levar a palestra “IA em 2027” para um evento.",
 };
+
+/** Nome em português para mostrar abaixo do nome RESET. Fica de fora quando os dois dizem a mesma coisa. */
+export const subtituloSolucao = (s: Solucao) => (s.nome.replace(/^RESET /, "") === s.nomePt ? null : s.nomePt);
 
 export const solucaoPorSlug = (slug: string) => lista.find((s) => s.slug === slug);
 

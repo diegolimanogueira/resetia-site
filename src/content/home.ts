@@ -32,6 +32,9 @@ export const home = {
     antes: "Equipes treinadas em empresas como",
     empresas: ["IEL", "Fortes Tecnologia", "FortesPay", "Somapay", "Longevidade Saudável"],
     depois: "entre outras.",
+    /** O que a Reset é, em uma frase, logo abaixo dos clientes. Vem da resposta do FAQ de Para empresas. */
+    frase:
+      "A Reset treina pessoas, redesenha processos e desenvolve agentes de IA, com regras de uso e acompanhamento de resultados, tudo em um mesmo trabalho.",
   },
   /** Uma oferta, três camadas: liderança, time e operação. A empresa pode entrar por qualquer uma. */
   camadas: {
@@ -61,7 +64,7 @@ export const home = {
         frase: "A IA continua funcionando depois do curso.",
         texto:
           "A Reset mantém os agentes de IA funcionando, participa da reunião mensal do comitê de IA e atualiza tudo a cada trimestre, com o resultado medido.",
-        programa: "Agentes e Performance",
+        programa: "Fábrica de agentes de IA e Resultados medidos",
       },
     ] satisfies Array<{ num: string; nome: string; frase: string; texto: string; programa: string }>,
     rotuloPrograma: "Programa:",

@@ -4,7 +4,7 @@ import { formacoes, formacoesComPagina } from "@/content/formacoes";
 import { home } from "@/content/home";
 import { pendencias, preenchido } from "@/content/pendencias";
 import { footer, site } from "@/content/site";
-import { solucoes } from "@/content/solucoes";
+import { solucoes, subtituloSolucao } from "@/content/solucoes";
 import { waGeral } from "@/lib/whatsapp";
 
 const linkRodape = "text-fg mb-[9px] block text-[13px]";
@@ -42,6 +42,9 @@ export function Footer() {
           {solucoes.lista.map((s) => (
             <Link key={s.slug} href={`/solucoes/${s.slug}`} className={linkRodape}>
               {s.nome}
+              {subtituloSolucao(s) ? (
+                <span className="text-fg-2 mt-0.5 block text-[12px]">{subtituloSolucao(s)}</span>
+              ) : null}
             </Link>
           ))}
         </div>

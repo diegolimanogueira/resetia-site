@@ -70,6 +70,11 @@ export interface Solucao {
   slug: string;
   num: string;
   nome: string;
+  /**
+   * Nome em português. Em Para empresas e no rodapé é o subtítulo do nome RESET; na home, só ele aparece
+   * (pedido do Diego em 29/12).
+   */
+  nomePt: string;
   icone: IconeId;
   /** Frase curta: cards da home e da página de soluções. */
   frase: string;
