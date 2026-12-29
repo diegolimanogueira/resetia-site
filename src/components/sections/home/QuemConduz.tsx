@@ -13,7 +13,7 @@ export function QuemConduz() {
   const q = home.quemConduz;
   const f = sobre.fundadores;
   return (
-    <Section id="quem-conduz">
+    <Section id="quem-conduz" espaco="fimCurto">
       <div className="container-site">
         <CabecalhoSecao kicker={f.kicker} titulo={f.titulo} />
         <ul className="grid gap-[15px] md:grid-cols-2">

@@ -17,7 +17,7 @@ export function SimuladorHome() {
   const s = simulador.home;
   const a = home.agentes;
   return (
-    <Section tom="escuro" id="simulador">
+    <Section tom="escuro" id="simulador" espaco="fimCurto">
       <div className="container-site">
         <CabecalhoSecao kicker={s.kicker} titulo={s.titulo} lead={s.lead} />
         <Bancada origem="home" />
