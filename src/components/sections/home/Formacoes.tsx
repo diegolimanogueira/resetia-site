@@ -13,7 +13,8 @@ import { waUrl } from "@/lib/whatsapp";
 type Turma = Extract<ItemAgenda, { formacao: string }>;
 
 /**
- * Formações na home: a entrada "Qual é o seu desafio?" (cada desafio leva à sua formação) e as próximas turmas
+ * Formações na home: a entrada "Qual é o seu desafio?" (cada desafio leva à sua formação, com a peça do que a
+ * pessoa leva em largura cheia a partir de 640px; no celular, só o texto) e as próximas turmas
  * previstas, com o pedido de vaga. O catálogo completo, com filtro, fica na página Formações.
  */
 export function Formacoes() {
@@ -23,29 +24,32 @@ export function Formacoes() {
     <Section tom="escuro" id="formacoes">
       <div className="container-site">
         <CabecalhoSecao kicker={s.kicker} titulo={s.titulo} lead={s.lead} />
-        <ul className="grid gap-[14px] md:grid-cols-2">
+        <ul className="grid gap-[14px] sm:grid-cols-2 md:grid-cols-3">
           {formacoes.lista.map((f) => (
             <li key={f.slug}>
               <Link
                 href={f.seo ? `/formacoes/${f.slug}` : `/formacoes/#${f.slug}`}
-                className="group border-line bg-painel hover:border-azul hover:text-fg grid h-full grid-cols-[112px_minmax(0,1fr)_auto] items-center gap-5 border p-[14px] transition-colors md:grid-cols-[168px_minmax(0,1fr)_auto] md:gap-6 md:pr-[26px]"
+                className="group border-line bg-painel hover:border-azul hover:text-fg flex h-full flex-col border transition-colors"
               >
-                <span className="block bg-[#0b0f0e]">
+                {/* A peça em largura cheia, para dar para ler. No celular ela não cabe legível: fica só o texto. */}
+                <span className="hidden bg-[#0b0f0e] sm:block">
                   <Peca base={`/cursos/${f.slug}`} alt="" />
                 </span>
-                <span className="block py-1">
-                  <span className="block text-[clamp(17px,1.6vw,21px)] leading-[1.22] font-bold tracking-[-0.02em]">
-                    {f.desafio}
+                <span className="flex flex-1 items-center gap-4 p-[18px] sm:items-start md:p-[22px]">
+                  <span className="block flex-1">
+                    <span className="block text-[clamp(17px,1.6vw,21px)] leading-[1.22] font-bold tracking-[-0.02em]">
+                      {f.desafio}
+                    </span>
+                    <span className="text-fg-2 mt-2 block text-[13px] leading-[1.45]">
+                      {s.formacao}: <span className="text-azul font-semibold">{f.nome}</span>
+                    </span>
                   </span>
-                  <span className="text-fg-2 mt-2 block text-[13px] leading-[1.45]">
-                    {s.formacao}: <span className="text-azul font-semibold">{f.nome}</span>
+                  <span
+                    aria-hidden="true"
+                    className="text-azul text-[22px] leading-[1.2] transition-transform duration-200 motion-safe:group-hover:translate-x-1"
+                  >
+                    →
                   </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="text-azul text-[22px] transition-transform duration-200 motion-safe:group-hover:translate-x-1"
-                >
-                  →
                 </span>
               </Link>
             </li>
