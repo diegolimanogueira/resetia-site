@@ -33,7 +33,7 @@ export function Formacoes() {
               >
                 {/* A peça em largura cheia, para dar para ler. No celular ela não cabe legível: fica só o texto. */}
                 <span className="hidden bg-[#0b0f0e] sm:block">
-                  <Peca base={`/cursos/${f.slug}`} alt="" />
+                  <Peca base={`/cursos/${f.slug}`} alt={f.imagem} />
                 </span>
                 <span className="flex flex-1 items-center gap-4 p-[18px] sm:items-start md:p-[22px]">
                   <span className="block flex-1">
