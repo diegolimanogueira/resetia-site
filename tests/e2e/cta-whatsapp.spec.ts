@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { type FormatoId, formacoes, formatos, mensagemFormacao, produto } from "@/content/formacoes";
+import { home } from "@/content/home";
 import { mensagemMentoria, mentorias } from "@/content/mentorias";
 import { site } from "@/content/site";
 import { palestra, solucaoPorSlug, solucoes } from "@/content/solucoes";
@@ -66,10 +67,16 @@ test.describe("CTAs de WhatsApp", () => {
     });
   }
 
-  test("home enxuta: formações no hero, simulador no meio, AI Score e lista de espera no fim", async ({ page }) => {
+  test("home enxuta: AI Score e formações no hero, simulador no meio, AI Score e lista de espera no fim", async ({
+    page,
+  }) => {
     await page.goto("/");
+    // O AI Score é o botão principal do topo; as formações vêm como segundo caminho. O WhatsApp saiu do hero.
+    await expect(page.locator("a[data-cta='ai-score-hero']")).toHaveAttribute("href", "/ai-score/");
+    await expect(page.locator("a[data-cta='ai-score-hero']")).toHaveText(site.ctaAiScore);
     await expect(page.locator("a[data-cta='formacoes-hero']")).toHaveAttribute("href", "/formacoes/");
-    await expect(page.locator("a[data-cta='hero']")).toHaveAttribute("href", waGeral());
+    await expect(page.locator("a[data-cta='hero']")).toHaveCount(0);
+    await expect(page.locator("main > section").first()).toContainText(home.hero.notaCta);
     await expect(page.locator("a[data-cta='espera-final']")).toHaveAttribute("href", waUrl(formacoes.cta.mensagem));
     await expect(page.locator("a[data-cta='empresa-final']")).toHaveAttribute(
       "href",

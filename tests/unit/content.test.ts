@@ -127,7 +127,10 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(site.ctaAiScore).toBe("Descobrir meu AI Score");
     expect(site.ctaDiagnostico).toBe("Falar com um especialista");
     expect(site.mensagens.diagnostico).toMatch(/Análise Estratégica RESET/);
-    expect(home.hero.ctaPrimario.href).toBe("/formacoes/");
+    // O AI Score é o botão principal do topo, com a nota logo abaixo; as formações são o segundo caminho.
+    expect(home.hero.ctaPrimario).toEqual({ label: site.ctaAiScore, href: "/ai-score/" });
+    expect(home.hero.notaCta).toBe("Gratuito · 5 minutos · Resultado imediato");
+    expect(home.hero.ctaSecundario).toEqual({ label: "Ver as formações de 2027", href: "/formacoes/" });
     expect(home.scan.kicker).toBe("RESET AI Score");
     expect(ctaPadrao.botao).toBe(site.ctaAiScore);
     expect(diagnostico.hero.kicker).toBe("Análise Estratégica RESET");

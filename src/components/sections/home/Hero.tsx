@@ -4,7 +4,6 @@ import { Linhas } from "@/components/ui/linhas";
 import { Section } from "@/components/ui/section";
 import { VideoFundo } from "@/components/ui/video-fundo";
 import { home } from "@/content/home";
-import { waGeral } from "@/lib/whatsapp";
 
 /**
  * Hero da home: a bandeira de 2027 à esquerda e o globo conectado à direita. No desktop o globo é o fundo da
@@ -36,13 +35,14 @@ export function Hero() {
           </h1>
           <p className="text-fg-2 max-w-[560px] text-[clamp(18px,1.6vw,21px)] leading-[1.6]">{h.lead}</p>
           <div className="mt-[35px] flex flex-wrap gap-3">
-            <Botao href={h.ctaPrimario.href} origem="formacoes-hero">
+            <Botao href={h.ctaPrimario.href} origem="ai-score-hero">
               {h.ctaPrimario.label}
             </Botao>
-            <Botao href={waGeral()} variante="secundario" origem="hero">
-              {h.ctaSecundario}
+            <Botao href={h.ctaSecundario.href} variante="secundario" origem="formacoes-hero">
+              {h.ctaSecundario.label}
             </Botao>
           </div>
+          <p className="text-fg-2 mt-4 text-[14px]">{h.notaCta}</p>
           <ul className="text-fg mt-[45px] flex flex-wrap gap-x-7 gap-y-3 text-[12px] font-semibold tracking-[.12em] uppercase">
             {h.pilulas.map((p) => (
               <li key={p} className="flex items-center gap-2.5">

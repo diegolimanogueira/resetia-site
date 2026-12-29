@@ -58,7 +58,7 @@ test.describe("navegação", () => {
     );
   });
 
-  test("o botão principal do hero leva às formações, e cada formação tem a própria página", async ({ page }) => {
+  test("o hero leva às formações, e cada formação tem a própria página", async ({ page }) => {
     await page.goto("/");
     await page.locator("a[data-cta='formacoes-hero']").click();
     await expect(page).toHaveURL(/\/formacoes\/$/);

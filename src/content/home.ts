@@ -17,8 +17,10 @@ export const home = {
     eyebrow: site.assinatura,
     titulo: ["Lidere *pessoas*", "*e agentes de IA.*"],
     lead: "A Reset IA ensina líderes e equipes a trabalhar com IA e desenvolve agentes de IA para Marketing, Vendas e Customer Success. Especialista em Claude para negócios.",
-    ctaPrimario: { label: "Quero ver as formações de 2027", href: "/formacoes/" } satisfies Link,
-    ctaSecundario: "Falar com a Reset",
+    /** O AI Score é a porta de entrada (pedido do Diego em 29/12): botão principal, com a nota logo abaixo. */
+    ctaPrimario: { label: site.ctaAiScore, href: "/ai-score/" } satisfies Link,
+    notaCta: "Gratuito · 5 minutos · Resultado imediato",
+    ctaSecundario: { label: "Ver as formações de 2027", href: "/formacoes/" } satisfies Link,
     /** O que a empresa encontra aqui, em três palavras. */
     pilulas: ["Formação de líderes", "Equipes que constroem com IA", "Agentes de IA funcionando"],
   },
