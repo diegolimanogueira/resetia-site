@@ -25,7 +25,7 @@ export const site = {
     elida: { nome: "Élida Almeida", cargo: "Co-founder", linkedin: "https://www.linkedin.com/in/elidaalmeida/" },
     diego: {
       nome: "Diego Nogueira",
-      cargo: "Founder, CEO & CAIO",
+      cargo: "Founder",
       linkedin: "https://www.linkedin.com/in/diegonogueira1/",
     },
   },
@@ -125,7 +125,7 @@ export const seo = {
   sobre: {
     title: "Sobre a Reset: Diego Nogueira e Élida Almeida | Reset IA",
     description:
-      "Quem está por trás da Reset IA: Diego Nogueira, founder, CEO e CAIO, e Élida Almeida, co-founder, à frente das formações de líderes e Champions.",
+      "Quem está por trás da Reset IA: Diego Nogueira, founder, e Élida Almeida, co-founder, à frente das formações de líderes e Champions.",
   },
   diagnostico: {
     title: "Análise Estratégica RESET: IA com especialistas | Reset IA",

@@ -189,9 +189,9 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     for (const t of titulos) expect((t.match(/\*/g) ?? []).length % 2, t).toBe(0);
   });
 
-  it("Sobre apresenta Diego (CEO e CAIO) e Élida com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
+  it("Sobre apresenta Diego (founder) e Élida com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
     expect(sobre.fundadores.pessoas.map((p) => [p.nome, p.cargo])).toEqual([
-      ["Diego Nogueira", "Founder, CEO & CAIO"],
+      ["Diego Nogueira", "Founder"],
       ["Élida Almeida", "Co-founder"],
     ]);
     for (const p of sobre.fundadores.pessoas) {

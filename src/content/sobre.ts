@@ -47,12 +47,13 @@ export const sobre = {
         cargo: site.fundadores.diego.cargo,
         /**
          * Bio do Diego. Regra dele (26/12): nada sobre o emprego atual dele, nem o nome, nem o setor, nem os números
-         * de lá. Entram só os projetos feitos como consultor, pela Reset, sem dizer para qual cliente.
+         * de lá. Entram a trajetória anterior (texto dele, de 29/12) e os projetos feitos como consultor, pela Reset,
+         * sem dizer para qual cliente. Em 29/12 ele confirmou de novo: a frase sobre o emprego atual não entra.
          */
         descricao:
-          "Founder da Reset IA e especialista em IA para negócios, com mais de 15 anos em tecnologia. Como consultor, formou líderes e Champions de IA dentro de empresas, escreveu a política de uso de IA que a diretoria aprovou e colocou agentes de IA em produção. Também especificou um CRM próprio do zero e treinou equipes inteiras para usar IA no trabalho.",
+          "Founder da Reset IA e especialista em IA para negócios. Há mais de 15 anos em tecnologia, atua em desenvolvimento, projetos e processos, com trajetória em Fortes Tecnologia, Nestlé e RD Station. Como consultor, formou líderes e Champions dentro de empresas, escreveu a política de uso de IA que a diretoria aprovou e colocou agentes de IA em produção.",
         link: { label: "Ver LinkedIn", href: site.fundadores.diego.linkedin },
-        foto: { base: "/brand/diego", alt: "Diego Nogueira, founder, CEO e CAIO da Reset IA" },
+        foto: { base: "/brand/diego", alt: "Diego Nogueira, founder da Reset IA" },
         monograma: "DN",
       },
       {
