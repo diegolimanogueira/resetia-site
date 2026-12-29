@@ -1,14 +1,14 @@
 import Link from "next/link";
+import { PedidoDeVaga } from "@/components/sections/shared/LinkPedido";
 import { DetalhesTurma } from "@/components/sections/shared/DetalhesTurma";
 import { CabecalhoSecao } from "@/components/ui/cabecalho-secao";
 import { LinkSeta } from "@/components/ui/link-seta";
 import { Peca } from "@/components/ui/peca";
 import { Section } from "@/components/ui/section";
 import { type ItemAgenda, agenda } from "@/content/agenda";
-import { formacaoPorSlug, formacoes, mensagemFormacao } from "@/content/formacoes";
+import { formacoes } from "@/content/formacoes";
 import { home } from "@/content/home";
 import { slugCta } from "@/lib/pedidos";
-import { waUrl } from "@/lib/whatsapp";
 
 type Turma = Extract<ItemAgenda, { formacao: string }>;
 
@@ -77,15 +77,14 @@ export function Formacoes() {
               </p>
               <DetalhesTurma item={i} className="mt-3" />
               <span aria-hidden="true" className="block h-6" />
-              <a
-                href={waUrl(mensagemFormacao(formacaoPorSlug(i.formacao)!, i.formato))}
-                target="_blank"
-                rel="noopener"
-                data-cta={`lista-${i.formacao}-${i.formato}-${slugCta(i.mes)}-home`}
-                className="text-verde hover:text-fg mt-auto text-[14px] font-bold whitespace-nowrap"
+              <PedidoDeVaga
+                formacao={i.formacao}
+                formato={i.formato}
+                de={`lista-${i.formacao}-${i.formato}-${slugCta(i.mes)}-home`}
+                className="mt-auto"
               >
-                {s.turmas.vaga} <span aria-hidden="true">↗</span>
-              </a>
+                {s.turmas.vaga}
+              </PedidoDeVaga>
             </li>
           ))}
         </ol>

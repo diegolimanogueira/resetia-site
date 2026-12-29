@@ -19,7 +19,7 @@ esperar "violates check constraint \"leads_email_check\""
 esperar "violates check constraint \"leads_whatsapp_check\""
 esperar "violates check constraint \"avaliacoes_desafios_check\""
 esperar "violates check constraint \"leads_status_check\""
-[ "$(grep -c 'permission denied for table' <<<"$SAIDA")" -eq 16 ] || { echo "FALHOU: esperadas 16 permissões negadas"; exit 1; }
+[ "$(grep -c 'permission denied for table' <<<"$SAIDA")" -eq 20 ] || { echo "FALHOU: esperadas 20 permissões negadas"; exit 1; }
 esperar "permission denied for function eh_admin"
 esperar " contatado | Ligar quinta | t"
 esperar " Etapa Um | Empresa Etapa | 5511999990000 | t             | novo"
@@ -51,6 +51,14 @@ esperar " anon ve despublicado | 0"
 esperar " bucket=materiais publico=t limite=20971520 tipos={application/pdf}"
 esperar "new row violates row-level security policy for table \"objects\""
 esperar " sem admin ve arquivos | 0"
+# Pedidos do site (0007): o anônimo só insere, com a data do servidor; só admin lê, e ninguém altera pela API.
+[ "$(grep -c 'permission denied for table pedidos' <<<"$SAIDA")" -eq 4 ] || { echo "FALHOU: esperadas 4 permissões negadas em pedidos"; exit 1; }
+esperar "violates check constraint \"pedidos_tipo_check\""
+esperar "violates check constraint \"pedidos_email_check\""
+esperar "violates check constraint \"pedidos_whatsapp_check\""
+esperar "violates check constraint \"pedidos_interesse_check\""
+esperar " sem admin ve pedidos | 0"
+esperar " admin ve pedidos | 1 | t"
 esperar " admin ve arquivos | 1"
 esperar " admin apagou, restam | 0"
 esperar " admin ve depois de excluir | 1"

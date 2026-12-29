@@ -554,10 +554,9 @@ export const formacoes = {
     apoio:
       "Diga qual formação e qual cidade interessam. Quem está na lista recebe data, local e condições antes de todo mundo.",
     botao: "Quero entrar na lista de espera",
-    /** Lista de espera geral: a pessoa completa com a formação e a cidade. */
-    mensagem:
-      "Olá! Quero entrar na lista de espera das formações de 2027 da Reset IA. Formação e cidade que me interessam:",
     secundario: "Quero levar para a minha empresa",
+    /** Os dois botões abrem o formulário de /contato/. Estas são as mensagens do WhatsApp depois dele. */
+    mensagem: "Olá! Quero entrar na lista de espera das formações de 2027 da Reset IA.",
     mensagemEmpresa: "Olá! Quero levar uma formação da Reset IA para a minha empresa.",
   },
   seo: {

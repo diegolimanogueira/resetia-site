@@ -1,10 +1,79 @@
-import { formacoes } from "@/content/formacoes";
+import { contato, type TipoPedido } from "@/content/contato";
+import {
+  type Formacao,
+  type FormatoId,
+  formacaoPorSlug,
+  formacoes,
+  formatos,
+  mensagemFormacao,
+} from "@/content/formacoes";
 import { waUrl } from "@/lib/whatsapp";
 
-/** Lista de espera geral das formações de 2027. */
-export const waListaEspera = () => waUrl(formacoes.cta.mensagem);
-/** Pedido de proposta para levar uma formação à empresa. */
-export const waEmpresa = () => waUrl(formacoes.cta.mensagemEmpresa);
+type OpcoesPedido = { formacao?: string; formato?: FormatoId; de?: string };
+
+/**
+ * Link do formulário de contato para um pedido: vaga em turma, lista de espera ou proposta para a empresa.
+ * `formacao` e `formato` já deixam o formulário preenchido; `de` é o data-cta do botão clicado (vai junto no pedido).
+ */
+export function linkPedido(tipo: TipoPedido, { formacao, formato, de }: OpcoesPedido = {}) {
+  const q = new URLSearchParams({ tipo });
+  if (formacao) q.set("formacao", formacao);
+  if (formato) q.set("formato", formato);
+  if (de) q.set("de", de);
+  return `/contato/?${q.toString()}`;
+}
+
+const TIPOS: readonly TipoPedido[] = ["vaga", "lista", "empresa"];
+
+/** O pedido que veio no endereço de /contato/. Só aceita o que o site conhece; sem tipo, é a lista de espera. */
+export function lerPedido(busca: string): { tipo: TipoPedido } & OpcoesPedido {
+  const q = new URLSearchParams(busca);
+  const tipo = q.get("tipo") as TipoPedido;
+  const formacao = q.get("formacao") ?? "";
+  const formato = q.get("formato") ?? "";
+  const de = q.get("de") ?? "";
+  return {
+    tipo: TIPOS.includes(tipo) ? tipo : "lista",
+    formacao: formacaoPorSlug(formacao) ? formacao : undefined,
+    formato: formato in formatos ? (formato as FormatoId) : undefined,
+    de: /^[a-z0-9-]{1,80}$/.test(de) ? de : undefined,
+  };
+}
+
+/**
+ * O pedido de uma oferta de formação. Proposta para a empresa e lista de espera (turma aberta e oficina de sábado)
+ * passam pelo formulário; aula aberta e oficina online seguem direto no WhatsApp.
+ */
+export function pedidoDaOferta(f: Pick<Formacao, "nome" | "slug">, formato: FormatoId, de: string) {
+  if (formato === "in-company") return linkPedido("empresa", { formacao: f.slug, formato, de });
+  if (formato === "turma-aberta" || formato === "oficina")
+    return linkPedido("lista", { formacao: f.slug, formato, de });
+  return waUrl(mensagemFormacao(f, formato));
+}
+
+/** Mensagem de WhatsApp de um pedido: a da formação escolhida ou, sem formação, a geral do tipo. */
+export function mensagemPedido(tipo: TipoPedido, formacao?: string, formato?: FormatoId) {
+  const f = formacao ? formacaoPorSlug(formacao) : undefined;
+  if (f) return mensagemFormacao(f, tipo === "empresa" ? "in-company" : formato);
+  return tipo === "empresa" ? formacoes.cta.mensagemEmpresa : formacoes.cta.mensagem;
+}
+
+/** A mesma mensagem com os dados do formulário, para quando o banco não respondeu. */
+export function mensagemComDados(
+  base: string,
+  d: { nome: string; email: string; empresa: string; cargo: string; cidade: string },
+) {
+  const c = contato.campos;
+  return [
+    base,
+    "",
+    `${c.nome}: ${d.nome}`,
+    `${c.empresa}: ${d.empresa}`,
+    `${c.cargo}: ${d.cargo}`,
+    `${c.cidade}: ${d.cidade}`,
+    `${c.email}: ${d.email}`,
+  ].join("\n");
+}
 
 /** Trecho de data-cta a partir de um rótulo: minúsculas, sem acento, com hífen. */
 export const slugCta = (texto: string) =>

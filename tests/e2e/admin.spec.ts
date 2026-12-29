@@ -51,6 +51,38 @@ AVALIACOES.push({
 
 const LEAD_ID = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 
+/** Pedidos do formulário de contato: dados fictícios. */
+const PEDIDOS = [
+  {
+    id: "5e4d3c2b-1a0f-4e9d-8c7b-6a5f4e3d2c1b",
+    criado_em: "2026-12-29T15:30:00Z",
+    tipo: "vaga",
+    nome: "Pessoa Teste",
+    email: "pessoa@empresa.com.br",
+    whatsapp: "5511999990000",
+    empresa: "Empresa Teste",
+    cargo: "Gerente",
+    cidade: "Campinas",
+    interesse: "ia-para-lideres",
+    formato: "turma-aberta",
+    ambiente: "producao",
+  },
+  {
+    id: "6f5e4d3c-2b1a-4f0e-9d8c-7b6a5f4e3d2c",
+    criado_em: "2026-12-28T12:00:00Z",
+    tipo: "empresa",
+    nome: "Outra Pessoa",
+    email: "outra@empresa.com.br",
+    whatsapp: null,
+    empresa: "Outra Empresa",
+    cargo: "Diretora",
+    cidade: "Fortaleza",
+    interesse: "nao-sei",
+    formato: null,
+    ambiente: "dev",
+  },
+];
+
 /** Simula GoTrue, PostgREST e a função ai-score (o CI builda com uma URL fictícia do Supabase). */
 async function simularSupabase(page: Page) {
   const patches: unknown[] = [];
@@ -91,6 +123,7 @@ async function simularSupabase(page: Page) {
       return rota.fulfill({ json: atividades });
     }
     if (caminho.endsWith("/emails") || caminho.endsWith("/dicas")) return rota.fulfill({ json: [] });
+    if (caminho.endsWith("/pedidos")) return rota.fulfill({ json: PEDIDOS });
     await rota.fulfill({ json: AVALIACOES });
   });
   // E-mail ainda não configurado: a função responde "nao-configurado".
@@ -252,4 +285,30 @@ test("admin: login, indicadores, funil, gaveta do lead, atividades, e-mail, list
 
   await page.getByRole("button", { name: admin.sair }).click();
   await expect(page.getByRole("button", { name: admin.login.entrar })).toBeVisible();
+});
+
+test("admin: a área Pedidos lista vaga, lista de espera e proposta, com contato de cada pessoa", async ({ page }) => {
+  await page.goto("/ai-score/");
+  test.skip((await page.locator("main").getAttribute("data-ai-score-modo")) !== "producao", "sem Supabase configurado");
+  await page.goto("/admin/");
+  await simularSupabase(page);
+  await page.getByLabel(admin.login.email).fill("admin@resetia.com.br");
+  await page.getByLabel(admin.login.senha).fill("senha-certa");
+  await page.getByRole("button", { name: admin.login.entrar }).click();
+  await page.getByRole("button", { name: admin.areas.pedidos, exact: true }).click();
+
+  await expect(page.getByRole("heading", { level: 1, name: admin.pedidos.titulo })).toBeVisible();
+  const linhas = page.locator("tbody tr");
+  await expect(linhas).toHaveCount(2);
+  await expect(linhas.nth(0)).toContainText(admin.pedidos.tipos.vaga);
+  await expect(linhas.nth(0)).toContainText("IA para Líderes · Turma aberta");
+  await expect(linhas.nth(0)).toContainText("29/12/2026");
+  await expect(linhas.nth(0).locator("a[href='mailto:pessoa@empresa.com.br']")).toBeVisible();
+  await expect(linhas.nth(0).locator("a[href='https://wa.me/5511999990000']")).toHaveAttribute("target", "_blank");
+  // Sem formação escolhida e fora de produção: a linha diz as duas coisas.
+  await expect(linhas.nth(1)).toContainText(admin.pedidos.tipos.empresa);
+  await expect(linhas.nth(1)).toContainText(admin.pedidos.naoSei);
+  await expect(linhas.nth(1)).toContainText(`${admin.pedidos.teste} · dev`);
+  await expect(linhas.nth(1).locator("a[href^='https://wa.me']")).toHaveCount(0);
+  await semViolacoes(page);
 });

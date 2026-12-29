@@ -13,7 +13,7 @@ import { Section } from "@/components/ui/section";
 import { formacoes } from "@/content/formacoes";
 import { seo, site } from "@/content/site";
 import { ctaPadrao, palestra, perguntas, solucoes } from "@/content/solucoes";
-import { waEmpresa } from "@/lib/pedidos";
+import { linkPedido } from "@/lib/pedidos";
 import { waUrl } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ export default function Solucoes() {
     <main data-tom="carvao" className="text-fg bg-(--bg)">
       <HeroPagina kicker={h.kicker} titulo={<Linhas itens={h.titulo} />} lead={h.lead} cena="sala" tituloMenor>
         <div className="flex flex-wrap gap-3">
-          <Botao href={waEmpresa()} origem="empresa-topo">
+          <Botao href={linkPedido("empresa", { de: "empresa-topo" })} origem="empresa-topo">
             {formacoes.cta.secundario}
           </Botao>
           <Botao href="/ai-score/" origem="ai-score-solucoes-topo" variante="secundario">

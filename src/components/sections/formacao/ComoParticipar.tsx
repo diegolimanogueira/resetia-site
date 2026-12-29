@@ -4,8 +4,8 @@ import { CabecalhoSecao } from "@/components/ui/cabecalho-secao";
 import { LinkSeta } from "@/components/ui/link-seta";
 import { Section } from "@/components/ui/section";
 import { agenda } from "@/content/agenda";
-import { type Formacao, formacoes, formatos, mensagemFormacao } from "@/content/formacoes";
-import { waUrl } from "@/lib/whatsapp";
+import { type Formacao, formacoes, formatos } from "@/content/formacoes";
+import { pedidoDaOferta } from "@/lib/pedidos";
 import { cn } from "@/lib/utils";
 
 /**
@@ -36,7 +36,7 @@ export function ComoParticipar({ f }: { f: Formacao }) {
                 <p className="text-fg-2 mt-4 mb-8 text-[15px] leading-[1.7]">{formato.texto}</p>
                 <div className="border-line mt-auto border-t pt-6">
                   <Botao
-                    href={waUrl(mensagemFormacao(f, o.formato))}
+                    href={pedidoDaOferta(f, o.formato, `lista-${f.slug}-${o.formato}`)}
                     origem={`lista-${f.slug}-${o.formato}`}
                     variante={i === 0 ? "primario" : "secundario"}
                     tamanho="sm"

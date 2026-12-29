@@ -3,7 +3,7 @@ import { CabecalhoSecao } from "@/components/ui/cabecalho-secao";
 import { Section } from "@/components/ui/section";
 import { formacoes, formatos, formatosPrincipais } from "@/content/formacoes";
 import type { Tom } from "@/content/types";
-import { waEmpresa, waListaEspera } from "@/lib/pedidos";
+import { linkPedido } from "@/lib/pedidos";
 
 /** Os três formatos, explicados uma vez: na empresa, turma aberta e oficina de sábado. Sem valores. */
 export function Formatos({ tom = "escuro", origem }: { tom?: Tom; origem: string }) {
@@ -16,6 +16,7 @@ export function Formatos({ tom = "escuro", origem }: { tom?: Tom; origem: string
           {formatosPrincipais.map((id, i) => {
             const f = formatos[id];
             const empresa = id === "in-company";
+            const de = `${empresa ? "empresa" : "espera"}-${origem}-${id}`;
             return (
               <article key={id} className="border-line bg-painel flex flex-col border p-[26px] md:p-[36px]">
                 <p className="eyebrow text-verde text-[11px]">
@@ -25,8 +26,8 @@ export function Formatos({ tom = "escuro", origem }: { tom?: Tom; origem: string
                 <p className="text-fg-2 mb-8 text-[15px] leading-[1.7]">{f.texto}</p>
                 <div className="border-line mt-auto border-t pt-6">
                   <Botao
-                    href={empresa ? waEmpresa() : waListaEspera()}
-                    origem={`${empresa ? "empresa" : "espera"}-${origem}-${id}`}
+                    href={linkPedido(empresa ? "empresa" : "lista", { formato: id, de })}
+                    origem={de}
                     variante={empresa ? "primario" : "secundario"}
                     tamanho="sm"
                   >

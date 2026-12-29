@@ -5,6 +5,7 @@ import { home } from "@/content/home";
 import { mensagemMentoria, mentorias } from "@/content/mentorias";
 import { site } from "@/content/site";
 import { palestra, solucaoPorSlug, solucoes } from "@/content/solucoes";
+import { linkPedido } from "@/lib/pedidos";
 import { bancadaInicial, mensagemFluxo } from "@/lib/simulador";
 import { testeSpotliteUrl } from "@/lib/teste-spotlite";
 import { waDiagnostico, waGeral, waUrl } from "@/lib/whatsapp";
@@ -12,9 +13,10 @@ import { rotas } from "./rotas";
 
 /**
  * Mensagem esperada pela origem do botão (data-cta). O resultado do AI Score leva a nota (ver ai-score.spec).
- * - lista-<formação>[-<formato>][-<sufixo>]: lista de espera daquela formação, naquele formato;
+ * - lista-<formação>-<formato>: aula aberta ou oficina online daquela formação (vaga, lista de espera e proposta
+ *   passam pelo formulário de /contato/, ver contato.spec);
  * - mentoria-<id>[-<sufixo>]: conversa sobre aquela mentoria, com as cinco perguntas; mentorias-*: a geral;
- * - espera-*: lista de espera geral; empresa-*: proposta para a empresa; palestra-*, produto-*: o próprio pedido;
+ * - palestra-*, produto-*: o próprio pedido;
  * - simulador-*: o fluxo montado no laboratório; na página dele, com a conta de tempo (na home, sem).
  */
 function esperadoPara(origem: string) {
@@ -32,8 +34,6 @@ function esperadoPara(origem: string) {
     return waUrl(mensagemMentoria(mentorias.lista.find((m) => resto === m.id || resto.startsWith(`${m.id}-`))!));
   }
   if (origem.startsWith("mentorias-")) return waUrl(mensagemMentoria());
-  if (origem.startsWith("espera-")) return waUrl(formacoes.cta.mensagem);
-  if (origem.startsWith("empresa-")) return waUrl(formacoes.cta.mensagemEmpresa);
   if (origem.startsWith("palestra-")) return waUrl(palestra.mensagem);
   if (origem.startsWith("produto-")) return waUrl(produto.mensagem);
   // A bancada abre com o fluxo modelo do primeiro processo: é essa a mensagem antes de alguém mexer.
@@ -78,10 +78,14 @@ test.describe("CTAs de WhatsApp", () => {
     await expect(page.locator("a[data-cta='formacoes-hero']")).toHaveAttribute("href", "/formacoes/");
     await expect(page.locator("a[data-cta='hero']")).toHaveCount(0);
     await expect(page.locator("main > section").first()).toContainText(home.hero.notaCta);
-    await expect(page.locator("a[data-cta='espera-final']")).toHaveAttribute("href", waUrl(formacoes.cta.mensagem));
+    // Lista de espera e proposta passam pelo formulário de contato.
+    await expect(page.locator("a[data-cta='espera-final']")).toHaveAttribute(
+      "href",
+      linkPedido("lista", { de: "espera-final" }),
+    );
     await expect(page.locator("a[data-cta='empresa-final']")).toHaveAttribute(
       "href",
-      waUrl(formacoes.cta.mensagemEmpresa),
+      linkPedido("empresa", { de: "empresa-final" }),
     );
     // Dez blocos, contando a dobra pequena das entregas e os depoimentos. O resto mora nas páginas próprias.
     await expect(page.locator("main > section")).toHaveCount(10);
@@ -111,18 +115,21 @@ test.describe("CTAs de WhatsApp", () => {
     await expect(page.locator("a[data-cta='palestra-empresas']")).toHaveAttribute("href", waUrl(palestra.mensagem));
     await page.goto("/formacoes/");
     await expect(page.locator("a[data-cta='produto-formacoes']")).toHaveAttribute("href", waUrl(produto.mensagem));
-    for (const formato of ["turma-aberta", "oficina"])
+    for (const formato of ["turma-aberta", "oficina"] as const)
       await expect(page.locator(`a[data-cta='espera-formacoes-${formato}']`)).toHaveAttribute(
         "href",
-        waUrl(formacoes.cta.mensagem),
+        linkPedido("lista", { formato, de: `espera-formacoes-${formato}` }),
       );
   });
 
-  test("a página de uma formação pede vaga por formato, com o nome dela na mensagem", async ({ page }) => {
+  test("a página de uma formação leva ao formulário com a formação e o formato já escolhidos", async ({ page }) => {
     await page.goto("/formacoes/ia-para-lideres/");
-    for (const formato of ["in-company", "turma-aberta", "oficina"]) {
-      const href = (await page.locator(`a[data-cta='lista-ia-para-lideres-${formato}']`).getAttribute("href"))!;
-      expect(new URL(href).searchParams.get("text"), formato).toContain("IA para Líderes");
+    for (const formato of ["in-company", "turma-aberta", "oficina"] as const) {
+      const de = `lista-ia-para-lideres-${formato}`;
+      await expect(page.locator(`a[data-cta='${de}']`)).toHaveAttribute(
+        "href",
+        linkPedido(formato === "in-company" ? "empresa" : "lista", { formacao: "ia-para-lideres", formato, de }),
+      );
     }
     // Nenhum valor no site: o preço é combinado na conversa.
     await expect(page.locator("#formatos")).toContainText(formatos["turma-aberta"].nome);

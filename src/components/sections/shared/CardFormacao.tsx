@@ -1,8 +1,8 @@
 import { Botao } from "@/components/ui/botao";
 import { Peca } from "@/components/ui/peca";
 import { LinkSeta } from "@/components/ui/link-seta";
-import { type Formacao, formacoes, formatos, mensagemFormacao, prateleiras } from "@/content/formacoes";
-import { waUrl } from "@/lib/whatsapp";
+import { type Formacao, formacoes, formatos, prateleiras } from "@/content/formacoes";
+import { pedidoDaOferta } from "@/lib/pedidos";
 import { cn } from "@/lib/utils";
 
 /** Os formatos em que a formação acontece, como etiquetas. */
@@ -77,7 +77,7 @@ export function CardSobDemanda({ f }: { f: Formacao }) {
         </p>
         <div className="mt-auto">
           <Botao
-            href={waUrl(mensagemFormacao(f, oferta.formato))}
+            href={pedidoDaOferta(f, oferta.formato, `lista-${f.slug}-${oferta.formato}`)}
             origem={`lista-${f.slug}-${oferta.formato}`}
             variante="secundario"
             tamanho="sm"

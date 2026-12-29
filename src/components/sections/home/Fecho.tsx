@@ -6,7 +6,7 @@ import { Section } from "@/components/ui/section";
 import { VideoFundo } from "@/components/ui/video-fundo";
 import { formacoes } from "@/content/formacoes";
 import { home } from "@/content/home";
-import { waEmpresa, waListaEspera } from "@/lib/pedidos";
+import { linkPedido } from "@/lib/pedidos";
 
 /** Fecho da home: a rede de pessoas e agentes com o líder no centro, e os dois pedidos (lista e empresa). */
 export function Fecho() {
@@ -32,10 +32,10 @@ export function Fecho() {
           </h2>
           <p className="text-fg-2 mb-[35px] max-w-[500px] text-[18px] leading-[1.6]">{c.apoio}</p>
           <div className="flex flex-wrap gap-3">
-            <Botao href={waListaEspera()} origem="espera-final">
+            <Botao href={linkPedido("lista", { de: "espera-final" })} origem="espera-final">
               {c.botao}
             </Botao>
-            <Botao href={waEmpresa()} origem="empresa-final" variante="secundario">
+            <Botao href={linkPedido("empresa", { de: "empresa-final" })} origem="empresa-final" variante="secundario">
               {formacoes.cta.secundario}
             </Botao>
           </div>
