@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { agentes, areas, categoriasAgentes, consolidacao } from "@/content/agentes";
 import { aiScore } from "@/content/ai-score";
-import { agenda } from "@/content/agenda";
+import { agenda, detalhesDaTurma } from "@/content/agenda";
 import { clientes } from "@/content/clientes";
 import * as questionario from "@/content/ai-score-questionario";
 import { diagnostico } from "@/content/diagnostico";
@@ -235,11 +235,20 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
   });
 
   it("não há pendências [FALTA] visíveis; FAQ e política de privacidade completas", () => {
+    // O que falta fica só em pendencias.ts, e cada bloco que depende disso some enquanto faltar.
+    for (const item of agenda.itens)
+      for (const d of detalhesDaTurma(item)) expect(d.valor, `${item.mes} ${item.nome}`).not.toContain(FALTA);
+    const fevereiro = agenda.itens.find((i) => i.detalhes)!;
+    expect([fevereiro.mes, fevereiro.nome]).toEqual(["Fevereiro", "Agentes de IA na Prática"]);
+    expect(detalhesDaTurma(fevereiro)).toEqual([]);
+    expect(
+      detalhesDaTurma({ ...fevereiro, detalhes: { data: "20 de fevereiro", local: FALTA, investimento: "" } }),
+    ).toEqual([{ campo: "data", rotulo: "Data", valor: "20 de fevereiro" }]);
     const tudo = JSON.stringify({
       home,
       formacoes,
       mentorias,
-      agenda,
+      agenda: { ...agenda, itens: agenda.itens.map((i) => ({ ...i, detalhes: undefined })) },
       solucoes,
       agentes,
       ferramentas,

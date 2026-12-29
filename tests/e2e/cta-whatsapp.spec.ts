@@ -89,7 +89,14 @@ test.describe("CTAs de WhatsApp", () => {
     await expect(page.locator("#entregas + #depoimentos blockquote")).toHaveCount(depoimentos.length);
     await expect(page.locator("#depoimentos")).toContainText(formacoes.detalhe.depoimentos.nota);
     await expect(page.locator("[data-caso-destaque]")).toHaveCount(0);
-    await expect(page.locator("main")).not.toContainText("R$");
+    // Nada de valores no site. A única exceção é o investimento de uma turma com data fechada (campo próprio).
+    const semInvestimento = await page.locator("main").evaluate((main) => {
+      const copia = main.cloneNode(true) as HTMLElement;
+      for (const e of copia.querySelectorAll("[data-investimento]")) e.remove();
+      return copia.textContent ?? "";
+    });
+    expect(semInvestimento).not.toContain("R$");
+    await expect(page.locator("[data-detalhes-turma]")).toHaveCount(0);
     // RESET AI Score: o caminho de quem ainda não sabe por onde começar, com o especialista como segundo passo.
     const aiScore = page.locator("a[data-cta='ai-score-home']");
     await expect(aiScore).toHaveAttribute("href", "/ai-score/");

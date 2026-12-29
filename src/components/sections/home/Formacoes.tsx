@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DetalhesTurma } from "@/components/sections/shared/DetalhesTurma";
 import { CabecalhoSecao } from "@/components/ui/cabecalho-secao";
 import { LinkSeta } from "@/components/ui/link-seta";
 import { Peca } from "@/components/ui/peca";
@@ -67,9 +68,11 @@ export function Formacoes() {
             >
               <p className="text-azul text-[12px] font-bold tracking-[.12em] uppercase">{i.mes}</p>
               <p className="mt-4 text-[20px] leading-[1.2] font-bold tracking-[-0.02em]">{i.nome}</p>
-              <p className="text-fg-2 mt-2 mb-6 text-[14px] leading-[1.5]">
+              <p className="text-fg-2 mt-2 text-[14px] leading-[1.5]">
                 {i.tipo} <span aria-hidden="true">·</span> {i.local}
               </p>
+              <DetalhesTurma item={i} className="mt-3" />
+              <span aria-hidden="true" className="block h-6" />
               <a
                 href={waUrl(mensagemFormacao(formacaoPorSlug(i.formacao)!, i.formato))}
                 target="_blank"

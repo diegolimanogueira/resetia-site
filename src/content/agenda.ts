@@ -1,10 +1,21 @@
 import type { FormatoId } from "./formacoes";
+import { pendencias, preenchido } from "./pendencias";
 import type { CenaId } from "./types";
 
 /**
  * Agenda prevista de 2027 (plano de 24/12/2026). É previsão: mês e cidade, sem dia. Data e local são confirmados
  * primeiro com quem está na lista de espera. Trocar `status` para "confirmada" só com a data fechada pelo Diego.
  */
+
+/**
+ * Data, local e investimento de uma turma (pedido do Diego em 29/12). Campo vazio ou com [FALTA] não aparece.
+ * O investimento é a única exceção à regra "nada de valores no site", e só vale para turma com data fechada.
+ */
+export interface DetalhesTurma {
+  data: string;
+  local: string;
+  investimento: string;
+}
 
 export type ItemAgenda = {
   mes: string;
@@ -14,6 +25,8 @@ export type ItemAgenda = {
   /** Cidade ou "Online". Sem cidade definida, fica "Cidade a definir". */
   local: string;
   status: "previsao" | "confirmada";
+  /** O que já está fechado da turma. Sem isso, o card mostra só o mês e a cidade. */
+  detalhes?: DetalhesTurma;
 } & ({ formacao: string; formato: FormatoId } | { mentoria: string });
 
 const itens: ItemAgenda[] = [
@@ -23,6 +36,7 @@ const itens: ItemAgenda[] = [
     nome: "Agentes de IA na Prática",
     local: "Campinas",
     status: "previsao",
+    detalhes: pendencias.turmaFevereiro,
     formacao: "agentes-de-ia-na-pratica",
     formato: "aula-aberta",
   },
@@ -127,6 +141,10 @@ export const agenda = {
     confirmada: "Confirmada",
     cta: "Quero entrar na lista",
     ctaMentoria: "Quero conversar",
+    detalhes: { data: "Data", local: "Local", investimento: "Investimento" } satisfies Record<
+      keyof DetalhesTurma,
+      string
+    >,
   },
   aviso:
     "Esta é a previsão para 2027. Data e local de cada turma são confirmados primeiro com quem está na lista de espera.",
@@ -150,3 +168,9 @@ export const agenda = {
       "Previsão de 2027 da Reset IA: turmas abertas em Campinas, oficinas de sábado em Fortaleza e mentorias online. Entre na lista de espera e saiba primeiro.",
   },
 };
+
+/** O que já foi fechado de uma turma, na ordem de exibição: data, local e investimento. Só os campos preenchidos. */
+export const detalhesDaTurma = (item: ItemAgenda) =>
+  (["data", "local", "investimento"] as const)
+    .map((campo) => ({ campo, rotulo: agenda.rotulos.detalhes[campo], valor: item.detalhes?.[campo] ?? "" }))
+    .filter((d) => preenchido(d.valor));

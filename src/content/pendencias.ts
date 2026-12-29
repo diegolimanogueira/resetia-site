@@ -11,6 +11,11 @@ export const pendencias = {
    */
   casoDestaque: { nome: FALTA, cargo: FALTA, empresa: FALTA, numero: FALTA, rotuloNumero: FALTA, texto: FALTA },
   /**
+   * Turma de fevereiro (aula aberta de Agentes de IA na Prática, em Campinas): data, local e investimento.
+   * Cada campo aparece no card da turma assim que for preenchido; os outros continuam ocultos.
+   */
+  turmaFevereiro: { data: FALTA, local: FALTA, investimento: FALTA },
+  /**
    * Bio da Élida: dois fatos concretos (empresas onde atuou, resultados ou anos de experiência). Até lá, a página
    * Sobre e a home mostram a bio atual, que está em sobre.ts.
    */

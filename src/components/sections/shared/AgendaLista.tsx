@@ -1,3 +1,4 @@
+import { DetalhesTurma } from "@/components/sections/shared/DetalhesTurma";
 import { type ItemAgenda, agenda } from "@/content/agenda";
 import { formacaoPorSlug, mensagemFormacao } from "@/content/formacoes";
 import { mensagemMentoria, mentoriaPorId } from "@/content/mentorias";
@@ -44,6 +45,7 @@ export function AgendaLista({ itens }: { itens: ItemAgenda[] }) {
                 {item.tipo} <span aria-hidden="true">·</span> <span className="md:hidden">{item.local}</span>
                 <span className="hidden md:inline">{item.status === "confirmada" ? r.confirmada : r.previsao}</span>
               </p>
+              <DetalhesTurma item={item} className="mt-2" />
             </div>
             <p className="text-fg hidden text-[15px] md:block">{item.local}</p>
             <a
