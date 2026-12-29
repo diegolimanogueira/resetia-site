@@ -59,6 +59,7 @@ export const sobre = {
       {
         nome: site.fundadores.elida.nome,
         cargo: site.fundadores.elida.cargo,
+        /** Bio atual. Faltam dois fatos concretos, que o Diego vai fornecer: ver pendencias.elida. */
         descricao:
           "Especialista em marketing e crescimento, com experiência em estratégias de geração de demanda e receita. Atua na conexão entre marketing e negócios para impulsionar o crescimento das empresas.",
         link: { label: "Ver LinkedIn", href: site.fundadores.elida.linkedin },

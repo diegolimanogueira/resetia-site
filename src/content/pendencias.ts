@@ -5,6 +5,11 @@ import { FALTA } from "./site";
  * [FALTA], o bloco que depende dele não aparece no site: ver `preenchido`. Nunca inventar o que falta.
  */
 export const pendencias = {
+  /**
+   * Bio da Élida: dois fatos concretos (empresas onde atuou, resultados ou anos de experiência). Até lá, a página
+   * Sobre e a home mostram a bio atual, que está em sobre.ts.
+   */
+  elida: { fatos: [FALTA, FALTA] },
   /** Rodapé: o CNPJ entra na linha legal quando for informado. */
   rodape: { cnpj: FALTA },
 };
