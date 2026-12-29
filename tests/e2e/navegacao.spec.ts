@@ -71,4 +71,24 @@ test.describe("navegação", () => {
     // O título do topo é o nome da formação seguido do gancho.
     await expect(page.getByRole("heading", { level: 1 })).toContainText("IA para Líderes");
   });
+
+  test("WhatsApp flutuante: ícone redondo depois da primeira rolagem, fora do caminho dos outros botões", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const flutuante = page.locator("[data-barra-mobile]");
+    // No topo, os botões do hero bastam.
+    await expect(flutuante).toBeHidden();
+    // No começo das três frentes não há botão de ação na tela: o ícone aparece, redondo e sem texto.
+    await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("#camadas")!.offsetTop));
+    await expect(flutuante).toBeVisible();
+    await expect(flutuante).toHaveAccessibleName(site.barraMobile);
+    await expect(flutuante).toHaveText("");
+    const caixa = (await flutuante.boundingBox())!;
+    expect(Math.round(caixa.width)).toBe(56);
+    expect(Math.round(caixa.height)).toBe(56);
+    // Com o botão do AI Score na tela, ele sai da frente.
+    await page.locator("a[data-cta='ai-score-home']").scrollIntoViewIfNeeded();
+    await expect(flutuante).toBeHidden();
+  });
 });

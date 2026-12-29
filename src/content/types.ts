@@ -34,7 +34,8 @@ export type IconeId =
   | "marketing"
   | "vendas"
   | "customer-success"
-  | "eventos";
+  | "eventos"
+  | "whatsapp";
 
 /**
  * Cenas da direção de arte de 2027 (public/cenas), geradas por IA: peões de vidro são pessoas, cubos verdes são
