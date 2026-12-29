@@ -34,6 +34,7 @@ export function Hero() {
             <Linhas itens={h.titulo} />
           </h1>
           <p className="text-fg-2 max-w-[560px] text-[clamp(18px,1.6vw,21px)] leading-[1.6]">{h.lead}</p>
+          <p className="text-fg-2 mt-4 max-w-[560px] text-[15px] leading-[1.6]">{h.apoio}</p>
           <div className="mt-[35px] flex flex-wrap gap-3">
             <Botao href={h.ctaPrimario.href} origem="ai-score-hero">
               {h.ctaPrimario.label}

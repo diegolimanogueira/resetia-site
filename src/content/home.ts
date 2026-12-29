@@ -17,6 +17,9 @@ export const home = {
     eyebrow: site.assinatura,
     titulo: ["Lidere *pessoas*", "*e agentes de IA.*"],
     lead: "A Reset IA ensina líderes e equipes a trabalhar com IA e desenvolve agentes de IA para Marketing, Vendas e Customer Success. Especialista em Claude para negócios.",
+    /** A Reset é especialista em Claude, mas o método vale para a ferramenta que a empresa já usa. */
+    apoio:
+      "Trabalhamos principalmente com o Claude, e o método se aplica à ferramenta que a sua empresa já usa, como ChatGPT ou Gemini.",
     /** O AI Score é a porta de entrada (pedido do Diego em 29/12): botão principal, com a nota logo abaixo. */
     ctaPrimario: { label: site.ctaAiScore, href: "/ai-score/" } satisfies Link,
     notaCta: "Gratuito · 5 minutos · Resultado imediato",
