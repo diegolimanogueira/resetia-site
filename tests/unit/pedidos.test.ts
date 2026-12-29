@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { contato } from "@/content/contato";
-import { formacoes, mensagemFormacao } from "@/content/formacoes";
-import { lerPedido, linkPedido, mensagemComDados, mensagemPedido, pedidoDaOferta } from "@/lib/pedidos";
+import { formacoes, formatos } from "@/content/formacoes";
+import { mensagemFormacao } from "@/content/formacoes-mensagens";
+import {
+  type CatalogoPedido,
+  lerPedido,
+  linkPedido,
+  mensagemComDados,
+  mensagemPedido,
+  pedidoDaOferta,
+} from "@/lib/pedidos";
 import { waUrl } from "@/lib/whatsapp";
 
 const lideres = formacoes.lista.find((f) => f.slug === "ia-para-lideres")!;
+const catalogo: CatalogoPedido = {
+  formacoes: formacoes.lista.map(({ slug, nome }) => ({ slug, nome })),
+  formatos: Object.fromEntries(Object.entries(formatos).map(([id, f]) => [id, f.nome])),
+};
 
 describe("pedidos do site (formulário de contato)", () => {
   it("o link do botão volta inteiro na leitura do endereço", () => {
@@ -16,7 +28,7 @@ describe("pedidos do site (formulário de contato)", () => {
     expect(link).toBe(
       "/contato/?tipo=vaga&formacao=ia-para-lideres&formato=turma-aberta&de=lista-ia-para-lideres-topo",
     );
-    expect(lerPedido(link.split("?")[1])).toEqual({
+    expect(lerPedido(link.split("?")[1], catalogo)).toEqual({
       tipo: "vaga",
       formacao: "ia-para-lideres",
       formato: "turma-aberta",
@@ -26,8 +38,8 @@ describe("pedidos do site (formulário de contato)", () => {
   });
 
   it("sem tipo é lista de espera, e o que o site não conhece fica de fora", () => {
-    expect(lerPedido("")).toEqual({ tipo: "lista", formacao: undefined, formato: undefined, de: undefined });
-    expect(lerPedido("?tipo=outro&formacao=nao-existe&formato=presencial&de=<script>")).toEqual({
+    expect(lerPedido("", catalogo)).toEqual({ tipo: "lista", formacao: undefined, formato: undefined, de: undefined });
+    expect(lerPedido("?tipo=outro&formacao=nao-existe&formato=toString&de=<script>", catalogo)).toEqual({
       tipo: "lista",
       formacao: undefined,
       formato: undefined,
@@ -48,11 +60,11 @@ describe("pedidos do site (formulário de contato)", () => {
   });
 
   it("a mensagem do WhatsApp é a da formação escolhida ou a geral do tipo", () => {
-    expect(mensagemPedido("lista", lideres.slug, "oficina")).toBe(mensagemFormacao(lideres, "oficina"));
-    expect(mensagemPedido("empresa", lideres.slug, "oficina")).toBe(mensagemFormacao(lideres, "in-company"));
-    expect(mensagemPedido("lista")).toBe(formacoes.cta.mensagem);
-    expect(mensagemPedido("vaga")).toBe(formacoes.cta.mensagem);
-    expect(mensagemPedido("empresa")).toBe(formacoes.cta.mensagemEmpresa);
+    expect(mensagemPedido("lista", lideres, "oficina")).toBe(mensagemFormacao(lideres, "oficina"));
+    expect(mensagemPedido("empresa", lideres, "oficina")).toBe(mensagemFormacao(lideres, "in-company"));
+    expect(mensagemPedido("lista")).toBe(contato.mensagens.lista);
+    expect(mensagemPedido("vaga")).toBe(contato.mensagens.lista);
+    expect(mensagemPedido("empresa")).toBe(contato.mensagens.empresa);
   });
 
   it("sem resposta do banco, a mensagem leva os dados preenchidos, um por linha", () => {

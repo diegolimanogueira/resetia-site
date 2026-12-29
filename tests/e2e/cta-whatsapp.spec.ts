@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { depoimentos } from "@/content/depoimentos";
-import { type FormatoId, formacoes, formatos, mensagemFormacao, produto } from "@/content/formacoes";
+import { type FormatoId, formacoes, formatos, produto } from "@/content/formacoes";
+import { mensagemFormacao } from "@/content/formacoes-mensagens";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentorias } from "@/content/mentorias";
 import { site } from "@/content/site";

@@ -3,21 +3,19 @@
 import { useEffect, useState } from "react";
 import { BotaoAcao } from "@/components/ui/botao";
 import { admin } from "@/content/admin";
-import { formacaoPorSlug, formatos } from "@/content/formacoes";
 import { eAdmin, lerSessao, listarPedidos, sessao, type PedidoLinha } from "@/lib/supabase-admin";
 
 const t = admin.pedidos;
 
 const quando = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
-const formacao = (slug: string) => formacaoPorSlug(slug)?.nome ?? t.naoSei;
-const formato = (id: string | null) => (id && id in formatos ? formatos[id as keyof typeof formatos].nome : null);
 
 /**
  * Lista simples dos pedidos do formulário de /contato/ (vaga, lista de espera e proposta), dos mais recentes para
- * os mais antigos. Só leitura: o atendimento segue pelo e-mail ou pelo WhatsApp de cada linha.
+ * os mais antigos. Só leitura: o atendimento segue pelo e-mail ou pelo WhatsApp de cada linha. `nomes` traz o nome
+ * de cada formação e de cada formato, pelo slug.
  */
-export function Pedidos({ email }: { email: string }) {
+export function Pedidos({ email, nomes }: { email: string; nomes: Record<string, string> }) {
   const [dados, setDados] = useState<PedidoLinha[] | null>(null);
   const [falha, setFalha] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
@@ -96,7 +94,9 @@ export function Pedidos({ email }: { email: string }) {
                     <td className="px-4 py-3">
                       <span className="font-semibold">{t.tipos[p.tipo]}</span>
                       <span className="text-fg-2 block text-[12px]">
-                        {[formacao(p.interesse), formato(p.formato)].filter(Boolean).join(" · ")}
+                        {[nomes[p.interesse] ?? t.naoSei, p.formato ? nomes[p.formato] : null]
+                          .filter(Boolean)
+                          .join(" · ")}
                       </span>
                     </td>
                     <td className="px-4 py-3">

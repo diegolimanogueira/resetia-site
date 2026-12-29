@@ -11,10 +11,10 @@ import {
   formacoes,
   formacoesComPagina,
   formatos,
-  mensagemFormacao,
   perguntasDaFormacao,
   produto,
 } from "@/content/formacoes";
+import { mensagemFormacao } from "@/content/formacoes-mensagens";
 import { depoimentos } from "@/content/depoimentos";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias";

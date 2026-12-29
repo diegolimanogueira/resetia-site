@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { contato } from "@/content/contato";
-import { formacaoPorSlug, formatos, mensagemFormacao } from "@/content/formacoes";
+import { formacaoPorSlug, formatos } from "@/content/formacoes";
+import { mensagemFormacao } from "@/content/formacoes-mensagens";
 import { linkPedido, mensagemComDados } from "@/lib/pedidos";
 import { waUrl } from "@/lib/whatsapp";
 
@@ -95,7 +96,7 @@ test.describe("formulário de contato: vaga, lista de espera e proposta", () => 
     await expect(whatsapp).toHaveText(new RegExp(c.recebido.botao));
     await expect(whatsapp).toHaveAttribute(
       "href",
-      waUrl(`${mensagemFormacao(lideres, "turma-aberta")} ${c.mensagemEnviado}`),
+      waUrl(`${mensagemFormacao(lideres, "turma-aberta")} ${c.mensagens.enviado}`),
     );
 
     expect(enviados).toHaveLength(1);
@@ -132,7 +133,7 @@ test.describe("formulário de contato: vaga, lista de espera e proposta", () => 
     const { nome, empresa, cargo, cidade } = DADOS;
     expect(href).toBe(
       waUrl(
-        mensagemComDados("Olá! Quero levar uma formação da Reset IA para a minha empresa.", {
+        mensagemComDados(c.mensagens.empresa, {
           nome,
           empresa,
           cargo,

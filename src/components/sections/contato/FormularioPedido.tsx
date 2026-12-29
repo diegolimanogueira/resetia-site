@@ -7,11 +7,10 @@ import { Campo, Marcador, classesEntrada } from "@/components/ui/campo";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { LinkSeta } from "@/components/ui/link-seta";
 import { contato as c } from "@/content/contato";
-import { formacoes, formatos } from "@/content/formacoes";
 import { emailValido, normalizarWhatsapp } from "@/lib/ai-score/contato";
 import { track } from "@/lib/analytics";
 import { enviarPedido } from "@/lib/pedido-envio";
-import { lerPedido, mensagemComDados, mensagemPedido } from "@/lib/pedidos";
+import { type CatalogoPedido, lerPedido, mensagemComDados, mensagemPedido } from "@/lib/pedidos";
 import { reenviarPendentes } from "@/lib/supabase";
 import { waUrl } from "@/lib/whatsapp";
 
@@ -27,13 +26,14 @@ const lerBusca = () => window.location.search;
 
 /**
  * Formulário de /contato/: sete campos, a autorização e o envio. O tipo do pedido, a formação e o formato vêm do
- * endereço (o botão clicado já os informa); no HTML estático a página nasce como lista de espera.
+ * endereço (o botão clicado já os informa); no HTML estático a página nasce como lista de espera. As formações e
+ * os formatos chegam da página só com slug e nome.
  * Depois do envio mostra a confirmação, com o WhatsApp como passo opcional. Se o banco não respondeu, o WhatsApp
  * vira o caminho do pedido, com os dados na mensagem.
  */
-export function FormularioPedido() {
+export function FormularioPedido({ catalogo }: { catalogo: CatalogoPedido }) {
   const busca = useSyncExternalStore(semAssinatura, lerBusca, () => "");
-  const pedido = useMemo(() => lerPedido(busca), [busca]);
+  const pedido = useMemo(() => lerPedido(busca, catalogo), [busca, catalogo]);
   const t = c.tipos[pedido.tipo];
 
   const [campos, setCampos] = useState(vazio);
@@ -58,7 +58,7 @@ export function FormularioPedido() {
     onChange: (e: { target: { value: string } }) => setCampos((atual) => ({ ...atual, [id]: e.target.value })),
   });
 
-  const formacao = interesse && interesse !== NAO_SEI ? interesse : undefined;
+  const formacao = catalogo.formacoes.find((f) => f.slug === interesse);
   const mensagem = mensagemPedido(pedido.tipo, formacao, pedido.formato);
 
   async function enviar(e: FormEvent) {
@@ -104,7 +104,7 @@ export function FormularioPedido() {
         {pedido.formato ? (
           <p className="border-verde mt-8 border-l-2 pl-4 text-[15px] leading-[1.6]">
             <span className="text-fg-2">{c.formato}: </span>
-            <span className="font-semibold">{formatos[pedido.formato].nome}</span>
+            <span className="font-semibold">{catalogo.formatos[pedido.formato]}</span>
           </p>
         ) : null}
       </div>
@@ -124,7 +124,7 @@ export function FormularioPedido() {
               <p className="text-fg-2 mt-3 mb-7 text-[15px] leading-[1.6]">{c.recebido.apoio}</p>
               <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
                 <Botao
-                  href={waUrl(`${mensagem} ${c.mensagemEnviado}`)}
+                  href={waUrl(`${mensagem} ${c.mensagens.enviado}`)}
                   origem="contato-whatsapp"
                   variante="secundario"
                   tamanho="sm"
@@ -160,7 +160,7 @@ export function FormularioPedido() {
           onSubmit={enviar}
           className="border-line bg-painel grid content-start gap-5 self-start border p-[24px] md:p-[36px]"
         >
-          <Campo {...campo("nome")} autoComplete="name" required maxLength={120} />
+          <Campo {...campo("nome")} type="text" autoComplete="name" required maxLength={120} />
           <Campo {...campo("email")} type="email" inputMode="email" autoComplete="email" required maxLength={200} />
           <Campo
             {...campo("whatsapp")}
@@ -171,10 +171,10 @@ export function FormularioPedido() {
             maxLength={20}
           />
           <div className="grid gap-5 sm:grid-cols-2">
-            <Campo {...campo("empresa")} autoComplete="organization" required maxLength={160} />
-            <Campo {...campo("cargo")} autoComplete="organization-title" required maxLength={120} />
+            <Campo {...campo("empresa")} type="text" autoComplete="organization" required maxLength={160} />
+            <Campo {...campo("cargo")} type="text" autoComplete="organization-title" required maxLength={120} />
           </div>
-          <Campo {...campo("cidade")} autoComplete="address-level2" required maxLength={120} />
+          <Campo {...campo("cidade")} type="text" autoComplete="address-level2" required maxLength={120} />
           <div>
             <label htmlFor="pedido-interesse" className="mb-2 block text-[14px] font-semibold">
               {c.campos.interesse}
@@ -189,7 +189,7 @@ export function FormularioPedido() {
               className={classesEntrada}
             >
               <option value="">{c.campos.interesseVazio}</option>
-              {formacoes.lista.map((f) => (
+              {catalogo.formacoes.map((f) => (
                 <option key={f.slug} value={f.slug}>
                   {f.nome}
                 </option>

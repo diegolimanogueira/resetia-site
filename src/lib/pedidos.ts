@@ -1,12 +1,6 @@
 import { contato, type TipoPedido } from "@/content/contato";
-import {
-  type Formacao,
-  type FormatoId,
-  formacaoPorSlug,
-  formacoes,
-  formatos,
-  mensagemFormacao,
-} from "@/content/formacoes";
+import type { Formacao, FormatoId } from "@/content/formacoes";
+import { mensagemFormacao } from "@/content/formacoes-mensagens";
 import { waUrl } from "@/lib/whatsapp";
 
 type OpcoesPedido = { formacao?: string; formato?: FormatoId; de?: string };
@@ -25,8 +19,18 @@ export function linkPedido(tipo: TipoPedido, { formacao, formato, de }: OpcoesPe
 
 const TIPOS: readonly TipoPedido[] = ["vaga", "lista", "empresa"];
 
+/**
+ * As formações e os formatos que o formulário conhece: só slug e nome. A página monta no servidor, para o
+ * navegador não receber o conteúdo inteiro das formações.
+ */
+export interface CatalogoPedido {
+  formacoes: readonly { slug: string; nome: string }[];
+  /** Nome de cada formato, pelo id. */
+  formatos: Readonly<Partial<Record<FormatoId, string>>>;
+}
+
 /** O pedido que veio no endereço de /contato/. Só aceita o que o site conhece; sem tipo, é a lista de espera. */
-export function lerPedido(busca: string): { tipo: TipoPedido } & OpcoesPedido {
+export function lerPedido(busca: string, catalogo: CatalogoPedido): { tipo: TipoPedido } & OpcoesPedido {
   const q = new URLSearchParams(busca);
   const tipo = q.get("tipo") as TipoPedido;
   const formacao = q.get("formacao") ?? "";
@@ -34,8 +38,8 @@ export function lerPedido(busca: string): { tipo: TipoPedido } & OpcoesPedido {
   const de = q.get("de") ?? "";
   return {
     tipo: TIPOS.includes(tipo) ? tipo : "lista",
-    formacao: formacaoPorSlug(formacao) ? formacao : undefined,
-    formato: formato in formatos ? (formato as FormatoId) : undefined,
+    formacao: catalogo.formacoes.some((f) => f.slug === formacao) ? formacao : undefined,
+    formato: Object.hasOwn(catalogo.formatos, formato) ? (formato as FormatoId) : undefined,
     de: /^[a-z0-9-]{1,80}$/.test(de) ? de : undefined,
   };
 }
@@ -52,10 +56,9 @@ export function pedidoDaOferta(f: Pick<Formacao, "nome" | "slug">, formato: Form
 }
 
 /** Mensagem de WhatsApp de um pedido: a da formação escolhida ou, sem formação, a geral do tipo. */
-export function mensagemPedido(tipo: TipoPedido, formacao?: string, formato?: FormatoId) {
-  const f = formacao ? formacaoPorSlug(formacao) : undefined;
-  if (f) return mensagemFormacao(f, tipo === "empresa" ? "in-company" : formato);
-  return tipo === "empresa" ? formacoes.cta.mensagemEmpresa : formacoes.cta.mensagem;
+export function mensagemPedido(tipo: TipoPedido, formacao?: Pick<Formacao, "nome">, formato?: FormatoId) {
+  if (formacao) return mensagemFormacao(formacao, tipo === "empresa" ? "in-company" : formato);
+  return tipo === "empresa" ? contato.mensagens.empresa : contato.mensagens.lista;
 }
 
 /** A mesma mensagem com os dados do formulário, para quando o banco não respondeu. */

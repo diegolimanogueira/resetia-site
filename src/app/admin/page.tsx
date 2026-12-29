@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Admin } from "@/components/admin/Admin";
 import { admin } from "@/content/admin";
+import { formacoes, formatos } from "@/content/formacoes";
 import { solucoes } from "@/content/solucoes";
 
 export const metadata: Metadata = {
@@ -14,9 +15,14 @@ export const metadata: Metadata = {
  */
 export default function PaginaAdmin() {
   const nomesSolucoes = Object.fromEntries(solucoes.lista.map((s) => [s.slug, s.nome]));
+  // Nomes das formações e dos formatos, para a lista de pedidos: só o nome, sem o conteúdo das formações.
+  const nomesPedidos = {
+    ...Object.fromEntries(formacoes.lista.map((f) => [f.slug, f.nome])),
+    ...Object.fromEntries(Object.entries(formatos).map(([id, f]) => [id, f.nome])),
+  };
   return (
     <main data-tom="carvao" className="text-fg bg-(--bg)">
-      <Admin nomesSolucoes={nomesSolucoes} />
+      <Admin nomesSolucoes={nomesSolucoes} nomesPedidos={nomesPedidos} />
     </main>
   );
 }

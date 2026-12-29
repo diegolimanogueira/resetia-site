@@ -75,6 +75,13 @@ export const contato = {
     botao: "Enviar pelo WhatsApp",
     tentar: "Tentar de novo",
   },
-  /** Vai no fim da mensagem do WhatsApp de quem já enviou o formulário. */
-  mensagemEnviado: "Acabei de enviar o pedido pelo formulário do site.",
+  /**
+   * Mensagens de WhatsApp de quem não escolheu uma formação (com formação, vale a mensagem dela) e o fim da
+   * mensagem de quem já enviou o formulário.
+   */
+  mensagens: {
+    lista: "Olá! Quero entrar na lista de espera das formações de 2027 da Reset IA.",
+    empresa: "Olá! Quero levar uma formação da Reset IA para a minha empresa.",
+    enviado: "Acabei de enviar o pedido pelo formulário do site.",
+  },
 };
