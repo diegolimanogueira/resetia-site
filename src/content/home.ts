@@ -6,7 +6,7 @@ import type { AreaId, CenaId, Link } from "./types";
  * e deixa a IA rodando, com resultado medido. Bandeira do ano: liderar pessoas e agentes de IA.
  * Títulos em linhas; *trecho* = destaque verde.
  *
- * Home enxuta (pedido do Diego em 24/12: "nada de site gigante"): nove blocos, contando a dobra pequena das entregas. Mentorias, agenda, formatos e
+ * Home enxuta (pedido do Diego em 24/12: "nada de site gigante"): dez blocos, contando a dobra pequena das entregas e os depoimentos (29/12). Mentorias, agenda, formatos e
  * perguntas ficam nas páginas próprias; a palestra em Para empresas e o produto digital em Formações.
  *
  * A Reset não é só formação: também desenvolve agentes para Marketing, Vendas e Customer Success. Isso aparece

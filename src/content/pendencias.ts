@@ -6,6 +6,11 @@ import { FALTA } from "./site";
  */
 export const pendencias = {
   /**
+   * Depoimentos da home: um caso em destaque, com nome, cargo, empresa e um número (com o rótulo que diz o que
+   * ele mede). Só entra com a autorização de quem fala e da empresa. Enquanto faltar, o espaço não aparece.
+   */
+  casoDestaque: { nome: FALTA, cargo: FALTA, empresa: FALTA, numero: FALTA, rotuloNumero: FALTA, texto: FALTA },
+  /**
    * Bio da Élida: dois fatos concretos (empresas onde atuou, resultados ou anos de experiência). Até lá, a página
    * Sobre e a home mostram a bio atual, que está em sobre.ts.
    */

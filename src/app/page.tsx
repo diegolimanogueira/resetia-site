@@ -8,6 +8,7 @@ import { QuemConduz } from "@/components/sections/home/QuemConduz";
 import { SimuladorHome } from "@/components/sections/home/SimuladorHome";
 import { Scan } from "@/components/sections/home/Scan";
 import { Camadas } from "@/components/sections/shared/Camadas";
+import { Depoimentos } from "@/components/sections/shared/Depoimentos";
 import { seo } from "@/content/site";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 /**
  * Home enxuta, institucional (pedido do Diego em 24/12: "nada de site gigante"): a bandeira do ano → os
  * clientes → o que a Reset faz (três camadas) → o simulador para a pessoa mexer → o que já está em produção →
- * as formações → quem está por trás → o diagnóstico (RESET AI Score) → a lista de espera. O resto mora nas
+ * o que dizem os participantes → as formações → quem está por trás → o diagnóstico (RESET AI Score) → a lista de espera. O resto mora nas
  * páginas próprias.
  */
 export default function Home() {
@@ -30,6 +31,7 @@ export default function Home() {
       <Camadas />
       <SimuladorHome />
       <Entregas />
+      <Depoimentos tom="carvao" destaque />
       <Formacoes />
       <QuemConduz />
       <Scan />

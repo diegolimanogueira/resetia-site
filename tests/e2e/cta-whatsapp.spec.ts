@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { depoimentos } from "@/content/depoimentos";
 import { type FormatoId, formacoes, formatos, mensagemFormacao, produto } from "@/content/formacoes";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentorias } from "@/content/mentorias";
@@ -82,8 +83,12 @@ test.describe("CTAs de WhatsApp", () => {
       "href",
       waUrl(formacoes.cta.mensagemEmpresa),
     );
-    // Nove blocos, contando a dobra pequena das entregas: nada de página gigante. O resto mora nas páginas próprias.
-    await expect(page.locator("main > section")).toHaveCount(9);
+    // Dez blocos, contando a dobra pequena das entregas e os depoimentos. O resto mora nas páginas próprias.
+    await expect(page.locator("main > section")).toHaveCount(10);
+    // Depoimentos logo depois das entregas, com a nota. O caso em destaque só aparece quando for preenchido.
+    await expect(page.locator("#entregas + #depoimentos blockquote")).toHaveCount(depoimentos.length);
+    await expect(page.locator("#depoimentos")).toContainText(formacoes.detalhe.depoimentos.nota);
+    await expect(page.locator("[data-caso-destaque]")).toHaveCount(0);
     await expect(page.locator("main")).not.toContainText("R$");
     // RESET AI Score: o caminho de quem ainda não sabe por onde começar, com o especialista como segundo passo.
     const aiScore = page.locator("a[data-cta='ai-score-home']");
