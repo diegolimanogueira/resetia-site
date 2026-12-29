@@ -68,7 +68,7 @@ export const home = {
    * pelo Diego em 18/11); cada item abre o catálogo já filtrado.
    */
   agentes: {
-    kicker: "Também desenvolvemos",
+    kicker: "A Reset desenvolve",
     titulo: "Agentes de IA para Marketing, Vendas e Customer Success.",
     itens: [
       {
