@@ -20,6 +20,7 @@ export const site = {
       "Olá! Conheci a Reset pelo site e gostaria de conversar com um especialista sobre a Análise Estratégica RESET para a minha empresa.",
   },
   email: "contato@resetia.com.br",
+  instagram: "https://www.instagram.com/odiegonog/",
   // [FALTA] confirmar os dois perfis do LinkedIn (vieram do estudo de conteúdo RESET 360).
   fundadores: {
     elida: { nome: "Élida Almeida", cargo: "Co-founder", linkedin: "https://www.linkedin.com/in/elidaalmeida/" },
@@ -92,10 +93,13 @@ export const footer = {
     titulo: "Fale com a Reset",
     whatsapp: "WhatsApp",
     redes: [
+      { label: "Instagram @odiegonog", href: site.instagram },
       { label: "Élida no LinkedIn", href: site.fundadores.elida.linkedin },
       { label: "Diego no LinkedIn", href: site.fundadores.diego.linkedin },
     ] satisfies Link[],
   },
+  /** Rótulo do CNPJ na linha legal. O número fica em pendencias.ts e só aparece quando for informado. */
+  cnpj: "CNPJ",
   legal: `© ${site.ano} Reset IA. ${site.cidades}.`,
   aviso: "Conteúdo institucional. Resultados dependem do contexto e da implantação.",
   privacidade: { label: "Política de privacidade", href: "/privacidade" } satisfies Link,

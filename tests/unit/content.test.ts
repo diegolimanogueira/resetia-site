@@ -18,6 +18,7 @@ import {
 import { depoimentos } from "@/content/depoimentos";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias";
+import { pendencias, preenchido } from "@/content/pendencias";
 import { privacidade } from "@/content/privacidade";
 import { areas as areasPrompt, criador, formatos as formatosPrompt, regras, tons } from "@/content/prompt";
 import { achados, blocos, cenarios, simulador } from "@/content/simulador";
@@ -203,6 +204,15 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       "/brand/elida",
     ]);
     expect(footer.legal).not.toMatch(/CNPJ/);
+    // Rodapé: Instagram e e-mail entram; o CNPJ fica oculto até o Diego informar o número.
+    expect(footer.contato.redes[0]).toEqual({
+      label: "Instagram @odiegonog",
+      href: "https://www.instagram.com/odiegonog/",
+    });
+    expect(site.email).toBe("contato@resetia.com.br");
+    expect(preenchido(pendencias.rodape.cnpj)).toBe(false);
+    expect(preenchido("12.345.678/0001-00")).toBe(true);
+    expect(preenchido("Campinas", "")).toBe(false);
   });
 
   it("títulos e descrições cabem nos limites de SEO, inclusive nas cinco soluções", () => {
