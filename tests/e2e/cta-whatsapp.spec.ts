@@ -3,7 +3,7 @@ import { type FormatoId, formacoes, formatos, mensagemFormacao, produto } from "
 import { mensagemMentoria, mentorias } from "@/content/mentorias";
 import { site } from "@/content/site";
 import { palestra, solucaoPorSlug, solucoes } from "@/content/solucoes";
-import { mensagemSimulacao, simulacaoInicial } from "@/lib/simulador";
+import { bancadaInicial, mensagemFluxo } from "@/lib/simulador";
 import { testeSpotliteUrl } from "@/lib/teste-spotlite";
 import { waDiagnostico, waGeral, waUrl } from "@/lib/whatsapp";
 import { rotas } from "./rotas";
@@ -13,7 +13,7 @@ import { rotas } from "./rotas";
  * - lista-<formação>[-<formato>][-<sufixo>]: lista de espera daquela formação, naquele formato;
  * - mentoria-<id>[-<sufixo>]: conversa sobre aquela mentoria, com as cinco perguntas; mentorias-*: a geral;
  * - espera-*: lista de espera geral; empresa-*: proposta para a empresa; palestra-*, produto-*: o próprio pedido;
- * - simulador-*: a simulação escrita, com os números da tela.
+ * - simulador-*: o fluxo montado no laboratório; na página dele, com a conta de tempo (na home, sem).
  */
 function esperadoPara(origem: string) {
   if (origem.startsWith("diagnostico")) return waDiagnostico();
@@ -34,8 +34,8 @@ function esperadoPara(origem: string) {
   if (origem.startsWith("empresa-")) return waUrl(formacoes.cta.mensagemEmpresa);
   if (origem.startsWith("palestra-")) return waUrl(palestra.mensagem);
   if (origem.startsWith("produto-")) return waUrl(produto.mensagem);
-  // O simulador abre preenchido com o primeiro modelo: é essa a mensagem antes de alguém mexer.
-  if (origem.startsWith("simulador-")) return waUrl(mensagemSimulacao(simulacaoInicial()));
+  // A bancada abre com o fluxo modelo do primeiro processo: é essa a mensagem antes de alguém mexer.
+  if (origem.startsWith("simulador-")) return waUrl(mensagemFluxo(bancadaInicial(), origem !== "simulador-home"));
   const s = solucoes.lista.find((x) => new RegExp(`^solucao-${x.slug}(-final)?$`).test(origem));
   return s ? waUrl(s.cta.mensagem) : waGeral();
 }

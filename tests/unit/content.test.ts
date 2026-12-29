@@ -19,7 +19,8 @@ import { depoimentos } from "@/content/depoimentos";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias";
 import { privacidade } from "@/content/privacidade";
-import { modelos, simulador } from "@/content/simulador";
+import { areas as areasPrompt, criador, formatos as formatosPrompt, regras, tons } from "@/content/prompt";
+import { achados, blocos, cenarios, simulador } from "@/content/simulador";
 import { FALTA, footer, movidas, nav, navDiagnostico, rotaAtiva, seo, site } from "@/content/site";
 import { sobre } from "@/content/sobre";
 import { ctaPadrao, palestra, perguntas, seoSolucao, solucaoPorSlug, solucoes } from "@/content/solucoes";
@@ -529,22 +530,58 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(home.avisoImagens).toMatch(/geradas por IA/);
   });
 
-  it("simulador: seis modelos de processo, cada um com o antes e o depois, e uma pessoa sempre no processo", () => {
-    expect(modelos.map((m) => m.id)).toEqual(["relatorio", "pedidos", "documentos", "propostas", "reunioes", "outro"]);
-    for (const m of modelos) {
-      expect(m.hoje, m.id).toHaveLength(4);
-      expect(m.comAgente, m.id).toHaveLength(4);
-      expect(
-        m.comAgente.some((p) => p.quem === "pessoa"),
-        m.id,
-      ).toBe(true);
-      expect(
-        m.comAgente.some((p) => p.quem === "agente"),
-        m.id,
-      ).toBe(true);
-      expect(m.vezes * m.minutos, m.id).toBeGreaterThan(0);
+  it("laboratório: blocos dos quatro tipos, processos com dois casos e nenhuma promessa nem valor", () => {
+    expect(new Set(blocos.map((b) => b.id)).size).toBe(blocos.length);
+    for (const tipo of ["gatilho", "agente", "pessoa", "acao"] as const)
+      expect(blocos.filter((b) => b.tipo === tipo).length, tipo).toBeGreaterThanOrEqual(2);
+    for (const b of blocos) {
+      expect(b.minutos > 0, b.id).toBe(b.tipo !== "gatilho");
+      for (const texto of [b.nome, b.faz, b.saida, b.prompt]) expect(texto.length, b.id).toBeGreaterThan(8);
     }
-    expect(simulador.resultado.aviso).toMatch(/estimativa/);
-    expect(JSON.stringify(simulador)).not.toMatch(/garant|R\$|%\s*de economia/i);
+    expect(cenarios.map((c) => c.id)).toEqual(["atendimento", "relatorio", "documentos", "contatos"]);
+    for (const c of cenarios) {
+      expect(c.vezes, c.id).toBeGreaterThan(0);
+      // Cada processo tem um caso comum e mostra uma pessoa no fluxo modelo.
+      expect(
+        c.casos.some((caso) => !caso.delicado),
+        c.id,
+      ).toBe(true);
+      expect(
+        c.fluxo.some((id) => blocos.find((b) => b.id === id)!.tipo === "pessoa"),
+        c.id,
+      ).toBe(true);
+    }
+    expect(Object.values(achados).filter((a) => a.nivel === "erro")).toHaveLength(3);
+    expect(simulador.rodar.aviso).toMatch(/inventados/);
+    expect(simulador.tempo.aviso).toMatch(/estimativa/);
+    const tudo = JSON.stringify({
+      simulador,
+      blocos,
+      cenarios,
+      achados,
+      areasPrompt,
+      criador,
+      tons,
+      formatosPrompt,
+      regras,
+    });
+    expect(tudo).not.toMatch(/garant|R\$|%\s*de economia|\d+ reais/i);
+    // Sem travessão: regra de escrita do site.
+    expect(tudo).not.toMatch(/[—–]/);
+  });
+
+  it("criador de prompt: seis áreas com duas tarefas, cada uma com papel, três passos e o material", () => {
+    expect(areasPrompt).toHaveLength(6);
+    for (const a of areasPrompt) {
+      expect(a.tarefas, a.id).toHaveLength(2);
+      for (const t of a.tarefas) {
+        expect(t.papel, t.id).toMatch(/^Você é /);
+        expect(t.passos, t.id).toHaveLength(3);
+        expect(t.material.length, t.id).toBeGreaterThan(8);
+      }
+    }
+    expect(new Set(areasPrompt.flatMap((a) => a.tarefas.map((t) => t.id))).size).toBe(12);
+    expect(regras.filter((r) => r.padrao).length).toBeGreaterThanOrEqual(2);
+    expect(criador.privacidade).toMatch(/navegador/);
   });
 });

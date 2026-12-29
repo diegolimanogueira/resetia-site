@@ -258,6 +258,11 @@
   background-size: 76px 76px;
   mask-image: linear-gradient(to right, transparent, #000 65%);
 }
+/* Fundo pontilhado da bancada do laboratório: pontos na cor do texto, como a mesa de um editor de fluxos. */
+@utility pontilhado {
+  background-image: radial-gradient(color-mix(in srgb, var(--fg) 13%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
 /*
  * Esteira de logos da faixa de clientes. Com movimento permitido, os grupos (cópias da mesma lista) ficam lado a
  * lado e cada um anda a própria largura, em laço; o mouse em cima pausa. Com movimento reduzido, só o primeiro

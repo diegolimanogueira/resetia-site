@@ -2,202 +2,566 @@ import { site } from "./site";
 import type { CenaId, CtaFinal } from "./types";
 
 /**
- * Simulador de automações (24/12/2026, pedido do Diego: "um site bem interativo, a pessoa entra e mexe").
- * A pessoa escolhe até três processos, informa quantas vezes acontecem por mês e quanto tempo levam, e vê o
- * tempo que volta para o time. Sem valores em reais: a conta é em horas, com os números de quem preenche.
+ * Laboratório de IA (28/12/2026, pedido do Diego: "algo mais inovador, construtor de fluxo, criador de prompt,
+ * simulador real e eficaz"). Substitui a calculadora de horas de 24/12. A pessoa monta um fluxo com blocos
+ * (gatilho, agente, pessoa, ação), roda um caso de exemplo passo a passo, vê o que o diagnóstico do fluxo aponta,
+ * copia o prompt do agente e faz a conta do tempo. As regras ficam em `src/lib/simulador.ts`.
  *
- * Os números iniciais de cada modelo e a parte que o agente assume são só um ponto de partida para a pessoa
- * ajustar; não são promessa nem resultado de cliente.
+ * Os casos são inventados para a demonstração e nada é enviado de verdade. Os minutos de cada bloco e as vezes por
+ * mês de cada cenário são só um ponto de partida para a pessoa ajustar: não são promessa nem resultado de cliente.
+ * Sem valores em reais: a conta é em horas.
  */
 
-export type ModeloId = "relatorio" | "pedidos" | "documentos" | "propostas" | "reunioes" | "outro";
+export type TipoBloco = "gatilho" | "agente" | "pessoa" | "acao";
 
-interface PassoComAgente {
-  quem: "agente" | "pessoa";
-  texto: string;
-}
+export type BlocoId =
+  | "whatsapp"
+  | "email"
+  | "formulario"
+  | "agenda"
+  | "arquivo"
+  | "classificar"
+  | "extrair"
+  | "consultar"
+  | "comparar"
+  | "redigir"
+  | "priorizar"
+  | "aprovar"
+  | "excecao"
+  | "responder"
+  | "registrar"
+  | "avisar";
 
-export interface ModeloProcesso {
-  id: ModeloId;
+export interface Bloco {
+  id: BlocoId;
+  tipo: TipoBloco;
   nome: string;
-  /** Como o processo costuma funcionar hoje, passo a passo. */
-  hoje: string[];
-  /** Como fica com um agente de IA: o que ele assume e o que continua com uma pessoa. */
-  comAgente: PassoComAgente[];
-  /** Ponto de partida dos campos, para a pessoa ajustar. */
-  vezes: number;
+  /** O que o bloco faz, em uma linha. */
+  faz: string;
+  /** O que aparece na simulação quando o caso não traz uma saída própria para o bloco. */
+  saida: string;
+  /** Minutos que o passo leva hoje, feito à mão. Ponto de partida, a pessoa ajusta. */
   minutos: number;
+  /** A linha que o bloco coloca no prompt do agente. */
+  prompt: string;
 }
 
-export const modelos: ModeloProcesso[] = [
+export const blocos: Bloco[] = [
   {
-    id: "relatorio",
-    nome: "Relatório de indicadores",
-    hoje: [
-      "Alguém exporta os dados de cada sistema.",
-      "Junta tudo em uma planilha e confere os números.",
-      "Monta os gráficos e escreve o resumo.",
-      "Envia para quem decide.",
-    ],
-    comAgente: [
-      { quem: "agente", texto: "Reúne os dados e monta o relatório." },
-      { quem: "agente", texto: "Aponta o que mudou desde o último." },
-      { quem: "pessoa", texto: "Confere, ajusta e aprova." },
-      { quem: "agente", texto: "Envia no dia combinado." },
-    ],
-    vezes: 4,
-    minutos: 180,
+    id: "whatsapp",
+    tipo: "gatilho",
+    nome: "Mensagem no WhatsApp",
+    faz: "Um cliente escreve para a empresa.",
+    saida: "Mensagem recebida.",
+    minutos: 0,
+    prompt: "Você entra quando um cliente escreve para a empresa no WhatsApp.",
   },
   {
-    id: "pedidos",
-    nome: "Triagem e resposta de pedidos por e-mail",
-    hoje: [
-      "Alguém lê cada mensagem que chega.",
-      "Descobre do que se trata e procura a informação.",
-      "Escreve a resposta ou encaminha para a área certa.",
-      "Registra o que foi feito.",
-    ],
-    comAgente: [
-      { quem: "agente", texto: "Lê, classifica e busca a informação." },
-      { quem: "agente", texto: "Deixa a resposta pronta ou encaminha." },
-      { quem: "pessoa", texto: "Confere o que é sensível e responde o que foge da regra." },
-      { quem: "agente", texto: "Registra o atendimento." },
-    ],
-    vezes: 300,
+    id: "email",
+    tipo: "gatilho",
+    nome: "E-mail recebido",
+    faz: "Chega um e-mail na caixa do time.",
+    saida: "E-mail recebido.",
+    minutos: 0,
+    prompt: "Você entra quando chega um e-mail na caixa do time.",
+  },
+  {
+    id: "formulario",
+    tipo: "gatilho",
+    nome: "Formulário enviado",
+    faz: "Alguém preenche o formulário do site.",
+    saida: "Formulário recebido.",
+    minutos: 0,
+    prompt: "Você entra quando alguém envia o formulário do site.",
+  },
+  {
+    id: "agenda",
+    tipo: "gatilho",
+    nome: "Dia e hora marcados",
+    faz: "O fluxo começa sozinho, na hora combinada.",
+    saida: "Chegou a hora combinada.",
+    minutos: 0,
+    prompt: "Você entra sozinho, no dia e na hora combinados.",
+  },
+  {
+    id: "arquivo",
+    tipo: "gatilho",
+    nome: "Documento novo",
+    faz: "Um arquivo entra na pasta ou no sistema.",
+    saida: "Documento recebido.",
+    minutos: 0,
+    prompt: "Você entra quando um documento novo aparece na pasta ou no sistema.",
+  },
+  {
+    id: "classificar",
+    tipo: "agente",
+    nome: "Entende o pedido",
+    faz: "Lê e diz do que se trata e se é urgente.",
+    saida: "Pedido entendido e classificado.",
+    minutos: 2,
+    prompt: "Leia o que chegou e diga, em uma linha, do que se trata e se é urgente.",
+  },
+  {
+    id: "extrair",
+    tipo: "agente",
+    nome: "Separa os dados",
+    faz: "Tira do texto os dados que importam.",
+    saida: "Dados separados.",
+    minutos: 4,
+    prompt: "Separe os dados que importam (quem, o quê, quanto e para quando) em uma lista curta.",
+  },
+  {
+    id: "consultar",
+    tipo: "agente",
+    nome: "Consulta a base",
+    faz: "Busca a informação nos documentos e sistemas da empresa.",
+    saida: "Informação encontrada na base.",
+    minutos: 6,
+    prompt: "Procure a informação na base da empresa. Use só o que encontrar lá.",
+  },
+  {
+    id: "comparar",
+    tipo: "agente",
+    nome: "Confere com a regra",
+    faz: "Compara com a regra, a meta ou o período anterior.",
+    saida: "Conferido com a regra.",
+    minutos: 6,
+    prompt: "Compare com a regra combinada e aponte cada diferença que encontrar.",
+  },
+  {
+    id: "redigir",
+    tipo: "agente",
+    nome: "Escreve o texto",
+    faz: "Deixa pronta a resposta, o resumo ou o relatório.",
+    saida: "Texto pronto.",
     minutos: 8,
+    prompt: "Escreva o texto final, curto e no tom da empresa.",
   },
   {
-    id: "documentos",
-    nome: "Conferência de notas, contratos ou cadastros",
-    hoje: [
-      "Alguém abre cada documento.",
-      "Compara os campos com o sistema ou com a regra.",
-      "Anota o que está diferente.",
-      "Devolve para correção ou libera.",
-    ],
-    comAgente: [
-      { quem: "agente", texto: "Lê os documentos e compara com a regra." },
-      { quem: "agente", texto: "Separa o que está certo do que tem diferença." },
-      { quem: "pessoa", texto: "Olha só as diferenças e decide." },
-      { quem: "agente", texto: "Registra o resultado." },
-    ],
-    vezes: 120,
-    minutos: 15,
+    id: "priorizar",
+    tipo: "agente",
+    nome: "Define a prioridade",
+    faz: "Diz o que deve ser tratado primeiro e por quê.",
+    saida: "Prioridade definida.",
+    minutos: 3,
+    prompt: "Dê a prioridade (alta, média ou baixa) e explique o motivo em uma linha.",
   },
   {
-    id: "propostas",
-    nome: "Montagem de propostas comerciais",
-    hoje: [
-      "O vendedor junta as informações do cliente.",
-      "Copia de uma proposta antiga e adapta.",
-      "Revisa texto, escopo e condições.",
-      "Envia e anota no controle.",
-    ],
-    comAgente: [
-      { quem: "agente", texto: "Monta a primeira versão com os dados do cliente." },
-      { quem: "pessoa", texto: "Ajusta o escopo e as condições." },
-      { quem: "agente", texto: "Revisa o texto e o padrão." },
-      { quem: "pessoa", texto: "Aprova e envia." },
-    ],
-    vezes: 20,
-    minutos: 90,
+    id: "aprovar",
+    tipo: "pessoa",
+    nome: "Pessoa aprova",
+    faz: "Alguém do time confere antes de sair.",
+    saida: "Uma pessoa leu e aprovou.",
+    minutos: 2,
+    prompt: "Não envie nada antes de uma pessoa do time aprovar.",
   },
   {
-    id: "reunioes",
-    nome: "Ata e encaminhamentos de reuniões",
-    hoje: [
-      "Alguém anota durante a reunião.",
-      "Passa a limpo e separa as decisões.",
-      "Manda para os participantes.",
-      "Cobra os combinados na semana seguinte.",
-    ],
-    comAgente: [
-      { quem: "agente", texto: "Transforma a reunião em ata e lista de combinados." },
-      { quem: "pessoa", texto: "Confere as decisões." },
-      { quem: "agente", texto: "Envia para os participantes." },
-      { quem: "agente", texto: "Lembra cada responsável do prazo." },
-    ],
-    vezes: 30,
-    minutos: 25,
+    id: "excecao",
+    tipo: "pessoa",
+    nome: "Pessoa trata a exceção",
+    faz: "O que foge da regra vai para alguém decidir.",
+    saida: "Nada fugiu da regra: o caso seguiu direto.",
+    minutos: 5,
+    prompt: "Se o caso fugir da regra ou for delicado, pare e passe para uma pessoa, com um resumo do que viu.",
   },
   {
-    id: "outro",
-    nome: "Outro processo",
-    hoje: [
-      "Alguém recebe o pedido ou a informação.",
-      "Busca os dados onde eles estão.",
-      "Faz o trabalho à mão.",
-      "Entrega e registra.",
-    ],
-    comAgente: [
-      { quem: "agente", texto: "Recebe o pedido e busca os dados." },
-      { quem: "agente", texto: "Faz a parte repetitiva." },
-      { quem: "pessoa", texto: "Confere e decide o que foge da regra." },
-      { quem: "agente", texto: "Entrega e registra." },
-    ],
-    vezes: 50,
-    minutos: 20,
+    id: "responder",
+    tipo: "acao",
+    nome: "Responde ou entrega",
+    faz: "Manda a resposta ou o relatório para quem pediu.",
+    saida: "Enviado para quem pediu.",
+    minutos: 3,
+    prompt: "Entregue o texto final pronto para envio.",
+  },
+  {
+    id: "registrar",
+    tipo: "acao",
+    nome: "Registra no sistema",
+    faz: "Anota no CRM, na planilha ou no sistema.",
+    saida: "Registrado no sistema.",
+    minutos: 3,
+    prompt: "Entregue também um resumo de uma linha, para o registro no sistema.",
+  },
+  {
+    id: "avisar",
+    tipo: "acao",
+    nome: "Avisa o time",
+    faz: "Manda um aviso para o responsável.",
+    saida: "Time avisado.",
+    minutos: 2,
+    prompt: "Diga quem do time precisa ser avisado e por quê.",
   },
 ];
 
+export type CenarioId = "atendimento" | "relatorio" | "documentos" | "contatos";
+
+export interface Caso {
+  id: string;
+  nome: string;
+  /** O que chega no gatilho. */
+  entrada: string;
+  /** Caso que não deve sair sem uma pessoa olhar. */
+  delicado: boolean;
+  /** O que cada bloco produz neste caso. O que faltar usa a saída padrão do bloco. */
+  saidas: Partial<Record<BlocoId, string>>;
+}
+
+export interface Cenario {
+  id: CenarioId;
+  nome: string;
+  resumo: string;
+  /** Completa "Você é o agente de IA que ..." no prompt. */
+  papel: string;
+  fluxo: BlocoId[];
+  /** Vezes por mês, como ponto de partida. */
+  vezes: number;
+  casos: Caso[];
+}
+
+export const cenarios: Cenario[] = [
+  {
+    id: "atendimento",
+    nome: "Pedido pelo WhatsApp",
+    resumo: "O cliente pergunta e o agente responde com as informações da empresa.",
+    papel: "atende os pedidos que chegam pelo WhatsApp",
+    fluxo: ["whatsapp", "classificar", "consultar", "redigir", "aprovar", "responder", "registrar"],
+    vezes: 300,
+    casos: [
+      {
+        id: "orcamento",
+        nome: "Pedido de orçamento",
+        entrada: "Oi! Vocês entregam para empresas? Preciso de 40 kits de café da manhã para sexta.",
+        delicado: false,
+        saidas: {
+          classificar: "Pedido de orçamento. Urgente: a entrega é nesta sexta.",
+          extrair: "40 kits de café da manhã, entrega na sexta, cliente empresa.",
+          consultar: "Achou na base: kit para empresas, pedido mínimo de 20 e dois dias de antecedência.",
+          comparar: "Dentro da regra: quantidade acima do mínimo e prazo possível.",
+          priorizar: "Prioridade alta: pedido grande e com data.",
+          redigir:
+            "Olá! Entregamos sim. Para 40 kits na sexta, preciso fechar o pedido até quarta. Posso mandar as opções de kit?",
+          responder: "Resposta enviada pelo WhatsApp.",
+          registrar: "Conversa e pedido anotados no CRM.",
+          avisar: "Vendas avisada do pedido novo.",
+        },
+      },
+      {
+        id: "reclamacao",
+        nome: "Reclamação",
+        entrada: "Meu pedido chegou errado pela segunda vez. Quero cancelar tudo.",
+        delicado: true,
+        saidas: {
+          classificar: "Reclamação com pedido de cancelamento. Caso delicado: precisa de uma pessoa.",
+          extrair: "Segundo erro seguido no pedido. O cliente pede o cancelamento.",
+          consultar: "Achou na base: o histórico do cliente e a regra de cancelamento.",
+          comparar: "Segundo erro seguido: pela regra, o caso sobe para o responsável.",
+          priorizar: "Prioridade alta: risco de perder o cliente.",
+          redigir: "Rascunho pronto, com pedido de desculpas e as opções da regra de cancelamento.",
+          aprovar: "A pessoa leu, ajustou o tom e aprovou.",
+          excecao: "O responsável assumiu a conversa e ligou para o cliente.",
+          responder: "Resposta enviada pelo WhatsApp.",
+          registrar: "Reclamação anotada no CRM, com o que foi combinado.",
+          avisar: "Responsável pelo atendimento avisado.",
+        },
+      },
+    ],
+  },
+  {
+    id: "relatorio",
+    nome: "Relatório da semana",
+    resumo: "O agente reúne os números, compara com a meta e entrega o relatório pronto.",
+    papel: "monta o relatório semanal de indicadores",
+    fluxo: ["agenda", "consultar", "comparar", "redigir", "aprovar", "responder", "registrar"],
+    vezes: 4,
+    casos: [
+      {
+        id: "normal",
+        nome: "Semana dentro da meta",
+        entrada: "Segunda, 8h: hora de montar o relatório da semana.",
+        delicado: false,
+        saidas: {
+          classificar: "Relatório de rotina, sem urgência.",
+          extrair: "Números da semana separados por área.",
+          consultar: "Reuniu vendas, atendimentos e estoque dos três sistemas.",
+          comparar: "Tudo dentro da meta. Vendas um pouco acima da semana passada.",
+          priorizar: "Nenhum ponto de atenção nesta semana.",
+          redigir: "Relatório de uma página, com os três números e o que mudou.",
+          responder: "Relatório enviado para a diretoria.",
+          registrar: "Relatório guardado na pasta da semana.",
+          avisar: "Gestores avisados de que o relatório saiu.",
+        },
+      },
+      {
+        id: "queda",
+        nome: "Semana com queda",
+        entrada: "Segunda, 8h: hora de montar o relatório da semana.",
+        delicado: true,
+        saidas: {
+          classificar: "Relatório de rotina, com um número fora do esperado.",
+          extrair: "Números da semana separados por área.",
+          consultar: "Reuniu vendas, atendimentos e estoque dos três sistemas.",
+          comparar: "Atendimentos resolvidos ficaram bem abaixo da meta. O resto ficou normal.",
+          priorizar: "Ponto de atenção: atendimento.",
+          redigir: "Relatório com a queda no topo e a pergunta: o que mudou no atendimento?",
+          aprovar: "A gestora conferiu o número com o time antes de liberar.",
+          excecao: "A gestora de atendimento recebeu o alerta antes de o relatório sair.",
+          responder: "Relatório enviado para a diretoria, com a queda explicada.",
+          registrar: "Relatório guardado na pasta da semana.",
+          avisar: "Gestora de atendimento avisada da queda.",
+        },
+      },
+    ],
+  },
+  {
+    id: "documentos",
+    nome: "Conferência de documentos",
+    resumo: "O agente lê o documento, compara com a regra e separa o que tem diferença.",
+    papel: "confere os documentos que chegam",
+    fluxo: ["arquivo", "extrair", "comparar", "excecao", "registrar", "avisar"],
+    vezes: 120,
+    casos: [
+      {
+        id: "certo",
+        nome: "Nota sem diferença",
+        entrada: "Uma nota fiscal de fornecedor entrou na pasta.",
+        delicado: false,
+        saidas: {
+          classificar: "Nota fiscal de fornecedor.",
+          extrair: "Fornecedor, itens, quantidades e data lidos da nota.",
+          consultar: "Achou o pedido de compra da nota.",
+          comparar: "Tudo igual ao pedido de compra.",
+          priorizar: "Sem pressa: nota dentro do prazo.",
+          redigir: "Resumo da conferência em três linhas.",
+          registrar: "Nota lançada no sistema.",
+          avisar: "Financeiro avisado: nota liberada.",
+        },
+      },
+      {
+        id: "diferenca",
+        nome: "Nota com diferença",
+        entrada: "Uma nota fiscal de fornecedor entrou na pasta.",
+        delicado: true,
+        saidas: {
+          classificar: "Nota fiscal de fornecedor.",
+          extrair: "Fornecedor, itens, quantidades e data lidos da nota.",
+          consultar: "Achou o pedido de compra da nota.",
+          comparar: "Diferença: a nota traz 12 caixas e o pedido de compra pedia 10.",
+          priorizar: "Prioridade alta: a nota não pode ser paga assim.",
+          redigir: "Mensagem pronta para o fornecedor, explicando a diferença.",
+          aprovar: "Compras leu a mensagem e aprovou o envio.",
+          excecao: "Compras recebeu a diferença e decidiu devolver duas caixas.",
+          responder: "Mensagem enviada ao fornecedor.",
+          registrar: "Nota lançada com a observação da diferença.",
+          avisar: "Financeiro avisado: nota em espera até a devolução.",
+        },
+      },
+    ],
+  },
+  {
+    id: "contatos",
+    nome: "Contato pelo formulário",
+    resumo: "O agente lê o contato, diz a prioridade e deixa a primeira resposta pronta.",
+    papel: "cuida dos contatos que chegam pelo formulário do site",
+    fluxo: ["formulario", "extrair", "priorizar", "redigir", "aprovar", "responder", "registrar"],
+    vezes: 80,
+    casos: [
+      {
+        id: "perfil",
+        nome: "Contato com perfil",
+        entrada: "Diretora comercial de uma rede com 12 lojas quer treinar a equipe neste trimestre.",
+        delicado: false,
+        saidas: {
+          classificar: "Pedido de proposta de treinamento.",
+          extrair: "Cargo: diretora comercial. Empresa: rede com 12 lojas. Prazo: este trimestre.",
+          consultar: "Achou na base: a proposta de treinamento para equipes comerciais.",
+          comparar: "Dentro do perfil de cliente da empresa.",
+          priorizar: "Prioridade alta: quem decide, empresa do perfil e prazo curto.",
+          redigir: "Mensagem pronta, com duas opções de horário para a primeira conversa.",
+          responder: "Mensagem enviada em nome do vendedor.",
+          registrar: "Contato criado no CRM, com a prioridade.",
+          avisar: "Vendedor avisado para acompanhar.",
+        },
+      },
+      {
+        id: "fora",
+        nome: "Contato fora do perfil",
+        entrada: "Estudante pede material gratuito para um trabalho da faculdade.",
+        delicado: false,
+        saidas: {
+          classificar: "Pedido de material, sem intenção de compra.",
+          extrair: "Perfil: estudante. Pedido: material gratuito.",
+          consultar: "Achou na base: a página de materiais abertos.",
+          comparar: "Fora do perfil de cliente da empresa.",
+          priorizar: "Prioridade baixa: não é cliente do perfil.",
+          redigir: "Resposta educada, com o link dos materiais abertos.",
+          responder: "Resposta enviada.",
+          registrar: "Contato anotado como fora do perfil.",
+          avisar: "Ninguém precisou ser avisado.",
+        },
+      },
+    ],
+  },
+];
+
+/** O que o diagnóstico do fluxo aponta. "erro" impede a simulação; "alerta" deixa rodar e avisa. */
+export type AchadoId =
+  | "vazio"
+  | "sem-gatilho"
+  | "sem-acao"
+  | "sem-agente"
+  | "sem-pessoa"
+  | "escreve-sem-base"
+  | "responde-sem-texto"
+  | "responde-sem-aprovar"
+  | "sem-registro";
+
+export const achados: Record<AchadoId, { nivel: "erro" | "alerta"; texto: string }> = {
+  vazio: { nivel: "erro", texto: "Comece por um gatilho: é ele que dispara o fluxo." },
+  "sem-gatilho": { nivel: "erro", texto: "O primeiro passo precisa ser um gatilho. Sem ele, nada dispara o fluxo." },
+  "sem-acao": { nivel: "erro", texto: "O fluxo não entrega nada. Termine com uma ação." },
+  "sem-agente": { nivel: "alerta", texto: "Não há passo do agente. Assim o fluxo só repassa a informação." },
+  "sem-pessoa": { nivel: "alerta", texto: "Nenhuma pessoa no fluxo. Alguém precisa responder pelo resultado." },
+  "escreve-sem-base": {
+    nivel: "alerta",
+    texto: "O agente escreve sem consultar nada antes. É assim que ele inventa.",
+  },
+  "responde-sem-texto": { nivel: "alerta", texto: "Há uma entrega, mas nenhum passo escreve o que será entregue." },
+  "responde-sem-aprovar": { nivel: "alerta", texto: "A entrega sai antes de uma pessoa olhar." },
+  "sem-registro": { nivel: "alerta", texto: "Nada fica registrado. Depois ninguém sabe o que foi feito." },
+};
+
 export const simulador = {
   hero: {
-    kicker: "Simulador de automações",
-    titulo: ["Quanto tempo um agente de IA", "*devolve para o seu time?*"],
-    lead: "Escolha um processo, diga quantas vezes ele acontece por mês e quanto tempo leva. O simulador mostra como ele fica com um agente de IA e quanto tempo volta para as pessoas.",
+    kicker: "Laboratório de IA",
+    titulo: ["Monte um fluxo com agente de IA.", "*Rode e veja o que acontece.*"],
+    lead: "Um lugar para mexer. Escolha um processo, monte o fluxo com gatilho, agente, pessoa e ação, rode um caso de exemplo e saia com o prompt pronto.",
   },
   cena: "agentes" as CenaId,
-  /** Chamada na home, com a versão de um processo só. */
+  /** Chamada na home, com a bancada só para montar e rodar. */
   home: {
-    kicker: "Simule agora",
-    titulo: ["Mexa nos números.", "*Veja o tempo voltar.*"],
-    lead: "Escolha um processo, ajuste os números e veja como ele fica com um agente de IA.",
-    link: { label: "Simular até três processos", href: "/simulador/" },
+    kicker: "Laboratório de IA",
+    titulo: ["Monte um fluxo.", "*Aperte rodar.*"],
+    lead: "Escolha um processo, mexa nos passos e veja o agente trabalhar em um caso de exemplo.",
+    link: { label: "Abrir o laboratório completo", href: "/simulador/" },
   },
-  rotulos: {
-    processo: "Processo",
-    escolha: "Qual processo?",
-    nome: "Nome do processo",
-    nomeApoio: "Escreva como o time chama esse trabalho.",
-    vezes: "Vezes por mês",
-    minutos: "Minutos por vez",
-    parte: "Parte que o agente assume",
-    parteApoio: "Arraste para ajustar. O número certo só aparece quando a Reset analisa o seu processo.",
-    hoje: "Como é hoje",
-    comAgente: "Como fica com o agente",
-    agente: "Agente",
+  fluxo: {
+    kicker: "Construtor de fluxo",
+    titulo: ["Quatro tipos de bloco.", "*O resto é com você.*"],
+    lead: "Tire, troque e reordene os passos. O diagnóstico avisa o que falta e a simulação mostra o que acontece com cada caso.",
+  },
+  tipos: {
+    gatilho: "Gatilho",
+    agente: "Agente de IA",
     pessoa: "Pessoa",
-    adicionar: "Adicionar outro processo",
-    remover: "Remover",
-    limite: "Até três processos por simulação.",
+    acao: "Ação",
+  } satisfies Record<TipoBloco, string>,
+  rotulos: {
+    cenarios: "Escolha o processo",
+    seuFluxo: "Seu fluxo",
+    limpar: "Montar do zero",
+    restaurar: "Voltar ao modelo",
+    adicionarDepois: "Adicionar passo depois de {nome}",
+    escolherGatilho: "Escolher o gatilho",
+    escolher: "Escolha o bloco",
+    semBlocos: "Todos os blocos já estão no fluxo.",
+    fechar: "Fechar",
+    subir: "Subir {nome}",
+    descer: "Descer {nome}",
+    remover: "Remover {nome}",
+    diagnostico: "Diagnóstico do fluxo",
+    niveis: { erro: "Impede de rodar", alerta: "Atenção" },
+    painel: "Painel do fluxo",
+    pronto: "Fluxo pronto. Rode com um caso de exemplo.",
+    abas: { rodar: "Rodar", prompt: "Prompt", tempo: "Tempo" },
   },
-  resultado: {
+  rodar: {
+    caso: "Caso de exemplo",
+    chega: "Chega isto",
+    botao: "Rodar o fluxo",
+    denovo: "Rodar de novo",
+    impedido: "Resolva o que o diagnóstico marca como impedimento para rodar.",
+    espera: "Esperando alguém do time. Neste teste, é você.",
+    aprovar: "Aprovar",
+    ajustar: "Pedir ajuste",
+    ajustado: "A pessoa pediu um ajuste, o agente reescreveu e ela aprovou.",
+    semBase: "Atenção: este texto saiu sem nenhuma consulta antes.",
+    fim: {
+      certo: "Fluxo concluído. {agente} do agente, {pessoa} de pessoas.",
+      delicadoComPessoa: "Caso delicado, e uma pessoa olhou antes de sair. É assim que deve ser.",
+      delicadoSemPessoa:
+        "Este caso era delicado e saiu sem uma pessoa olhar. Coloque um passo de pessoa antes da entrega.",
+    },
+    passo: "passo",
+    passos: "passos",
+    aviso: "Casos inventados para a demonstração. Nada é enviado de verdade.",
+  },
+  prompt: {
+    titulo: "O prompt do agente deste fluxo",
+    apoio: "Muda junto com os blocos. Copie e teste no Claude ou no ChatGPT.",
+    empresa: "Nome da empresa (opcional)",
+    semEmpresa: "[nome da empresa]",
+    secoes: {
+      papel: "Papel",
+      quando: "Quando você entra",
+      passos: "O que você faz, nesta ordem",
+      pessoa: "Onde entra uma pessoa",
+      regras: "Regras",
+      entrega: "O que entregar",
+    },
+    papel: "Você é o agente de IA que {papel} na {empresa}.",
+    semGatilho: "Ainda não há gatilho neste fluxo.",
+    semPassos: "Ainda não há passo do agente neste fluxo.",
+    semPessoa: "Nenhuma pessoa foi definida. Antes de usar, decida quem confere o resultado.",
+    semEntrega: "Ainda não há entrega neste fluxo.",
+    regras: [
+      "Use só o que chegou e o que está na base. Se faltar informação, diga o que falta em vez de inventar.",
+      "Não prometa prazo ou condição que não esteja na base.",
+      "Use os dados pessoais só para esta tarefa.",
+      "Escreva em português do Brasil, com frases curtas.",
+    ],
+    nota: "É um ponto de partida. No projeto, a Reset ajusta o prompt com a base e as regras da sua empresa.",
+  },
+  copiar: { botao: "Copiar prompt", copiado: "Copiado.", falhou: "Não deu para copiar. Selecione o texto e copie." },
+  tempo: {
+    vezes: "Vezes por mês",
+    minutos: "Minutos de cada passo, hoje",
+    minutosApoio: "Quanto tempo uma pessoa leva em cada passo. Ajuste para a sua operação.",
     kicker: "Tempo que volta para o time",
     porMes: "por mês",
     hoje: "Hoje esse trabalho consome {horas} por mês.",
+    ficam: "Com o fluxo, {horas} continuam com pessoas: conferir e decidir.",
     ano: "Em um ano são {horas}, perto de {dias} de trabalho.",
     dia: "dia",
     dias: "dias",
-    vazio: "Preencha as vezes por mês e os minutos por vez para ver a conta.",
+    vazio: "Monte o fluxo e informe as vezes por mês para ver a conta.",
     aviso:
       "É uma estimativa feita com os seus números, considerando um dia de trabalho de 8 horas. O número real sai da análise do seu processo, na conversa com a Reset.",
-    cta: "Enviar esta simulação para a Reset",
-    ctaApoio: "Abre o WhatsApp com os números acima. Um especialista responde.",
   },
-  /** Mensagem do WhatsApp montada com a simulação. `{nome}`, `{vezes}`, `{minutos}`, `{parte}` e `{horas}` são trocados. */
+  enviar: {
+    cta: "Enviar este fluxo para a Reset",
+    apoio: "Abre o WhatsApp com o fluxo escrito. Um especialista responde.",
+  },
+  /** Mensagem do WhatsApp com o fluxo montado. `{processo}`, `{fluxo}`, `{vezes}` e `{horas}` são trocados. */
   mensagem: {
-    abertura: "Olá! Fiz uma simulação no site da Reset IA e quero conversar sobre estes processos:",
-    linha: "{n}. {nome}: {vezes} vezes por mês, {minutos} min por vez, agente assume {parte}%.",
-    fecho: "Tempo de volta estimado: {horas} por mês.",
+    abertura: "Olá! Montei um fluxo no laboratório do site da Reset IA e quero conversar sobre ele.",
+    processo: "Processo: {processo}",
+    fluxo: "Fluxo: {fluxo}",
+    vazio: "ainda sem passos",
+    tempo: "Acontece {vezes} vezes por mês. Tempo de volta estimado: {horas} por mês.",
+  },
+  criador: {
+    kicker: "Criador de prompt",
+    titulo: ["Do pedido solto", "*ao prompt que funciona.*"],
+    lead: "Escolha a tarefa, conte o contexto e leve um prompt completo para colar no Claude ou no ChatGPT.",
   },
   comoLer: {
-    kicker: "Como ler a simulação",
+    kicker: "Como usar o laboratório",
     titulo: ["Três coisas", "*antes de decidir.*"],
     itens: [
       {
-        titulo: "A conta é sua",
+        titulo: "O fluxo é um desenho",
         texto:
-          "O simulador multiplica as vezes por mês pelo tempo de cada vez e aplica a parte que o agente assume. Mude os números até ficarem parecidos com a sua operação.",
+          "Ele mostra a ordem dos passos e quem faz cada um. Para funcionar na sua empresa, o agente precisa da sua base, das suas regras e dos seus sistemas.",
       },
       {
         titulo: "A pessoa continua no processo",
@@ -216,15 +580,16 @@ export const simulador = {
     apoio: "O RESET AI Score mostra em que nível sua empresa está no uso de IA e os próximos passos, em 5 minutos.",
   },
   cta: {
-    titulo: ["Leve a simulação", "*para uma conversa.*"],
+    titulo: ["Leve o seu fluxo", "*para uma conversa.*"],
     apoio: "Descubra em que nível sua empresa está no uso de IA ou fale direto com um especialista.",
     botao: site.ctaAiScore,
   } satisfies CtaFinal,
   seo: {
-    title: "Simulador de automações com IA | Reset IA",
+    title: "Laboratório de IA: monte fluxos e crie prompts | Reset IA",
     description:
-      "Escolha até três processos, informe quantas vezes acontecem por mês e quanto tempo levam, e veja como ficam com agentes de IA e quanto tempo volta para o time.",
+      "Monte um fluxo com agente de IA, rode um caso de exemplo, veja o tempo que volta para o time e crie prompts prontos para usar no Claude ou no ChatGPT.",
   },
 };
 
-export const modeloPorId = (id: ModeloId) => modelos.find((m) => m.id === id)!;
+export const blocoPorId = (id: BlocoId) => blocos.find((b) => b.id === id)!;
+export const cenarioPorId = (id: CenarioId) => cenarios.find((c) => c.id === id)!;

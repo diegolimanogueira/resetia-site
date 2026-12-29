@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Simulador } from "@/components/sections/simulador/Simulador";
+import { Bancada } from "@/components/sections/simulador/Bancada";
 import { CabecalhoSecao } from "@/components/ui/cabecalho-secao";
 import { Icone } from "@/components/ui/icone";
 import { LinkSeta } from "@/components/ui/link-seta";
@@ -9,7 +9,8 @@ import { home } from "@/content/home";
 import { simulador } from "@/content/simulador";
 
 /**
- * O simulador na home, com um processo só: a pessoa mexe nos números antes de ler o resto. Logo abaixo, o chamado
+ * O laboratório na home, só com a bancada de montar e rodar: a pessoa mexe no fluxo antes de ler o resto. O prompt
+ * do agente, a conta de tempo e o criador de prompt ficam na página do laboratório. Logo abaixo, o chamado
  * para os agentes por área (Marketing, Vendas e Customer Success): a Reset também desenvolve as soluções.
  */
 export function SimuladorHome() {
@@ -19,7 +20,7 @@ export function SimuladorHome() {
     <Section tom="escuro" id="simulador">
       <div className="container-site">
         <CabecalhoSecao kicker={s.kicker} titulo={s.titulo} lead={s.lead} />
-        <Simulador maximo={1} origem="home" />
+        <Bancada origem="home" />
 
         <div id="agentes" className="border-line mt-[60px] border-t pt-[45px] md:mt-[80px]">
           <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
