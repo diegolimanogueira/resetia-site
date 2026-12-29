@@ -16,7 +16,8 @@ test.describe("navegação", () => {
     for (const l of linksNav) await expect(nav.getByRole("link", { name: l.label, exact: true })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Mentorias" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Formações" })).not.toHaveAttribute("aria-current", /.*/);
-    await nav.getByRole("link", { name: navDiagnostico.label }).click();
+    // O botão do AI Score fica ao lado do menu, fora da lista de links, e aparece em todas as larguras.
+    await page.locator("header a[data-cta='menu']").click();
     await expect(page).toHaveURL(/\/ai-score\/$/);
     await nav.getByRole("link", { name: "Para empresas" }).click();
     await expect(page).toHaveURL(/\/solucoes\/$/);
@@ -38,6 +39,9 @@ test.describe("navegação", () => {
     test.skip(!isMobile, "só mobile");
     await page.goto("/");
     await expect(page.getByRole("navigation", { name: "Principal" })).toBeHidden();
+    // Mesmo com o menu fechado, o AI Score fica à vista no cabeçalho, com fundo sólido por trás.
+    await expect(page.locator("header a[data-cta='menu']")).toBeVisible();
+    await expect(page.locator("header a[data-cta='menu']")).toHaveAccessibleName(navDiagnostico.label);
     const botao = page.getByRole("button", { name: "Menu" });
     await botao.click();
     await expect(botao).toHaveAttribute("aria-expanded", "true");

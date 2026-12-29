@@ -43,6 +43,8 @@ export const site = {
   ano: 2026,
   /** Item destacado do menu: leva ao RESET AI Score. */
   ctaMenu: "Descubra seu AI Score",
+  /** O mesmo botão em tela estreita, onde o rótulo inteiro não cabe ao lado da logo e do menu. */
+  ctaMenuCurto: "AI Score",
   /** Botões que abrem o WhatsApp com a mensagem da Análise Estratégica (caminho secundário). */
   ctaDiagnostico: "Falar com um especialista",
   /** Botões que levam ao RESET AI Score (/ai-score), a porta de entrada do site. */
