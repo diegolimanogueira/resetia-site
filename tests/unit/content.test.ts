@@ -496,7 +496,11 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     const bio = sobre.fundadores.pessoas[0]!.descricao;
     expect(bio).toMatch(/Como consultor/);
     expect(bio).not.toMatch(/\b250\b|100 líderes|arquiteto/i);
-    for (const empresa of home.prova.empresas) expect(bio).not.toContain(empresa);
+    // A trajetória anterior é texto do Diego (29/12) e pode citar onde ele trabalhou. Os projetos de consultoria
+    // continuam sem dizer para qual cliente foram.
+    expect(bio).toMatch(/trajetória em Fortes Tecnologia, Nestlé e RD Station/);
+    const comoConsultor = bio.slice(bio.indexOf("Como consultor"));
+    for (const empresa of home.prova.empresas) expect(comoConsultor).not.toContain(empresa);
     expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["5", "28", "+15"]);
     expect(home.prova.empresas).toHaveLength(5);
     // O que a Reset constrói: seis soluções, cada uma com a sua tela, sem nunca dizer para qual empresa foi.
