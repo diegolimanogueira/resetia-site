@@ -3,12 +3,13 @@ import { site } from "./site";
 /**
  * Política de privacidade do site: institucional, sem cookies próprios, com uma coleta de dados no RESET AI Score
  * (respostas anônimas e, para liberar o relatório, nome, e-mail, empresa e WhatsApp opcional), o relatório por
- * e-mail, as dicas por IA (sem dados de identificação) e o histórico do atendimento no admin.
+ * e-mail, as dicas por IA (sem dados de identificação) e o histórico do atendimento no admin. Desde 29/12, o
+ * Laboratório de IA manda a um modelo o caso que a pessoa escolhe escrever (sem gravar o texto).
  * Bases legais e textos do AI Score escritos em 28/10: revisar com o Diego (e o jurídico, se houver).
  */
 export const privacidade = {
   titulo: "Política de privacidade",
-  atualizadaEm: "28 de outubro de 2026",
+  atualizadaEm: "29 de dezembro de 2026",
   intro:
     "Esta política explica, em linguagem simples, quais dados a Reset IA trata quando você visita este site ou entra em contato conosco, por que tratamos e quais são os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei 13.709/2018).",
   secoes: [
@@ -37,6 +38,14 @@ export const privacidade = {
         "As dicas de evolução do relatório são escritas por agentes de inteligência artificial (modelos Claude, da Anthropic) e conferidas por um agente revisor. A eles vão apenas as respostas de múltipla escolha, as notas, o porte, o segmento, o prazo e os desafios marcados: nome, e-mail, empresa e WhatsApp nunca são enviados ao provedor de IA. A nota do AI Score não é gerada por IA; é calculada por regras fixas.",
         "A equipe da Reset registra também o histórico do atendimento de cada contato (etapa, responsável, anotações e conversas realizadas), para dar continuidade ao que foi combinado.",
         "Os dados ficam no Supabase, provedor de banco de dados contratado pela Reset, em servidores em São Paulo, com acesso restrito à equipe da Reset.",
+      ],
+    },
+    {
+      titulo: "Laboratório de IA",
+      paragrafos: [
+        "No Laboratório de IA você monta um fluxo com blocos e testa com casos de exemplo. Isso acontece no seu navegador: a Reset não grava o que você monta nem o que escreve no criador de prompt.",
+        "Se você escolher escrever o seu próprio caso, o texto é enviado a um modelo de inteligência artificial (Claude, da Anthropic), que faz os passos do agente e devolve o resultado para a sua tela. A Reset não grava esse texto nem a resposta. Registramos só a contagem de uso, sem identificar quem escreveu: a data, o processo escolhido e o tamanho do fluxo, para limitar abusos e acompanhar o custo.",
+        "O provedor de IA processa o texto nos servidores dele, fora do Brasil, e segue a política de privacidade própria. Por isso pedimos, na tela, que você não escreva dados pessoais nem informação sigilosa nesse campo.",
       ],
     },
     {

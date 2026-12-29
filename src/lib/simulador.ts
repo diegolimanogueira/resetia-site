@@ -119,6 +119,47 @@ export function executar(fluxo: BlocoId[], caso: Caso) {
   };
 }
 
+/** Limites do caso que a pessoa escreve para o agente de verdade e de cada texto que ele devolve. */
+export const limitesAgente = { entrada: { min: 12, max: 600 }, passo: 700 } as const;
+
+/** Passos do agente no fluxo, em ordem: são os que o agente de verdade faz. */
+export const passosDoAgente = (fluxo: BlocoId[]) => fluxo.filter((id) => tipo(id) === "agente");
+
+/** O que o agente de verdade devolve: o resultado de cada passo dele e se o caso pede uma pessoa. */
+export interface RodadaDoAgente {
+  delicado: boolean;
+  passos: Partial<Record<BlocoId, string>>;
+}
+
+/**
+ * Confere o que veio do modelo (no servidor) ou do servidor (no navegador): um texto por passo do agente do
+ * fluxo, em uma linha e dentro do limite. Devolve null se faltar algum, para ninguém ver uma rodada pela metade.
+ */
+export function lerRodada(dados: unknown, fluxo: BlocoId[]): RodadaDoAgente | null {
+  const d = dados as { delicado?: unknown; passos?: Record<string, unknown> } | null;
+  if (!d || typeof d.delicado !== "boolean" || !d.passos || typeof d.passos !== "object") return null;
+  const passos: RodadaDoAgente["passos"] = {};
+  for (const id of passosDoAgente(fluxo)) {
+    const bruto = d.passos[id];
+    const texto = typeof bruto === "string" ? bruto.replace(/\s+/g, " ").trim() : "";
+    if (!texto) return null;
+    passos[id] = texto.length > limitesAgente.passo ? `${texto.slice(0, limitesAgente.passo - 1).trimEnd()}…` : texto;
+  }
+  return { delicado: d.delicado, passos };
+}
+
+/**
+ * A rodada do agente vira um caso, e a simulação segue igual à dos casos de exemplo: os passos do agente
+ * mostram o que ele escreveu; os de pessoas e as entregas, o texto padrão do bloco.
+ */
+export const casoDoAgente = (entrada: string, rodada: RodadaDoAgente): Caso => ({
+  id: "seu",
+  nome: simulador.agente.pilula,
+  entrada,
+  delicado: rodada.delicado,
+  saidas: rodada.delicado ? { ...rodada.passos, excecao: simulador.agente.excecao } : rodada.passos,
+});
+
 const dentro = (n: number, { min, max }: { min: number; max: number }) =>
   Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : min;
 

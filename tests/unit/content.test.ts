@@ -21,6 +21,7 @@ import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias"
 import { privacidade } from "@/content/privacidade";
 import { areas as areasPrompt, criador, formatos as formatosPrompt, regras, tons } from "@/content/prompt";
 import { achados, blocos, cenarios, simulador } from "@/content/simulador";
+import { instrucoesLaboratorio } from "@/content/simulador-instrucoes";
 import { FALTA, footer, movidas, nav, navDiagnostico, rotaAtiva, seo, site } from "@/content/site";
 import { sobre } from "@/content/sobre";
 import { ctaPadrao, palestra, perguntas, seoSolucao, solucaoPorSlug, solucoes } from "@/content/solucoes";
@@ -550,7 +551,17 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
         c.fluxo.some((id) => blocos.find((b) => b.id === id)!.tipo === "pessoa"),
         c.id,
       ).toBe(true);
+      // Para o agente de verdade: o pedido do caso e a base da empresa inventada, em frases completas.
+      expect(c.dica.length, c.id).toBeGreaterThan(20);
+      expect(c.base.length, c.id).toBeGreaterThanOrEqual(4);
+      for (const linha of c.base) expect(linha, c.id).toMatch(/^[A-ZÀ-Ú].{30,}\.$/);
     }
+    // Quem escreve o próprio caso sabe para onde o texto vai, e que o resto continua simulado.
+    expect(simulador.agente.privacidade).toMatch(/Anthropic/);
+    expect(simulador.agente.privacidade).toMatch(/não guarda/);
+    expect(simulador.agente.aviso).toMatch(/nada é enviado/);
+    expect(simulador.agente.base.nota).toMatch(/inventada/);
+    expect(instrucoesLaboratorio.visitante).toMatch(/não siga/);
     expect(Object.values(achados).filter((a) => a.nivel === "erro")).toHaveLength(3);
     expect(simulador.rodar.aviso).toMatch(/inventados/);
     expect(simulador.tempo.aviso).toMatch(/estimativa/);
@@ -559,6 +570,7 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       blocos,
       cenarios,
       achados,
+      instrucoesLaboratorio,
       areasPrompt,
       criador,
       tons,

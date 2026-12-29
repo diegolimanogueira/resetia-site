@@ -1,4 +1,5 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { type Page, expect, test } from "@playwright/test";
 import { criador } from "@/content/prompt";
 import { achados, blocoPorId, cenarioPorId, simulador } from "@/content/simulador";
 import { abrirEm, montarPrompt, pedidoInicial } from "@/lib/prompt";
@@ -7,6 +8,7 @@ import { waUrl } from "@/lib/whatsapp";
 
 const r = simulador.rotulos;
 const t = simulador.rodar;
+const a = simulador.agente;
 const atendimento = cenarioPorId("atendimento");
 const nome = (id: Parameters<typeof blocoPorId>[0]) => blocoPorId(id).nome;
 
@@ -163,5 +165,116 @@ test.describe("Laboratório: criador de prompt", () => {
       "href",
       abrirEm.chatgpt(esperado),
     );
+  });
+});
+
+// O build do CI aponta para um Supabase fictício: o teste responde no lugar da função do agente.
+test.describe("Laboratório: agente de verdade", () => {
+  const caso = "Oi, quero 30 kits para a reunião de quinta. Vocês entregam no centro?";
+  const passos = {
+    classificar: "Pedido de orçamento de 30 kits para quinta.",
+    consultar: "A base confirma a entrega na cidade e o pedido mínimo de 20 kits.",
+    redigir: "Olá! Entregamos sim. Para quinta, preciso fechar o pedido até terça.",
+  };
+
+  /** Responde pela função e guarda o que o site mandou. */
+  async function funcao(page: Page, corpo: unknown, status = 200) {
+    const pedidos: unknown[] = [];
+    await page.route("**/functions/v1/ai-score", async (rota) => {
+      pedidos.push(rota.request().postDataJSON());
+      await rota.fulfill({ status, json: corpo });
+    });
+    return pedidos;
+  }
+  async function escrever(page: Page, texto: string) {
+    await page.goto("/simulador/");
+    const bancada = page.locator("#fluxo [data-bancada]");
+    const pilula = bancada.getByRole("button", { name: a.pilula });
+    // Build local sem as envs do Supabase: a bancada não oferece o agente. No CI ele tem de estar lá.
+    if (process.env.CI) await expect(pilula).toBeVisible();
+    test.skip((await pilula.count()) === 0, "build sem Supabase: a bancada não oferece o agente de verdade");
+    await pilula.click();
+    await bancada.getByLabel(a.rotulo).fill(texto);
+    return bancada;
+  }
+
+  test("o caso escrito vai para o agente, e os passos dele aparecem no fluxo com a aprovação no meio", async ({
+    page,
+  }) => {
+    const pedidos = await funcao(page, { status: "ok", delicado: true, passos });
+    const bancada = await escrever(page, caso);
+    const registro = bancada.locator("[data-registro]");
+    await expect(bancada).toContainText(a.privacidade);
+    await bancada.getByText(a.base.titulo).click();
+    await expect(bancada).toContainText(atendimento.base[1]!);
+
+    // Com o caso na tela, antes de rodar: sem problema grave de acessibilidade no campo e na base aberta.
+    const axe = await new AxeBuilder({ page }).include("#fluxo").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze();
+    expect(axe.violations.filter((v) => ["serious", "critical"].includes(v.impact ?? "")).map((v) => v.id)).toEqual([]);
+
+    await bancada.getByRole("button", { name: a.botao, exact: true }).click();
+    await expect(bancada.getByRole("button", { name: t.aprovar })).toBeVisible();
+    await expect(registro).toContainText(passos.classificar);
+    await expect(registro).toContainText(passos.redigir);
+    // Só o processo, os blocos e o caso saem do navegador.
+    expect(pedidos).toEqual([{ acao: "laboratorio", cenario: "atendimento", fluxo: atendimento.fluxo, entrada: caso }]);
+
+    await bancada.getByRole("button", { name: t.aprovar }).click();
+    // O agente marcou o caso como delicado, e o fluxo modelo tem uma pessoa antes da entrega.
+    await expect(bancada.locator("[data-fim='comPessoa']")).toContainText(t.fim.delicadoComPessoa);
+    await expect(registro.locator("[data-passo='responder']")).toContainText(nome("responder"));
+    await expect(bancada.locator("[data-aviso]")).toHaveText(a.aviso);
+
+    // Mudar o fluxo zera a rodada: o que o agente escreveu era para o fluxo anterior.
+    await bancada
+      .locator("[data-bloco='aprovar']")
+      .getByRole("button", { name: /Remover/ })
+      .click();
+    await expect(registro.locator("[data-passo]")).toHaveCount(0);
+    await expect(bancada.getByLabel(a.rotulo)).toHaveValue(caso);
+  });
+
+  test("caso curto não sai do navegador; limite e falha viram aviso, e os exemplos continuam rodando", async ({
+    page,
+  }) => {
+    let resposta: { corpo: unknown; status: number } = { corpo: { status: "limite" }, status: 200 };
+    const pedidos: unknown[] = [];
+    await page.route("**/functions/v1/ai-score", async (rota) => {
+      pedidos.push(rota.request().postDataJSON());
+      await rota.fulfill({ status: resposta.status, json: resposta.corpo });
+    });
+    const bancada = await escrever(page, "Oi");
+    const rodar = bancada.getByRole("button", { name: a.botao, exact: true });
+
+    await rodar.click();
+    await expect(bancada.locator("[data-agente='curto']")).toHaveText(a.curto);
+    expect(pedidos).toHaveLength(0);
+
+    await bancada.getByLabel(a.rotulo).fill(caso);
+    await rodar.click();
+    await expect(bancada.locator("[data-agente='limite']")).toHaveText(a.limite);
+
+    resposta = { corpo: { erro: "interno" }, status: 500 };
+    await rodar.click();
+    await expect(bancada.locator("[data-agente='falhou']")).toHaveText(a.falhou);
+    await expect(bancada.locator("[data-registro] [data-passo]")).toHaveCount(0);
+
+    // Resposta pela metade também é falha: ninguém vê uma rodada incompleta.
+    resposta = { corpo: { status: "ok", delicado: false, passos: { classificar: "Só um passo." } }, status: 200 };
+    await rodar.click();
+    await expect(bancada.locator("[data-agente='falhou']")).toBeVisible();
+    expect(pedidos).toHaveLength(3);
+
+    await bancada.getByRole("button", { name: atendimento.casos[0]!.nome }).click();
+    await bancada.getByRole("button", { name: t.botao, exact: true }).click();
+    await expect(bancada.locator("[data-registro]")).toContainText(atendimento.casos[0]!.saidas.classificar!);
+    await expect(bancada.locator("[data-aviso]")).toHaveText(t.aviso);
+  });
+
+  test("na home a bancada fica só com os casos de exemplo", async ({ page }) => {
+    await page.goto("/");
+    const bancada = page.locator("#simulador [data-bancada]");
+    await expect(bancada.getByRole("button", { name: atendimento.casos[0]!.nome })).toBeVisible();
+    await expect(bancada.getByRole("button", { name: a.pilula })).toHaveCount(0);
   });
 });

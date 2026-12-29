@@ -27,6 +27,7 @@ grant all on storage.objects to anon, authenticated;
 \i supabase/migrations/0003_captura_em_duas_etapas.sql
 \i supabase/migrations/0004_crm_email_dicas.sql
 \i supabase/migrations/0005_materiais.sql
+\i supabase/migrations/0006_laboratorio.sql
 
 \set ON_ERROR_STOP 0
 \set VERBOSITY terse
@@ -186,3 +187,20 @@ set role authenticated;
 delete from public.materiais where palavra = 'rascunho';
 select 'admin ve depois de excluir' as quem, count(*)::text as n from public.materiais;
 reset role;
+
+\echo '--- laboratorio: a funcao (servico) conta um uso; anon nao le nem escreve (esperado: permission denied x2)'
+insert into public.laboratorio_usos (cenario, passos) values ('atendimento', 7);
+set role anon;
+select count(*) from public.laboratorio_usos;
+insert into public.laboratorio_usos (cenario, passos) values ('atendimento', 7);
+reset role;
+\echo '--- laboratorio: logado sem ser admin nao ve; admin ve e nao escreve (esperado: permission denied)'
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+select 'sem admin ve usos' as quem, count(*)::text as n from public.laboratorio_usos;
+set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+select 'admin ve usos' as quem, count(*)::text as n from public.laboratorio_usos;
+update public.laboratorio_usos set situacao = 'ok';
+reset role;
+\echo '--- laboratorio: processo desconhecido nao entra (esperado: violates check constraint)'
+insert into public.laboratorio_usos (cenario, passos) values ('outro', 7);

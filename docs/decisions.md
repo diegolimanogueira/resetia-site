@@ -314,3 +314,21 @@ O Diego achou as simulações fracas ("quero algo mais inovador, construtor de f
 **Na home** fica só a bancada de montar e rodar; prompt, tempo e criador de prompt ficam na página do laboratório.
 
 **Peso.** A bancada pesa 11,6 kB (gzip) e o criador de prompt 5,1 kB. A soma de todos os chunks foi de 275,7 para 283 kB, e o teto do `size-limit` subiu de 280 para 290 kB. O teto por página não mudou (228 kB): a home foi de 206,5 para 213,5 kB e o laboratório ficou em 217 kB.
+
+## 2026-12-29 · Agente de verdade no Laboratório de IA
+
+O Diego pediu: "liga o agente de verdade no laboratório". Até ontem todas as saídas da simulação eram escritas à mão. Agora, na página do laboratório, a pessoa pode **escrever o próprio caso**, e os passos do agente do fluxo que ela montou são feitos por um modelo.
+
+- **Onde roda.** Na função que o site já tem, `supabase/functions/ai-score`, com uma ação nova (`laboratorio`). Uma função só para publicar, com os mesmos segredos e o mesmo teste. Nenhuma peça nova de infraestrutura.
+- **O que sai do navegador.** Só o processo, a lista de blocos e o caso (até 600 caracteres). O prompt de sistema nasce no servidor, do mesmo código do site (`nucleo.js`): é o prompt da aba Prompt mais o contexto da demonstração. Assim a função não vira um caminho aberto para qualquer instrução. O nome da empresa digitado na aba Prompt continua só no navegador.
+- **O que o modelo faz.** Um texto por passo do agente (saída em JSON com esquema) e a marca de caso delicado. Passos de pessoa e entregas continuam simulados, com o texto padrão do bloco: nada é enviado. A rodada só aparece se vier completa.
+- **A base.** Cada processo tem uma base curta de uma empresa inventada (`cenarios[].base`), que a pessoa pode abrir na tela. O agente só recebe a base se o fluxo tiver o passo "Consulta a base". Sem esse passo ele é instruído a dizer que a informação não está disponível: é o alerta "escreve sem base" do diagnóstico acontecendo de verdade.
+- **Modelo.** `claude-opus-5-6`, esforço baixo, teto de 3.000 tokens de saída e recusa com o fallback do servidor, como nas dicas do AI Score. Trocar por um modelo mais barato é uma constante na função (`MODELO_LABORATORIO`); a escolha é do Diego, porque é ela que define o custo por rodada.
+- **Abuso e custo.** O endpoint é público, então há teto: 40 rodadas por hora e 200 por dia no site inteiro (`LABORATORIO_POR_HORA` e `LABORATORIO_POR_DIA`, segredos opcionais). A contagem fica em `public.laboratorio_usos` (migração 0006), que guarda data, processo, tamanho do fluxo, situação e tokens. Sem limite por pessoa: exigiria guardar IP ou algo parecido, e o teto geral já segura o custo. Acima do teto, a tela avisa e os exemplos seguem rodando.
+- **Privacidade.** O texto digitado vai para a função e para a Anthropic, e volta. Não é gravado no banco nem escrito em log (o log de erro leva só o tipo do erro). A tela diz isso ao lado do campo e pede para não escrever dado pessoal nem sigiloso; a política de privacidade ganhou a seção "Laboratório de IA". Isso substitui, para este campo, o "fica no navegador" do registro de 28/12; o criador de prompt e o nome da empresa continuam só no navegador.
+- **Quando não responde.** Sem as envs do Supabase (dev, staging) a opção nem aparece. Com a função fora do ar, sem chave ou com resposta incompleta, a tela mostra um aviso e os casos de exemplo continuam.
+- **Na home** nada muda: a bancada fica só com os exemplos.
+
+**Peso.** A página do laboratório foi de 217,4 para 220,2 kB e a home de 213,6 para 216,4 kB (teto de 228 kB). As instruções do agente ficam em `src/content/simulador-instrucoes.ts`, que só o servidor importa.
+
+**Para ligar em produção** falta o que não é código: o projeto `site_resetia` do Supabase está pausado e não volta enquanto a conta estiver no limite de dois projetos ativos do plano gratuito; e a função precisa do segredo `ANTHROPIC_API_KEY`. Com o projeto de pé: aplicar a migração 0006 e publicar a função.

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { areas, criador, regras } from "@/content/prompt";
 import { type BlocoId, blocoPorId, blocos, cenarioPorId, cenarios, simulador } from "@/content/simulador";
 import { abrirEm, anatomia, montarPrompt, pedidoInicial, tarefaDe } from "@/lib/prompt";
@@ -6,17 +6,22 @@ import {
   bancadaInicial,
   blocosPara,
   calcularTempo,
+  casoDoAgente,
   diagnosticar,
   executar,
   formatarHoras,
   inserir,
   lerNumero,
+  lerRodada,
+  limitesAgente,
   mensagemFluxo,
   mover,
+  passosDoAgente,
   podeRodar,
   promptDoAgente,
   remover,
 } from "@/lib/simulador";
+import { laboratorio } from "@/lib/simulador-servidor";
 
 const atendimento = cenarioPorId("atendimento");
 const [orcamento, reclamacao] = atendimento.casos as [(typeof atendimento.casos)[0], (typeof atendimento.casos)[0]];
@@ -194,5 +199,159 @@ describe("laboratório: criador de prompt", () => {
   it("os links abrem o Claude e o ChatGPT com o prompt na caixa de mensagem", () => {
     expect(abrirEm.claude("Olá, mundo")).toBe("https://claude.ai/new?q=Ol%C3%A1%2C%20mundo");
     expect(abrirEm.chatgpt("a b")).toBe("https://chatgpt.com/?q=a%20b");
+  });
+});
+
+describe("laboratório: agente de verdade", () => {
+  const fluxo = atendimento.fluxo;
+  const caso = "Oi, quero 30 kits para a reunião de quinta. Vocês entregam no centro?";
+  const pedido = { cenario: "atendimento", fluxo, entrada: caso };
+  const rodada = {
+    delicado: false,
+    passos: { classificar: "Pedido de orçamento.", consultar: "Achou a regra.", redigir: "Olá! Entregamos sim." },
+  };
+
+  it("o servidor só aceita processo e blocos que existem, fluxo que roda com passo do agente e caso no tamanho", () => {
+    expect(laboratorio.lerPedido({ ...pedido, entrada: `  ${caso}  `, sistema: "outra coisa" })).toEqual(pedido);
+    const recusados: Record<string, unknown>[] = [
+      { cenario: "outro" },
+      { fluxo: ["whatsapp", "apagar", "responder"] },
+      { fluxo: ["whatsapp", "classificar", "classificar", "responder"] },
+      { fluxo: ["whatsapp", "aprovar", "responder"] },
+      { fluxo: ["classificar", "responder"] },
+      { fluxo: ["whatsapp", "classificar"] },
+      { fluxo: "whatsapp" },
+      { entrada: "x".repeat(limitesAgente.entrada.min - 1) },
+      { entrada: "x".repeat(limitesAgente.entrada.max + 1) },
+      { entrada: null },
+    ];
+    for (const mais of recusados)
+      expect(laboratorio.lerPedido({ ...pedido, ...mais }), JSON.stringify(mais)).toBeNull();
+  });
+
+  it("o prompt do servidor é o da aba Prompt, e a base da empresa só entra com o passo de consulta", () => {
+    const comBase = laboratorio.sistemaDoAgente(pedido as never);
+    expect(comBase).toContain(promptDoAgente(bancadaInicial(), "empresa do exemplo"));
+    for (const linha of atendimento.base) expect(comBase).toContain(`- ${linha}`);
+    expect(comBase).toContain(
+      "- classificar: Entende o pedido\n- consultar: Consulta a base\n- redigir: Escreve o texto",
+    );
+
+    const semConsulta = fluxo.filter((id) => id !== "consultar");
+    const semBase = laboratorio.sistemaDoAgente({ ...pedido, fluxo: semConsulta } as never);
+    for (const linha of atendimento.base) expect(semBase).not.toContain(linha);
+    expect(semBase).toMatch(/não enxerga nenhuma informação da empresa/);
+    // O caso vai na mensagem, nunca no prompt de sistema.
+    expect(comBase).not.toContain(caso);
+    expect(laboratorio.mensagemDoCaso(caso)).toContain(caso);
+  });
+
+  it("o esquema pede um texto por passo do agente, na ordem do fluxo, e mais nada", () => {
+    const esquema = laboratorio.esquemaRodada(fluxo);
+    expect(esquema.properties.passos.required).toEqual(["classificar", "consultar", "redigir"]);
+    expect(esquema.properties.passos.required).toEqual(passosDoAgente(fluxo));
+    expect(esquema.properties.passos.additionalProperties).toBe(false);
+    expect(esquema.required).toEqual(["passos", "delicado"]);
+  });
+
+  it("a rodada só vale completa: um texto por passo, em uma linha e dentro do limite", () => {
+    const suja = { delicado: true, passos: { ...rodada.passos, redigir: "  Olá!\n\nEntregamos   sim. ", sobra: "x" } };
+    expect(lerRodada(suja, fluxo)).toEqual({ delicado: true, passos: rodada.passos });
+    const longa = lerRodada({ ...rodada, passos: { ...rodada.passos, redigir: "a".repeat(5000) } }, fluxo)!;
+    expect(longa.passos.redigir).toHaveLength(limitesAgente.passo);
+    expect(longa.passos.redigir).toMatch(/…$/);
+    for (const ruim of [
+      null,
+      "texto",
+      { passos: rodada.passos },
+      { delicado: "sim", passos: rodada.passos },
+      { delicado: false, passos: { ...rodada.passos, redigir: "   " } },
+      { delicado: false, passos: { classificar: "a", consultar: "b" } },
+      { delicado: false, passos: { ...rodada.passos, redigir: 3 } },
+    ])
+      expect(lerRodada(ruim, fluxo), JSON.stringify(ruim)).toBeNull();
+  });
+
+  it("a rodada vira um caso: o agente escreve os passos dele, e o resto segue como nos exemplos", () => {
+    const r = executar(fluxo, casoDoAgente(caso, rodada));
+    expect(r.passos.map((p) => p.texto)).toEqual([
+      blocoPorId("whatsapp").saida,
+      "Pedido de orçamento.",
+      "Achou a regra.",
+      "Olá! Entregamos sim.",
+      blocoPorId("aprovar").saida,
+      blocoPorId("responder").saida,
+      blocoPorId("registrar").saida,
+    ]);
+    expect(r.delicado).toBeNull();
+
+    // Caso que o agente marcou como delicado: a exceção age, e sem pessoa antes da entrega o fim avisa.
+    const delicado = casoDoAgente(caso, { ...rodada, delicado: true });
+    const comExcecao = executar(["whatsapp", "classificar", "excecao", "responder"], delicado);
+    expect(comExcecao.passos[2]!.texto).toBe(simulador.agente.excecao);
+    expect(comExcecao.delicado).toBe("comPessoa");
+    expect(executar(["whatsapp", "classificar", "responder"], delicado).delicado).toBe("semPessoa");
+  });
+});
+
+describe("laboratório: chamada ao agente no navegador", () => {
+  const fluxo = atendimento.fluxo;
+  const ok = { status: "ok", delicado: false, passos: { classificar: "a", consultar: "b", redigir: "c" } };
+
+  async function carregar(ativo = true) {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", ativo ? "https://projeto.supabase.co" : "");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", ativo ? "chave-anon" : "");
+    return import("@/lib/simulador-agente");
+  }
+  const responder = (corpo: unknown, status = 200) => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(corpo), { status }));
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  };
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("manda só o processo, os blocos e o caso, e devolve a rodada conferida", async () => {
+    const { agenteLigado, pedirRodada } = await carregar();
+    const fetchMock = responder(ok);
+    expect(agenteLigado()).toBe(true);
+    expect(await pedirRodada("atendimento", fluxo, "Quero 30 kits para quinta.")).toEqual({
+      delicado: false,
+      passos: ok.passos,
+    });
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("https://projeto.supabase.co/functions/v1/ai-score");
+    expect(JSON.parse(String(init.body))).toEqual({
+      acao: "laboratorio",
+      cenario: "atendimento",
+      fluxo,
+      entrada: "Quero 30 kits para quinta.",
+    });
+  });
+
+  it("limite, resposta incompleta, erro do servidor e rede fora viram mensagem, nunca uma rodada pela metade", async () => {
+    const { pedirRodada } = await carregar();
+    const pedir = () => pedirRodada("atendimento", fluxo, "Quero 30 kits para quinta.");
+    responder({ status: "limite" });
+    expect(await pedir()).toBe("limite");
+    responder({ status: "indisponivel" });
+    expect(await pedir()).toBe("falhou");
+    responder({ ...ok, passos: { classificar: "a" } });
+    expect(await pedir()).toBe("falhou");
+    responder({ erro: "pedido" }, 400);
+    expect(await pedir()).toBe("falhou");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("rede")));
+    expect(await pedir()).toBe("falhou");
+  });
+
+  it("sem o Supabase configurado, a bancada não oferece o agente e nada vai para a rede", async () => {
+    const { agenteLigado, pedirRodada } = await carregar(false);
+    const fetchMock = responder(ok);
+    expect(agenteLigado()).toBe(false);
+    expect(await pedirRodada("atendimento", fluxo, "Quero 30 kits para quinta.")).toBe("falhou");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

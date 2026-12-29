@@ -19,7 +19,7 @@ esperar "violates check constraint \"leads_email_check\""
 esperar "violates check constraint \"leads_whatsapp_check\""
 esperar "violates check constraint \"avaliacoes_desafios_check\""
 esperar "violates check constraint \"leads_status_check\""
-[ "$(grep -c 'permission denied for table' <<<"$SAIDA")" -eq 16 ] || { echo "FALHOU: esperadas 16 permissões negadas"; exit 1; }
+[ "$(grep -c 'permission denied for table' <<<"$SAIDA")" -eq 19 ] || { echo "FALHOU: esperadas 19 permissões negadas"; exit 1; }
 esperar "permission denied for function eh_admin"
 esperar " contatado | Ligar quinta | t"
 esperar " Etapa Um | Empresa Etapa | 5511999990000 | t             | novo"
@@ -54,4 +54,9 @@ esperar " sem admin ve arquivos | 0"
 esperar " admin ve arquivos | 1"
 esperar " admin apagou, restam | 0"
 esperar " admin ve depois de excluir | 1"
+# Laboratório (0006): só a função escreve; o admin lê; o anônimo e o logado comum não veem nada.
+[ "$(grep -c 'permission denied for table laboratorio_usos' <<<"$SAIDA")" -eq 3 ] || { echo "FALHOU: esperadas 3 permissões negadas em laboratorio_usos"; exit 1; }
+esperar " sem admin ve usos | 0"
+esperar " admin ve usos | 1"
+esperar "violates check constraint \"laboratorio_usos_cenario_check\""
 echo "Banco OK: RLS, permissões, CHECKs e gatilhos como esperado."

@@ -216,6 +216,10 @@ export interface Cenario {
   /** Vezes por mês, como ponto de partida. */
   vezes: number;
   casos: Caso[];
+  /** Pede o caso de quem vai testar com o agente de verdade. */
+  dica: string;
+  /** O que o agente de verdade sabe da empresa do exemplo. Ele só enxerga isto se o fluxo tiver o passo de consulta. */
+  base: string[];
 }
 
 export const cenarios: Cenario[] = [
@@ -226,6 +230,14 @@ export const cenarios: Cenario[] = [
     papel: "atende os pedidos que chegam pelo WhatsApp",
     fluxo: ["whatsapp", "classificar", "consultar", "redigir", "aprovar", "responder", "registrar"],
     vezes: 300,
+    dica: "Escreva a mensagem que um cliente mandaria.",
+    base: [
+      "A empresa entrega kits de café da manhã para empresas, de segunda a sábado, só dentro da cidade.",
+      "Pedido mínimo de 20 kits, com pelo menos dois dias de antecedência.",
+      "Cancelamento sem custo até a véspera da entrega.",
+      "Reclamação, pedido que chegou errado e pedido de cancelamento vão para uma pessoa do time.",
+      "Preço e desconto, só o time de vendas informa.",
+    ],
     casos: [
       {
         id: "orcamento",
@@ -273,6 +285,14 @@ export const cenarios: Cenario[] = [
     papel: "monta o relatório semanal de indicadores",
     fluxo: ["agenda", "consultar", "comparar", "redigir", "aprovar", "responder", "registrar"],
     vezes: 4,
+    dica: "Escreva os números da semana, do jeito que você os recebe.",
+    base: [
+      "O relatório acompanha três números: vendas, atendimentos resolvidos e produtos em falta no estoque.",
+      "Metas: vendas iguais ou acima da semana anterior, nove em cada dez atendimentos resolvidos e nenhum produto em falta.",
+      "Número abaixo da meta vai no topo do relatório, com a pergunta sobre o que mudou.",
+      "Queda forte em qualquer número: a gestora da área vê antes de o relatório sair.",
+      "O relatório tem uma página e vai para a diretoria.",
+    ],
     casos: [
       {
         id: "normal",
@@ -319,6 +339,13 @@ export const cenarios: Cenario[] = [
     papel: "confere os documentos que chegam",
     fluxo: ["arquivo", "extrair", "comparar", "excecao", "registrar", "avisar"],
     vezes: 120,
+    dica: "Descreva o documento que chegou e o que ele precisa bater.",
+    base: [
+      "Toda nota fiscal de fornecedor precisa bater com o pedido de compra: itens, quantidades e data.",
+      "Com qualquer diferença entre a nota e o pedido, a nota não é paga e o caso vai para Compras decidir.",
+      "Nota sem pedido de compra também vai para Compras.",
+      "Nota conferida e sem diferença: o Financeiro é avisado para pagar no prazo.",
+    ],
     casos: [
       {
         id: "certo",
@@ -364,6 +391,14 @@ export const cenarios: Cenario[] = [
     papel: "cuida dos contatos que chegam pelo formulário do site",
     fluxo: ["formulario", "extrair", "priorizar", "redigir", "aprovar", "responder", "registrar"],
     vezes: 80,
+    dica: "Escreva o que a pessoa preencheu no formulário.",
+    base: [
+      "A empresa vende treinamento para equipes comerciais de outras empresas.",
+      "Perfil de cliente: empresa com equipe de vendas, em contato feito por quem decide ou influencia a compra.",
+      "Contato do perfil: a primeira resposta oferece dois horários para uma conversa com o vendedor.",
+      "Contato fora do perfil, como estudante ou fornecedor: resposta educada, com o link dos materiais abertos.",
+      "Proposta e condições, só o vendedor envia, depois da primeira conversa.",
+    ],
     casos: [
       {
         id: "perfil",
@@ -494,6 +529,27 @@ export const simulador = {
     passo: "passo",
     passos: "passos",
     aviso: "Casos inventados para a demonstração. Nada é enviado de verdade.",
+  },
+  agente: {
+    pilula: "Escrever o meu caso",
+    rotulo: "O que chega",
+    botao: "Rodar com o agente",
+    denovo: "Rodar de novo com o agente",
+    curto: "Escreva o caso com um pouco mais de detalhe para rodar.",
+    pedindo: "O agente está lendo o seu caso. Leva alguns segundos.",
+    falhou: "O agente não respondeu agora. Tente de novo em instantes ou rode um caso de exemplo.",
+    limite:
+      "O laboratório chegou ao limite de testes com o agente por agora. Rode um caso de exemplo ou volte mais tarde.",
+    semAgente: "Este fluxo não tem passo do agente, então não há o que a IA fazer. Coloque um passo do agente.",
+    excecao: "O caso fugiu da regra e foi para uma pessoa decidir.",
+    base: {
+      titulo: "Ver a base que o agente consulta",
+      nota: "Empresa inventada para a demonstração. O agente só enxerga esta base se o fluxo tiver o passo Consulta a base.",
+    },
+    privacidade:
+      "O que você escrever vai para um modelo de IA (Claude, da Anthropic) fazer os passos do agente. A Reset IA não guarda o texto. Não escreva dados pessoais nem informação sigilosa.",
+    aviso:
+      "Os passos do agente foram escritos agora por IA, a partir do seu caso. Os passos de pessoas e as entregas são simulados: nada é enviado de verdade.",
   },
   prompt: {
     titulo: "O prompt do agente deste fluxo",

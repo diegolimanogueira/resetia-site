@@ -1,14 +1,20 @@
-// Função do RESET AI Score (Supabase Edge Function, Deno). Três ações, por POST JSON {acao, ...}:
+// Função do site da Reset IA (Supabase Edge Function, Deno). Quatro ações, por POST JSON {acao, ...}:
 //   dicas             {avaliacao_id, lead_id} -> dicas de evolução para as dimensões de nota baixa.
 //   enviar-relatorio  {avaliacao_id, lead_id} -> envia o relatório completo por e-mail ao lead (uma vez).
 //   email-reset       {lead_id, assunto, corpo} + token de um admin -> envia o e-mail sobre a Reset IA.
+//   laboratorio       {cenario, fluxo, entrada} -> o agente de verdade do Laboratório de IA faz os passos do
+//                     agente do fluxo que a pessoa montou, para o caso que ela escreveu.
 // Dicas: um agente escritor e um agente revisor (Claude), saída em JSON com esquema, e um validador em código
 // (nucleo.js, o mesmo código do site) que descarta números, marcas e promessas; sem chave ou com falha, a
 // biblioteca de dicas. Os agentes só recebem fatos estruturados (alternativas escolhidas, notas, rótulos):
 // nenhum texto digitado por quem respondeu entra no prompt.
+// Laboratório: é a única ação que recebe texto digitado por quem visita o site. O navegador manda só o processo,
+// os blocos e o caso; o prompt nasce aqui, do mesmo código do site (nucleo.js). O texto vai para o modelo e
+// volta: não é gravado nem entra em log. A tabela laboratorio_usos guarda só a contagem, para o limite e o custo.
 // Segredos (Supabase -> Edge Functions -> Secrets): ANTHROPIC_API_KEY, RESEND_API_KEY, EMAIL_REMETENTE
-// ("Reset IA <contato@resetia.com.br>"), EMAIL_RESPOSTA (opcional), SITE_URL (opcional), DICAS_POR_HORA e
-// RELATORIOS_POR_HORA (opcionais, limites contra abuso). SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY vêm do Supabase.
+// ("Reset IA <contato@resetia.com.br>"), EMAIL_RESPOSTA (opcional), SITE_URL (opcional), DICAS_POR_HORA,
+// RELATORIOS_POR_HORA, LABORATORIO_POR_HORA e LABORATORIO_POR_DIA (opcionais, limites contra abuso).
+// SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY vêm do Supabase.
 // Limites: qualquer pessoa cria um lead (o anônimo insere), então a função limita gerações por IA e e-mails de
 // relatório por hora, e no máximo três relatórios por endereço por dia; acima disso, biblioteca e "limite".
 import Anthropic from "npm:@anthropic-ai/sdk@1.3.0";
@@ -19,11 +25,16 @@ const SUPABASE_URL = env("SUPABASE_URL");
 const SERVICO = env("SUPABASE_SERVICE_ROLE_KEY");
 const SITE = (env("SITE_URL") || "https://www.resetia.com.br").replace(/\/$/, "");
 const MODELO = "claude-opus-5-5";
+// O laboratório responde na hora, para quem está na página: uma chamada só, curta, com teto de saída baixo.
+const MODELO_LABORATORIO = "claude-opus-5-6";
+const SAIDA_LABORATORIO = 3000;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const limite = (k: string, padrao: number) => (Number(env(k)) > 0 ? Number(env(k)) : padrao);
 const DICAS_POR_HORA = limite("DICAS_POR_HORA", 20);
 const RELATORIOS_POR_HORA = limite("RELATORIOS_POR_HORA", 30);
 const RELATORIOS_POR_ENDERECO_DIA = 3;
+const LABORATORIO_POR_HORA = limite("LABORATORIO_POR_HORA", 40);
+const LABORATORIO_POR_DIA = limite("LABORATORIO_POR_DIA", 200);
 const desde = (ms: number) => encodeURIComponent(new Date(Date.now() - ms).toISOString());
 
 const cors = {
@@ -86,34 +97,43 @@ function analisarLead(lead: Lead) {
 
 // Dicas -------------------------------------------------------------------------------------------------------
 
-/** Escritor e revisor: a mesma chamada com instruções diferentes; JSON garantido pelo esquema. */
+/**
+ * Uma chamada ao Claude com saída em JSON garantida pelo esquema. Devolve o JSON e o consumo, ou null se a
+ * resposta não terminou direito (recusa, corte por tamanho, esquema não cumprido).
+ */
+async function pedirJson(
+  cliente: Anthropic,
+  p: { modelo: string; sistema: string; conteudo: string; esquema: unknown; saida: number },
+) {
+  // fallbacks "default": se o modelo recusar, o próprio servidor tenta o modelo recomendado para o caso.
+  const r = await cliente.beta.messages.create({
+    model: p.modelo,
+    max_tokens: p.saida,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low", format: { type: "json_schema", schema: p.esquema } },
+    system: p.sistema,
+    messages: [{ role: "user", content: p.conteudo }],
+  } as unknown as Anthropic.Beta.MessageCreateParamsNonStreaming);
+  if (r.stop_reason !== "end_turn") return null;
+  const texto = r.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")?.text;
+  if (!texto) return null;
+  try {
+    return { dados: JSON.parse(texto) as unknown, uso: r.usage };
+  } catch {
+    return null;
+  }
+}
+
+/** Escritor e revisor: a mesma chamada com instruções diferentes. */
 async function gerarComIa(fatos: unknown, alvos: string[]) {
   const chave = env("ANTHROPIC_API_KEY");
   if (!chave) return null;
   // Duas chamadas de até 55 s cabem no limite de 150 s da função.
   const cliente = new Anthropic({ apiKey: chave, timeout: 55_000, maxRetries: 0 });
   const esquema = nucleo.esquemaDicas(alvos);
-
-  async function pedir(sistema: string, conteudo: string) {
-    // fallbacks "default": se o modelo recusar, o próprio servidor tenta o modelo recomendado para o caso.
-    const r = await cliente.beta.messages.create({
-      model: MODELO,
-      max_tokens: 16000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      output_config: { effort: "low", format: { type: "json_schema", schema: esquema } },
-      system: sistema,
-      messages: [{ role: "user", content: conteudo }],
-    } as unknown as Anthropic.Beta.MessageCreateParamsNonStreaming);
-    if (r.stop_reason !== "end_turn") return null;
-    const texto = r.content.find((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")?.text;
-    if (!texto) return null;
-    try {
-      return JSON.parse(texto) as unknown;
-    } catch {
-      return null;
-    }
-  }
+  const pedir = async (sistema: string, conteudo: string) =>
+    (await pedirJson(cliente, { modelo: MODELO, sistema, conteudo, esquema, saida: 16000 }))?.dados ?? null;
 
   const fatosJson = JSON.stringify(fatos, null, 2);
   const rascunho = await pedir(nucleo.instrucoes.escritor, `Fatos:\n${fatosJson}`);
@@ -254,6 +274,63 @@ async function adminDoToken(req: Request): Promise<string | null> {
   return linhas.length ? (usuario.email ?? "admin") : null;
 }
 
+// Laboratório de IA ---------------------------------------------------------------------------------------------
+
+type Pedido = NonNullable<ReturnType<typeof nucleo.laboratorio.lerPedido>>;
+
+/**
+ * Roda os passos do agente para o caso que a pessoa escreveu. "limite" quando a cota da hora ou do dia acabou;
+ * "indisponivel" sem chave, sem contagem ou se o modelo não devolveu uma rodada completa. A linha em
+ * laboratorio_usos entra antes da chamada: o que conta para o limite é o pedido, não o sucesso.
+ */
+async function rodarLaboratorio(pedido: Pedido) {
+  const chave = env("ANTHROPIC_API_KEY");
+  if (!chave) return { status: "indisponivel" };
+  const [hora, dia] = await Promise.all([
+    contar(`laboratorio_usos?criado_em=gte.${desde(3_600_000)}&select=id`),
+    contar(`laboratorio_usos?criado_em=gte.${desde(86_400_000)}&select=id`),
+  ]);
+  if (hora >= LABORATORIO_POR_HORA || dia >= LABORATORIO_POR_DIA) {
+    console.warn("laboratorio: limite atingido");
+    return { status: "limite" };
+  }
+  const reserva = await rest("laboratorio_usos", {
+    method: "POST",
+    headers: { Prefer: "return=representation" },
+    body: JSON.stringify({ cenario: pedido.cenario, passos: pedido.fluxo.length }),
+  });
+  const [uso] = reserva.ok ? ((await reserva.json()) as Array<{ id: number }>) : [];
+  if (!uso) return { status: "indisponivel" };
+
+  let rodada: ReturnType<typeof nucleo.laboratorio.lerRodada> = null;
+  let consumo: { input_tokens?: number; output_tokens?: number } | null = null;
+  try {
+    const cliente = new Anthropic({ apiKey: chave, timeout: 40_000, maxRetries: 0 });
+    const r = await pedirJson(cliente, {
+      modelo: MODELO_LABORATORIO,
+      sistema: nucleo.laboratorio.sistemaDoAgente(pedido),
+      conteudo: nucleo.laboratorio.mensagemDoCaso(pedido.entrada),
+      esquema: nucleo.laboratorio.esquemaRodada(pedido.fluxo),
+      saida: SAIDA_LABORATORIO,
+    });
+    consumo = r?.uso ?? null;
+    rodada = r ? nucleo.laboratorio.lerRodada(r.dados, pedido.fluxo) : null;
+  } catch (erro) {
+    // Só o tipo do erro: a mensagem de uma falha da API não deve levar o que a pessoa escreveu para o log.
+    console.error("laboratorio", erro instanceof Error ? erro.name : "erro");
+  }
+  await rest(`laboratorio_usos?id=eq.${uso.id}`, {
+    method: "PATCH",
+    headers: { Prefer: "return=minimal" },
+    body: JSON.stringify({
+      situacao: rodada ? "ok" : "falhou",
+      tokens_entrada: consumo?.input_tokens ?? null,
+      tokens_saida: consumo?.output_tokens ?? null,
+    }),
+  });
+  return rodada ? { status: "ok", ...rodada } : { status: "indisponivel" };
+}
+
 // Rotas -------------------------------------------------------------------------------------------------------
 
 Deno.serve(async (req) => {
@@ -315,6 +392,12 @@ Deno.serve(async (req) => {
         });
       await registrar(lead.id, "relatorio", email.assunto, envio, "sistema");
       return resposta({ status: envio.status });
+    }
+
+    if (corpo.acao === "laboratorio") {
+      const pedido = nucleo.laboratorio.lerPedido(corpo);
+      if (!pedido) return resposta({ erro: "pedido" }, 400);
+      return resposta(await rodarLaboratorio(pedido));
     }
 
     if (corpo.acao === "email-reset") {

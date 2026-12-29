@@ -1,12 +1,14 @@
 /**
  * Ponto de entrada do código compartilhado com a função supabase/functions/ai-score (Deno). `npm run funcao:nucleo`
  * empacota este arquivo, e tudo o que ele importa, em supabase/functions/ai-score/nucleo.js: a função calcula,
- * analisa, monta as dicas e os e-mails com o mesmo código do site. Nada aqui pode usar APIs do navegador.
+ * analisa, monta as dicas e os e-mails com o mesmo código do site, e roda o agente do Laboratório de IA com os
+ * mesmos blocos e o mesmo prompt (`laboratorio`). Nada aqui pode usar APIs do navegador.
  */
 import { biblioteca } from "@/content/ai-score-dicas";
 import { instrucoes } from "@/content/ai-score-instrucoes";
 import { dimensoes, modulosArea, niveis, relatorio, resultadoTextos } from "@/content/ai-score-questionario";
 import { nomesSolucoes } from "@/content/solucoes-nomes";
+import { laboratorio } from "@/lib/simulador-servidor";
 import { waUrl } from "@/lib/whatsapp";
 import { analisar } from "./analisar";
 import { calcular } from "./calcular";
@@ -30,6 +32,7 @@ export {
   esquemaDicas,
   fatosParaDicas,
   instrucoes,
+  laboratorio,
   montarDicas,
   montarEmailRelatorio,
   montarEmailReset,

@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useEffect, useId, useState } from "react";
+import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Botao, BotaoAcao } from "@/components/ui/botao";
 import { classesEntrada } from "@/components/ui/campo";
 import { Copiar, TextoPrompt } from "@/components/ui/copiar";
@@ -8,6 +8,7 @@ import { LinkSeta } from "@/components/ui/link-seta";
 import { Pilula } from "@/components/ui/pilula";
 import {
   type BlocoId,
+  type Caso,
   type TipoBloco,
   achados,
   blocoPorId,
@@ -20,24 +21,29 @@ import {
   bancadaInicial,
   blocosPara,
   calcularTempo,
+  casoDoAgente,
   diagnosticar,
   executar,
   formatarHoras,
   inserir,
   lerNumero,
+  limitesAgente,
   mensagemFluxo,
   minutosDe,
   mover,
+  passosDoAgente,
   podeRodar,
   preencher,
   promptDoAgente,
   remover,
 } from "@/lib/simulador";
+import { agenteLigado, pedirRodada } from "@/lib/simulador-agente";
 import { cn } from "@/lib/utils";
 import { waUrl } from "@/lib/whatsapp";
 
 const r = simulador.rotulos;
 const t = simulador.rodar;
+const a = simulador.agente;
 /** Intervalo entre um passo e outro da simulação. Com movimento reduzido, os passos saem de uma vez. */
 const RITMO_MS = 700;
 
@@ -47,6 +53,8 @@ interface Rodada {
   visiveis: number;
   aprovacao: "aprovado" | "ajustado" | null;
 }
+/** Como está o pedido ao agente de verdade: esperando a resposta ou por que não deu. */
+type Pedido = "pedindo" | "curto" | "semAgente" | "falhou" | "limite";
 
 /** Forma de cada tipo de bloco: losango é gatilho, quadrado verde é agente, círculo é pessoa, quadrado azul é ação. */
 const formas: Record<TipoBloco, string> = {
@@ -176,9 +184,10 @@ function Numero({
 
 /**
  * Bancada do laboratório: a pessoa escolhe um processo, monta o fluxo com blocos, lê o diagnóstico e roda um caso
- * de exemplo passo a passo (a aprovação para e espera o clique). Na página do laboratório (`completo`), o painel
- * traz também o prompt do agente e a conta de tempo; na home fica só a simulação. O botão final abre o WhatsApp
- * com o fluxo escrito.
+ * de exemplo passo a passo (a aprovação para e espera o clique). Na página do laboratório (`completo`), ela
+ * também pode escrever o próprio caso: aí os passos do agente são feitos de verdade por um modelo, no servidor
+ * (lib/simulador-agente), e o painel traz ainda o prompt do agente e a conta de tempo. Na home fica só a
+ * simulação dos casos de exemplo. O botão final abre o WhatsApp com o fluxo escrito.
  */
 export function Bancada({ completo = false, origem }: { completo?: boolean; origem: string }) {
   const id = useId();
@@ -188,9 +197,16 @@ export function Bancada({ completo = false, origem }: { completo?: boolean; orig
   const [aba, setAba] = useState<Aba>("rodar");
   const [rodada, setRodada] = useState<Rodada | null>(null);
   const [empresa, setEmpresa] = useState("");
+  // Caso escrito pela pessoa, para o agente de verdade: o texto, o pedido em andamento e o que o agente devolveu.
+  const [meu, setMeu] = useState(false);
+  const [texto, setTexto] = useState("");
+  const [pedido, setPedido] = useState<Pedido | null>(null);
+  const [casoAgente, setCasoAgente] = useState<Caso | null>(null);
+  const vez = useRef(0);
 
   const cenario = cenarioPorId(bancada.cenario);
-  const caso = cenario.casos.find((c) => c.id === casoId) ?? cenario.casos[0]!;
+  const exemplo = cenario.casos.find((c) => c.id === casoId) ?? cenario.casos[0]!;
+  const caso = meu && casoAgente ? casoAgente : exemplo;
   const { fluxo } = bancada;
   const lista = diagnosticar(fluxo);
   const pode = podeRodar(fluxo);
@@ -200,10 +216,31 @@ export function Bancada({ completo = false, origem }: { completo?: boolean; orig
   const tempo = calcularTempo(bancada);
   const prompt = promptDoAgente(bancada, empresa);
 
-  // Qualquer mudança no fluxo ou no caso zera a simulação: o que estava na tela já não vale.
+  // Qualquer mudança no fluxo ou no caso zera a simulação: o que estava na tela já não vale, e a resposta de um
+  // pedido que ainda estiver a caminho é descartada.
+  const zerar = () => {
+    vez.current += 1;
+    setRodada(null);
+    setPedido(null);
+    setCasoAgente(null);
+  };
   const mudar = (novo: Partial<Estado>) => {
     setBancada((b) => ({ ...b, ...novo }));
-    setRodada(null);
+    zerar();
+  };
+  const rodarComAgente = async () => {
+    const entrada = texto.trim();
+    zerar();
+    if (entrada.length < limitesAgente.entrada.min) return setPedido("curto");
+    if (passosDoAgente(fluxo).length === 0) return setPedido("semAgente");
+    const minha = vez.current;
+    setPedido("pedindo");
+    const resposta = await pedirRodada(bancada.cenario, fluxo, entrada);
+    if (minha !== vez.current) return;
+    if (typeof resposta === "string") return setPedido(resposta);
+    setPedido(null);
+    setCasoAgente(casoDoAgente(entrada, resposta));
+    setRodada({ visiveis: 1, aprovacao: null });
   };
   const trocarFluxo = (novo: BlocoId[]) => {
     mudar({ fluxo: novo });
@@ -235,32 +272,80 @@ export function Bancada({ completo = false, origem }: { completo?: boolean; orig
         {cenario.casos.map((c) => (
           <Pilula
             key={c.id}
-            ativa={c.id === caso.id}
+            ativa={!meu && c.id === exemplo.id}
             onClick={() => {
               setCasoId(c.id);
-              setRodada(null);
+              setMeu(false);
+              zerar();
             }}
           >
             {c.nome}
           </Pilula>
         ))}
+        {completo && agenteLigado() ? (
+          <Pilula
+            ativa={meu}
+            data-caso="meu"
+            onClick={() => {
+              setMeu(true);
+              zerar();
+            }}
+          >
+            {a.pilula}
+          </Pilula>
+        ) : null}
       </div>
-      <div className="border-l-azul mt-5 border-l-2 pl-4">
-        <p className="text-fg-2 text-[11px] font-bold tracking-[.12em] uppercase">{t.chega}</p>
-        <p className="mt-1 text-[15px] leading-[1.55]">{caso.entrada}</p>
-      </div>
+      {meu ? (
+        <div className="mt-5" data-meu-caso>
+          <label htmlFor={`${id}-caso`} className="text-fg-2 text-[11px] font-bold tracking-[.12em] uppercase">
+            {a.rotulo}
+          </label>
+          <textarea
+            id={`${id}-caso`}
+            rows={4}
+            maxLength={limitesAgente.entrada.max}
+            placeholder={cenario.dica}
+            value={texto}
+            onChange={(e) => {
+              setTexto(e.target.value);
+              zerar();
+            }}
+            className={cn(classesEntrada, "mt-1.5 resize-y text-[15px] leading-[1.55]")}
+          />
+          <p className="text-fg-2 mt-2 text-[12px] leading-[1.5]">{a.privacidade}</p>
+          <details className="mt-3 text-[13px] leading-[1.55]">
+            <summary className="cursor-pointer font-semibold underline underline-offset-4">{a.base.titulo}</summary>
+            <ul className="mt-2 flex list-disc flex-col gap-1 pl-5">
+              {cenario.base.map((linha) => (
+                <li key={linha}>{linha}</li>
+              ))}
+            </ul>
+            <p className="text-fg-2 mt-2">{a.base.nota}</p>
+          </details>
+        </div>
+      ) : (
+        <div className="border-l-azul mt-5 border-l-2 pl-4">
+          <p className="text-fg-2 text-[11px] font-bold tracking-[.12em] uppercase">{t.chega}</p>
+          <p className="mt-1 text-[15px] leading-[1.55]">{exemplo.entrada}</p>
+        </div>
+      )}
       <BotaoAcao
         type="button"
         tamanho="sm"
         className="mt-5 disabled:cursor-not-allowed"
-        disabled={!pode}
-        onClick={() => setRodada({ visiveis: 1, aprovacao: null })}
+        disabled={!pode || pedido === "pedindo"}
+        onClick={meu ? rodarComAgente : () => setRodada({ visiveis: 1, aprovacao: null })}
       >
-        <span aria-hidden="true">▶</span> {rodada ? t.denovo : t.botao}
+        <span aria-hidden="true">▶</span> {meu ? (casoAgente ? a.denovo : a.botao) : rodada ? t.denovo : t.botao}
       </BotaoAcao>
       {pode ? null : <p className="text-fg-2 mt-3 text-[13px] leading-[1.5]">{t.impedido}</p>}
 
       <div aria-live="polite" data-registro>
+        {meu && pedido ? (
+          <p data-agente={pedido} className="border-fg mt-5 border-l-2 pl-2.5 text-[14px] leading-[1.5] font-semibold">
+            {a[pedido]}
+          </p>
+        ) : null}
         {rodada ? (
           <ol className="mt-6 flex flex-col gap-4">
             {resultado.passos.slice(0, rodada.visiveis).map((p, i) => {
@@ -323,7 +408,11 @@ export function Bancada({ completo = false, origem }: { completo?: boolean; orig
           </div>
         ) : null}
       </div>
-      <p className="text-fg-2 mt-6 text-[12px] leading-[1.5]">{t.aviso}</p>
+      {meu && !casoAgente ? null : (
+        <p className="text-fg-2 mt-6 text-[12px] leading-[1.5]" data-aviso>
+          {meu ? a.aviso : t.aviso}
+        </p>
+      )}
     </>
   );
 
@@ -430,7 +519,7 @@ export function Bancada({ completo = false, origem }: { completo?: boolean; orig
               setBancada(bancadaInicial(c.id));
               setCasoId(c.casos[0]!.id);
               setInsercao(null);
-              setRodada(null);
+              zerar();
             }}
           >
             {c.nome}
