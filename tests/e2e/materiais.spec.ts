@@ -32,11 +32,11 @@ const PUBLICADO = {
 async function simularPublico(page: Page) {
   const eventos: Array<Record<string, unknown>> = [];
   const buscas: string[] = [];
-  await page.context().route("**/rest/v1/rpc/registrar_material", async (rota) => {
+  await page.context().route("**/rest/v1/rpc/site_registrar_material", async (rota) => {
     eventos.push(rota.request().postDataJSON() as Record<string, unknown>);
     await rota.fulfill({ json: true });
   });
-  await page.context().route(/\/rest\/v1\/materiais\?/, async (rota) => {
+  await page.context().route(/\/rest\/v1\/site_materiais\?/, async (rota) => {
     const url = new URL(rota.request().url());
     const palavra = (url.searchParams.get("palavra") ?? "").replace(/^eq\./, "");
     buscas.push(palavra);
@@ -45,7 +45,7 @@ async function simularPublico(page: Page) {
     if (palavra === "fora-do-ar") return rota.fulfill({ status: 500, json: {} });
     await rota.fulfill({ json: palavra === PUBLICADO.palavra ? [PUBLICADO] : [] });
   });
-  await page.context().route("**/storage/v1/object/public/materiais/**", (rota) =>
+  await page.context().route("**/storage/v1/object/public/site-materiais/**", (rota) =>
     // HTML no lugar do PDF: o que se testa é o clique e o contador, não o leitor de PDF de cada navegador.
     rota.fulfill({ contentType: "text/html", body: "<p>PDF</p>" }),
   );
@@ -67,7 +67,7 @@ test("material: título, descrição, botão do PDF, contadores e o convite do f
   await expect(page.getByText(PUBLICADO.descricao)).toBeVisible();
   await expect(page.getByText(materiais.formato("2,3 MB"))).toBeVisible();
   const baixar = page.getByRole("link", { name: materiais.baixar });
-  await expect(baixar).toHaveAttribute("href", /\/storage\/v1\/object\/public\/materiais\/d{8}-.+\/brabo\.pdf$/);
+  await expect(baixar).toHaveAttribute("href", /\/storage\/v1\/object\/public\/site-materiais\/d{8}-.+\/brabo\.pdf$/);
   await expect(baixar).toHaveAttribute("target", "_blank");
   await expect(baixar).toHaveAttribute("rel", "noopener");
   await expect.poll(() => eventos).toEqual([{ p_palavra: "brabo", p_evento: "acesso" }]);
@@ -139,24 +139,24 @@ async function simularAdmin(page: Page) {
       },
     }),
   );
-  await page.route("**/storage/v1/object/materiais/**", async (rota) => {
+  await page.route("**/storage/v1/object/site-materiais/**", async (rota) => {
     const r = rota.request();
     expect(r.headers()["authorization"]).toBe("Bearer token");
-    const caminho = new URL(r.url()).pathname.split("/object/materiais/")[1];
+    const caminho = new URL(r.url()).pathname.split("/object/site-materiais/")[1];
     if (r.method() === "DELETE") {
       apagados.push(caminho);
       return rota.fulfill({ json: { message: "Successfully deleted" } });
     }
     expect(r.headers()["content-type"]).toBe("application/pdf");
     envios.push(caminho);
-    await rota.fulfill({ json: { Key: `materiais/${caminho}` } });
+    await rota.fulfill({ json: { Key: `site-materiais/${caminho}` } });
   });
   await page.route("**/rest/v1/**", async (rota) => {
     const r = rota.request();
     const url = new URL(r.url());
     expect(r.headers()["authorization"]).toBe("Bearer token");
-    if (url.pathname.endsWith("/rpc/eh_admin")) return rota.fulfill({ json: true });
-    if (!url.pathname.endsWith("/materiais")) return rota.fulfill({ json: [] });
+    if (url.pathname.endsWith("/rpc/site_eh_admin")) return rota.fulfill({ json: true });
+    if (!url.pathname.endsWith("/site_materiais")) return rota.fulfill({ json: [] });
     const id = (url.searchParams.get("id") ?? "").replace(/^eq\./, "");
     if (r.method() === "GET") return rota.fulfill({ json: linhas });
     const corpo = r.method() === "DELETE" ? null : (r.postDataJSON() as Record<string, unknown>);

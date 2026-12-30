@@ -39,7 +39,7 @@ describe("cliente anônimo (inserções)", () => {
     fetchMock.mockResolvedValue(resposta(201));
     expect(await inserir("avaliacoes", { id: "a1" })).toBe("ok");
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://projeto.supabase.co/rest/v1/avaliacoes");
+    expect(url).toBe("https://projeto.supabase.co/rest/v1/site_avaliacoes");
     expect(init.method).toBe("POST");
     expect(init.headers).toMatchObject({
       apikey: "chave-anon",
@@ -69,8 +69,8 @@ describe("cliente anônimo (inserções)", () => {
     fetchMock.mockResolvedValue(resposta(201));
     await reenviarPendentes();
     expect(fetchMock.mock.calls.slice(2).map(([url]) => url)).toEqual([
-      "https://projeto.supabase.co/rest/v1/avaliacoes",
-      "https://projeto.supabase.co/rest/v1/leads",
+      "https://projeto.supabase.co/rest/v1/site_avaliacoes",
+      "https://projeto.supabase.co/rest/v1/site_leads",
     ]);
     expect(localStorage.getItem("resetia.ai-score.pendentes")).toBeNull();
   });
@@ -82,7 +82,7 @@ describe("etapa 2: completar o lead pela função do banco", () => {
     fetchMock.mockResolvedValueOnce(resposta(200, true));
     expect(await enviarChamada("completar_lead", { p_id: "l1", p_empresa: "X" })).toBe("ok");
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://projeto.supabase.co/rest/v1/rpc/completar_lead");
+    expect(url).toBe("https://projeto.supabase.co/rest/v1/rpc/site_completar_lead");
     expect(init.headers).toMatchObject({ apikey: "chave-anon", Authorization: "Bearer chave-anon" });
     expect(JSON.parse(init.body)).toEqual({ p_id: "l1", p_empresa: "X" });
 
@@ -93,7 +93,7 @@ describe("etapa 2: completar o lead pela função do banco", () => {
     ]);
     fetchMock.mockResolvedValueOnce(resposta(200, true));
     await reenviarPendentes();
-    expect(fetchMock.mock.calls[2][0]).toBe("https://projeto.supabase.co/rest/v1/rpc/completar_lead");
+    expect(fetchMock.mock.calls[2][0]).toBe("https://projeto.supabase.co/rest/v1/rpc/site_completar_lead");
     expect(localStorage.getItem("resetia.ai-score.pendentes")).toBeNull();
   });
 });
@@ -136,7 +136,7 @@ describe("função ai-score e link do e-mail", () => {
     fetchMock.mockResolvedValueOnce(resposta(200, { nome: "Maria", empresa: "Empresa" }));
     expect(await consultarLiberacao("l1", "a1")).toEqual({ nome: "Maria", empresa: "Empresa" });
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://projeto.supabase.co/rest/v1/rpc/lead_liberado");
+    expect(url).toBe("https://projeto.supabase.co/rest/v1/rpc/site_lead_liberado");
     expect(JSON.parse(init.body)).toEqual({ p_lead: "l1", p_avaliacao: "a1" });
     fetchMock.mockResolvedValueOnce(resposta(200, "null"));
     expect(await consultarLiberacao("l1", "outra")).toBeNull();
@@ -182,7 +182,7 @@ describe("cliente do admin (GoTrue + REST com token)", () => {
     expect(await listar(vencendo)).toEqual([{ id: "a1", leads: [] }]);
     expect(fetchMock.mock.calls[0][0]).toContain("grant_type=refresh_token");
     const [url, init] = fetchMock.mock.calls[1];
-    expect(url).toContain("/rest/v1/avaliacoes?select=");
+    expect(url).toContain("/rest/v1/site_avaliacoes?select=");
     expect(url).toContain("leads(*)");
     expect(init.headers.Authorization).toBe("Bearer novo");
     expect(lerSessao(sessao.ler())?.access_token).toBe("novo");
@@ -203,7 +203,7 @@ describe("cliente do admin (GoTrue + REST com token)", () => {
     fetchMock.mockResolvedValueOnce(resposta(204));
     expect(await atualizarLead(s, "l1", { status: "qualificado", notas: "Ligar" })).toBe("ok");
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe("https://projeto.supabase.co/rest/v1/leads?id=eq.l1");
+    expect(url).toBe("https://projeto.supabase.co/rest/v1/site_leads?id=eq.l1");
     expect(init.method).toBe("PATCH");
     expect(JSON.parse(init.body)).toEqual({ status: "qualificado", notas: "Ligar" });
   });
@@ -213,11 +213,11 @@ describe("cliente do admin (GoTrue + REST com token)", () => {
     const s = { access_token: "t", refresh_token: "r", expires_at: Date.now() / 1000 + 3600, email: "a@b.co" };
     fetchMock.mockResolvedValueOnce(resposta(200, [{ id: "x", tipo: "nota", texto: "Oi" }]));
     expect(await listarAtividades(s, "l1")).toEqual([{ id: "x", tipo: "nota", texto: "Oi" }]);
-    expect(fetchMock.mock.calls[0][0]).toContain("/rest/v1/atividades?lead_id=eq.l1&");
+    expect(fetchMock.mock.calls[0][0]).toContain("/rest/v1/site_atividades?lead_id=eq.l1&");
     fetchMock.mockResolvedValueOnce(resposta(201));
     expect(await registrarAtividade(s, "l1", "ligacao", "Ligou")).toBe("ok");
     const [url, init] = fetchMock.mock.calls[1];
-    expect(url).toBe("https://projeto.supabase.co/rest/v1/atividades");
+    expect(url).toBe("https://projeto.supabase.co/rest/v1/site_atividades");
     expect(init.headers.Authorization).toBe("Bearer t");
     expect(JSON.parse(init.body)).toEqual({ lead_id: "l1", tipo: "ligacao", texto: "Ligou" });
   });

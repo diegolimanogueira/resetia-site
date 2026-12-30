@@ -332,3 +332,12 @@ O Diego trouxe uma análise com dezessete pontos e pediu para não mudar a ident
 - **Sem mudança.** Os números de "Quem está por trás" (5, 28 e +15): os números pedidos eram do emprego atual. O vídeo do topo: a medição no Chromium mostrou um pedido só para o vídeo do globo, a página já mostra a imagem parada por baixo e o vídeo só carrega quando entra na tela; no Safari não foi possível testar daqui.
 - **Pendências (`src/content/pendencias.ts`).** Caso em destaque dos depoimentos; data, local e investimento da turma de fevereiro; dois fatos da bio da Élida; CNPJ.
 - **Peso.** A soma de todos os chunks foi de 283 para 291 kB (gzip): o formulário de contato, a área Pedidos do admin e o botão flutuante novo. O teto do `size-limit` subiu de 290 para 295 kB. O teto por página não mudou (228 kB; 240 kB no admin): a home ficou em 216,2 kB, o formulário em 208,6 kB e o admin em 235,3 kB. O formulário e o admin recebem das páginas só o nome das formações, para o conteúdo inteiro delas não ir para o navegador.
+
+## 2026-12-30 · O banco do site passa para o projeto `spotlite` do Supabase
+
+O projeto próprio do site (`site_resetia`) estava pausado: a conta gratuita mantém dois projetos ativos e os dois eram outros. Com isso o AI Score não gravava contatos em produção e a tabela do formulário de contato nem tinha sido criada. O Diego decidiu não pagar um projeto só para o site e pôr tudo no `spotlite`.
+
+- **Prefixo `site_`.** O Spotlite já tem uma tabela `leads`. Em vez de renomear só a que batia, tudo do site ganhou o prefixo (tabelas, funções, índices e o bucket `site-materiais`), para ficar claro de quem é cada objeto. Um schema próprio isolaria melhor, mas exigiria mudar a configuração da API de um projeto que serve outro sistema.
+- **Sem trava de cadastro.** O gatilho em `auth.users` bloquearia os usuários do Spotlite. A proteção dos dados nunca dependeu dele: quem lê é só quem está em `site_admins`. Ficou a regra de que nenhuma política para `authenticated` pode dispensar `site_eh_admin()`.
+- **Fora do histórico de migrações.** Os arquivos de `supabase/migrations` continuam sendo a fonte, mas são aplicados por SQL direto, para não quebrar o `db push` do Spotlite.
+- **Dados antigos.** Não foram trazidos, porque não dá para ler um projeto pausado. Detalhes e o passo a passo em `docs/deploy.md`.

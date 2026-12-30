@@ -30,7 +30,7 @@ async function preencher(page: Page, dados: Partial<typeof DADOS> = DADOS) {
 /** Simula a tabela `pedidos` do Supabase e guarda o que o formulário enviou. */
 async function simularBanco(page: Page, status: number) {
   const enviados: Array<Record<string, unknown>> = [];
-  await page.route("**/rest/v1/pedidos", async (rota) => {
+  await page.route("**/rest/v1/site_pedidos", async (rota) => {
     enviados.push(rota.request().postDataJSON() as Record<string, unknown>);
     await rota.fulfill({ status, json: {} });
   });

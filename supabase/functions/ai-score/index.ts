@@ -68,7 +68,7 @@ async function carregarLead(leadId: string, avaliacaoId?: string): Promise<Lead 
   if (!UUID.test(leadId) || (avaliacaoId !== undefined && !UUID.test(avaliacaoId))) return null;
   const filtro = avaliacaoId ? `&avaliacao_id=eq.${avaliacaoId}` : "";
   const r = await rest(
-    `leads?id=eq.${leadId}${filtro}&select=id,nome,email,empresa,relatorio_enviado_em,avaliacao:avaliacoes(id,codigo)`,
+    `site_leads?id=eq.${leadId}${filtro}&select=id,nome,email,empresa,relatorio_enviado_em,avaliacao:site_avaliacoes(id,codigo)`,
   );
   if (!r.ok) return null;
   const [lead] = (await r.json()) as Lead[];
@@ -127,7 +127,7 @@ async function gerarComIa(fatos: unknown, alvos: string[]) {
 }
 
 /**
- * Dicas de uma avaliação, geradas uma vez e guardadas em public.dicas. Uma linha "gerando" serve de trava para
+ * Dicas de uma avaliação, geradas uma vez e guardadas em public.site_dicas. Uma linha "gerando" serve de trava para
  * que a tela e o e-mail não gerem em dobro. Só o que veio da IA fica guardado: sem chave ou com falha, devolve
  * a biblioteca e tenta de novo na próxima vez.
  */
@@ -139,7 +139,7 @@ async function obterDicas(avaliacaoId: string, a: NonNullable<ReturnType<typeof 
 
   for (let tentativa = 0; tentativa < 25; tentativa++) {
     const [linha] = (await (
-      await rest(`dicas?avaliacao_id=eq.${avaliacaoId}&select=fonte,conteudo,criado_em`)
+      await rest(`site_dicas?avaliacao_id=eq.${avaliacaoId}&select=fonte,conteudo,criado_em`)
     ).json()) as Array<{
       fonte: string;
       conteudo: unknown;
@@ -150,12 +150,12 @@ async function obterDicas(avaliacaoId: string, a: NonNullable<ReturnType<typeof 
       await espera(2000);
       continue;
     }
-    if (linha) await rest(`dicas?avaliacao_id=eq.${avaliacaoId}`, { method: "DELETE" });
-    if ((await contar(`dicas?criado_em=gte.${desde(3_600_000)}&select=avaliacao_id`)) >= DICAS_POR_HORA) {
+    if (linha) await rest(`site_dicas?avaliacao_id=eq.${avaliacaoId}`, { method: "DELETE" });
+    if ((await contar(`site_dicas?criado_em=gte.${desde(3_600_000)}&select=avaliacao_id`)) >= DICAS_POR_HORA) {
       console.warn("dicas: limite por hora atingido; usando a biblioteca");
       return biblioteca();
     }
-    const trava = await rest("dicas", {
+    const trava = await rest("site_dicas", {
       method: "POST",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify({ avaliacao_id: avaliacaoId, fonte: "gerando" }),
@@ -172,9 +172,9 @@ async function obterDicas(avaliacaoId: string, a: NonNullable<ReturnType<typeof 
     }
     const dicas = nucleo.montarDicas(a.respostas, alvos, daIa ?? {}, daIa ? MODELO : undefined);
     if (dicas.fonte === "biblioteca") {
-      await rest(`dicas?avaliacao_id=eq.${avaliacaoId}`, { method: "DELETE" });
+      await rest(`site_dicas?avaliacao_id=eq.${avaliacaoId}`, { method: "DELETE" });
     } else {
-      await rest(`dicas?avaliacao_id=eq.${avaliacaoId}`, {
+      await rest(`site_dicas?avaliacao_id=eq.${avaliacaoId}`, {
         method: "PATCH",
         headers: { Prefer: "return=minimal" },
         body: JSON.stringify({ fonte: "ia", modelo: MODELO, conteudo: dicas }),
@@ -213,7 +213,7 @@ async function registrar(
   envio: { status: string; erro?: string },
   autor: string,
 ) {
-  await rest("emails", {
+  await rest("site_emails", {
     method: "POST",
     headers: { Prefer: "return=minimal" },
     body: JSON.stringify({
@@ -226,7 +226,7 @@ async function registrar(
     }),
   });
   if (envio.status === "enviado")
-    await rest("atividades", {
+    await rest("site_atividades", {
       method: "POST",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify({
@@ -239,7 +239,7 @@ async function registrar(
     });
 }
 
-/** Admin: o token precisa ser de um usuário em public.admins. Devolve o e-mail dele. */
+/** Admin: o token precisa ser de um usuário em public.site_admins. Devolve o e-mail dele. */
 async function adminDoToken(req: Request): Promise<string | null> {
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
   if (!token) return null;
@@ -249,7 +249,7 @@ async function adminDoToken(req: Request): Promise<string | null> {
   if (!u.ok) return null;
   const usuario = (await u.json()) as { id?: string; email?: string };
   if (!usuario.id || !UUID.test(usuario.id)) return null;
-  const r = await rest(`admins?user_id=eq.${usuario.id}&select=user_id`);
+  const r = await rest(`site_admins?user_id=eq.${usuario.id}&select=user_id`);
   const linhas = r.ok ? ((await r.json()) as unknown[]) : [];
   return linhas.length ? (usuario.email ?? "admin") : null;
 }
@@ -278,9 +278,9 @@ Deno.serve(async (req) => {
       if (corpo.acao === "dicas") return resposta(await obterDicas(lead.avaliacao!.id, a));
 
       if (lead.relatorio_enviado_em) return resposta({ status: "ja-enviado" });
-      const recentes = await contar(`emails?tipo=eq.relatorio&criado_em=gte.${desde(3_600_000)}&select=id`);
+      const recentes = await contar(`site_emails?tipo=eq.relatorio&criado_em=gte.${desde(3_600_000)}&select=id`);
       const paraEsteEndereco = await contar(
-        `leads?email=eq.${encodeURIComponent(lead.email)}&relatorio_enviado_em=gte.${desde(86_400_000)}&select=id`,
+        `site_leads?email=eq.${encodeURIComponent(lead.email)}&relatorio_enviado_em=gte.${desde(86_400_000)}&select=id`,
       );
       if (recentes >= RELATORIOS_POR_HORA || paraEsteEndereco >= RELATORIOS_POR_ENDERECO_DIA) {
         console.warn("enviar-relatorio: limite atingido");
@@ -300,7 +300,7 @@ Deno.serve(async (req) => {
         nomesSolucoes: nucleo.nomesSolucoes,
       });
       // Reserva atômica: só um pedido marca o lead (a tela e a fila de reenvio podem chegar juntas).
-      const reserva = await rest(`leads?id=eq.${lead.id}&relatorio_enviado_em=is.null`, {
+      const reserva = await rest(`site_leads?id=eq.${lead.id}&relatorio_enviado_em=is.null`, {
         method: "PATCH",
         headers: { Prefer: "return=representation" },
         body: JSON.stringify({ relatorio_enviado_em: new Date().toISOString() }),
@@ -308,7 +308,7 @@ Deno.serve(async (req) => {
       if (!reserva.ok || !((await reserva.json()) as unknown[]).length) return resposta({ status: "ja-enviado" });
       const envio = await enviarEmail({ para: lead.email, ...email });
       if (envio.status !== "enviado")
-        await rest(`leads?id=eq.${lead.id}`, {
+        await rest(`site_leads?id=eq.${lead.id}`, {
           method: "PATCH",
           headers: { Prefer: "return=minimal" },
           body: JSON.stringify({ relatorio_enviado_em: null }),

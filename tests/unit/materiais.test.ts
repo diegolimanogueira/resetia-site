@@ -89,7 +89,7 @@ describe("links e arquivo do material", () => {
     expect(
       caminhoArquivo("3f1c2b9e-8a7d-4c6b-9e5f-1a2b3c4d5e6f", "a".repeat(PALAVRA_MAXIMA)).length,
     ).toBeLessThanOrEqual(120);
-    expect(urlArquivo(caminho)).toMatch(/\/storage\/v1\/object\/public\/materiais\/3f1c2b9e-.+\/guia-brabo\.pdf$/);
+    expect(urlArquivo(caminho)).toMatch(/\/storage\/v1\/object\/public\/site-materiais\/3f1c2b9e-.+\/guia-brabo\.pdf$/);
   });
 
   it("mostra o tamanho do arquivo em KB ou MB", () => {

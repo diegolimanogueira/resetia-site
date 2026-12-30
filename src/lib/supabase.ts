@@ -38,7 +38,7 @@ export const cabecalhos = (token?: string): Record<string, string> => ({
 export async function inserir(tabela: Tabela, linha: Record<string, unknown>): Promise<Situacao> {
   if (!supabase.ativo) return "desligado" as const;
   try {
-    const r = await fetch(`${supabase.url}/rest/v1/${tabela}`, {
+    const r = await fetch(`${supabase.url}/rest/v1/site_${tabela}`, {
       method: "POST",
       headers: { ...cabecalhos(), Prefer: "return=minimal" },
       body: JSON.stringify(linha),
@@ -61,7 +61,7 @@ export async function inserir(tabela: Tabela, linha: Record<string, unknown>): P
 export async function chamar(funcao: string, args: Record<string, unknown>): Promise<Situacao> {
   if (!supabase.ativo) return "desligado";
   try {
-    const r = await fetch(`${supabase.url}/rest/v1/rpc/${funcao}`, {
+    const r = await fetch(`${supabase.url}/rest/v1/rpc/site_${funcao}`, {
       method: "POST",
       headers: cabecalhos(),
       body: JSON.stringify(args),
@@ -150,7 +150,7 @@ export async function enviarChamada(funcao: string, args: Record<string, unknown
 export async function consultarLiberacao(leadId: string, avaliacaoId: string) {
   if (!supabase.ativo) return null;
   try {
-    const r = await fetch(`${supabase.url}/rest/v1/rpc/lead_liberado`, {
+    const r = await fetch(`${supabase.url}/rest/v1/rpc/site_lead_liberado`, {
       method: "POST",
       headers: cabecalhos(),
       body: JSON.stringify({ p_lead: leadId, p_avaliacao: avaliacaoId }),

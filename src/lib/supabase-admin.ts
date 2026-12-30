@@ -12,7 +12,7 @@ import { cabecalhos, chamarFuncao, supabase } from "@/lib/supabase";
 
 /**
  * Admin estático: login no GoTrue (e-mail e senha) e leitura/atualização pela REST com o token do admin.
- * O HTML do /admin é público; quem barra é o RLS (só usuários em public.admins leem e atualizam).
+ * O HTML do /admin é público; quem barra é o RLS (só usuários em public.site_admins leem e atualizam).
  * A sessão fica no sessionStorage (morre com a aba) e o token é renovado pelo refresh token.
  */
 
@@ -194,10 +194,10 @@ export async function pedir(
   return "sessao";
 }
 
-/** O usuário logado está em public.admins? Sem isso o RLS devolve listas vazias, e o painel avisa. */
+/** O usuário logado está em public.site_admins? Sem isso o RLS devolve listas vazias, e o painel avisa. */
 export async function eAdmin(s: Sessao): Promise<boolean | "sessao" | "erro"> {
   try {
-    const r = await pedir(s, "rpc/eh_admin", { method: "POST", body: "{}" });
+    const r = await pedir(s, "rpc/site_eh_admin", { method: "POST", body: "{}" });
     if (r === "sessao") return r;
     return r.ok ? ((await r.json()) as boolean) === true : "erro";
   } catch {
@@ -210,7 +210,7 @@ export async function listar(s: Sessao): Promise<AvaliacaoLinha[] | "sessao" | "
   try {
     const r = await pedir(
       s,
-      "avaliacoes?select=id,criada_em,escopo,papel,porte,segmento,horizonte,indice,nivel,parcial,codigo,origem,ambiente,leads(*)&order=criada_em.desc&limit=1000",
+      "site_avaliacoes?select=id,criada_em,escopo,papel,porte,segmento,horizonte,indice,nivel,parcial,codigo,origem,ambiente,leads:site_leads(*)&order=criada_em.desc&limit=1000",
     );
     if (r === "sessao") return r;
     return r.ok ? ((await r.json()) as AvaliacaoLinha[]) : "erro";
@@ -221,7 +221,7 @@ export async function listar(s: Sessao): Promise<AvaliacaoLinha[] | "sessao" | "
 
 export async function atualizarLead(s: Sessao, id: string, campos: CamposCrm): Promise<"ok" | "sessao" | "erro"> {
   try {
-    const r = await pedir(s, `leads?id=eq.${encodeURIComponent(id)}`, {
+    const r = await pedir(s, `site_leads?id=eq.${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify(campos),
@@ -263,26 +263,26 @@ export interface PedidoLinha {
 export const listarPedidos = (s: Sessao) =>
   lerLista<PedidoLinha>(
     s,
-    "pedidos?select=id,criado_em,tipo,nome,email,whatsapp,empresa,cargo,cidade,interesse,formato,ambiente&order=criado_em.desc&limit=500",
+    "site_pedidos?select=id,criado_em,tipo,nome,email,whatsapp,empresa,cargo,cidade,interesse,formato,ambiente&order=criado_em.desc&limit=500",
   );
 
 export const listarAtividades = (s: Sessao, leadId: string) =>
   lerLista<Atividade>(
     s,
-    `atividades?lead_id=eq.${encodeURIComponent(leadId)}&select=id,criado_em,autor,tipo,texto&order=criado_em.desc&limit=200`,
+    `site_atividades?lead_id=eq.${encodeURIComponent(leadId)}&select=id,criado_em,autor,tipo,texto&order=criado_em.desc&limit=200`,
   );
 
 export const listarEmails = (s: Sessao, leadId: string) =>
   lerLista<EmailEnviado>(
     s,
-    `emails?lead_id=eq.${encodeURIComponent(leadId)}&select=id,criado_em,tipo,assunto,status,autor&order=criado_em.desc&limit=50`,
+    `site_emails?lead_id=eq.${encodeURIComponent(leadId)}&select=id,criado_em,tipo,assunto,status,autor&order=criado_em.desc&limit=50`,
   );
 
 /** Dicas por IA guardadas para a avaliação (só existem depois que o lead abriu o relatório completo). */
 export async function lerDicasDaAvaliacao(s: Sessao, avaliacaoId: string): Promise<unknown | null> {
   const r = await lerLista<{ conteudo: unknown }>(
     s,
-    `dicas?avaliacao_id=eq.${encodeURIComponent(avaliacaoId)}&select=conteudo`,
+    `site_dicas?avaliacao_id=eq.${encodeURIComponent(avaliacaoId)}&select=conteudo`,
   );
   return Array.isArray(r) ? (r[0]?.conteudo ?? null) : null;
 }
@@ -294,7 +294,7 @@ export async function registrarAtividade(
   texto: string,
 ): Promise<"ok" | "sessao" | "erro"> {
   try {
-    const r = await pedir(s, "atividades", {
+    const r = await pedir(s, "site_atividades", {
       method: "POST",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify({ lead_id: leadId, tipo, texto: texto.slice(0, 4000) }),
