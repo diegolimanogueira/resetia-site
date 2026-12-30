@@ -5,6 +5,7 @@ import { Header } from "@/components/layout/Header";
 import { Analytics } from "@/components/analytics/Analytics";
 import { BarraMobile } from "@/components/layout/BarraMobile";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { Icone } from "@/components/ui/icone";
 import { seo, site } from "@/content/site";
 import { STAGING } from "@/lib/asset";
 import { tema } from "@/lib/tema";
@@ -42,7 +43,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Header />
         {children}
         <Footer />
-        <BarraMobile />
+        <BarraMobile>
+          <Icone id="whatsapp" tamanho={28} className="text-carvao" />
+        </BarraMobile>
         <Analytics />
         <JsonLd />
       </body>

@@ -1,8 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Icone } from "@/components/ui/icone";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { site } from "@/content/site";
 import { waGeral } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
@@ -25,9 +24,10 @@ const CLICAVEL = "a, button, input, select, textarea, summary, label";
  * WhatsApp à mão depois da primeira rolagem (600px): um ícone redondo no canto, em todas as larguras. Ele some
  * sempre que outro botão de ação está na tela ou quando ficaria por cima de um link, botão ou campo, para não
  * cobrir nem disputar o clique (pedido do Diego em 29/12: a versão anterior, com texto, cobria botões e textos).
- * Fora da tela fica invisível e inerte.
+ * Fora da tela fica invisível e inerte. O ícone vem pronto do servidor (children): importar o conjunto de ícones
+ * aqui levaria todos os traçados para o JavaScript de todas as páginas.
  */
-export function BarraMobile() {
+export function BarraMobile({ children }: { children: ReactNode }) {
   const pathname = usePathname() ?? "/";
   const rolou = useSyncExternalStore(
     assinarScroll,
@@ -112,7 +112,7 @@ export function BarraMobile() {
         visivel ? "visible scale-100 opacity-100" : "invisible scale-75 opacity-0",
       )}
     >
-      <Icone id="whatsapp" tamanho={28} className="text-carvao" />
+      {children}
     </a>
   );
 }
