@@ -18,7 +18,7 @@ export interface Material {
   tamanho: number | null;
 }
 
-export const BUCKET = "materiais";
+export const BUCKET = "site-materiais";
 export const TAMANHO_MAXIMO = 20 * 1024 * 1024;
 export const PALAVRA_MAXIMA = 40;
 const PALAVRA = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -83,7 +83,7 @@ export async function buscarMaterial(palavra: string): Promise<Material | "ausen
   if (!supabase.ativo || !palavraValida(palavra)) return "ausente";
   try {
     const r = await fetch(
-      `${supabase.url}/rest/v1/materiais?palavra=eq.${encodeURIComponent(palavra)}&select=palavra,titulo,descricao,arquivo,tamanho&limit=1`,
+      `${supabase.url}/rest/v1/site_materiais?palavra=eq.${encodeURIComponent(palavra)}&select=palavra,titulo,descricao,arquivo,tamanho&limit=1`,
       { headers: cabecalhos() },
     );
     if (!r.ok) return "erro";

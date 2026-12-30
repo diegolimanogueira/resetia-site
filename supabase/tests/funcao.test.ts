@@ -62,8 +62,8 @@ const mock = Deno.serve({ port: 0, hostname: "127.0.0.1", onListen() {} }, async
       : json({ msg: "invalid" }, 401);
 
   const tabela = u.pathname.replace("/rest/v1/", "");
-  if (tabela === "admins") return json(valor(q, "user_id") === ADMIN ? [{ user_id: ADMIN }] : []);
-  if (tabela === "leads") {
+  if (tabela === "site_admins") return json(valor(q, "user_id") === ADMIN ? [{ user_id: ADMIN }] : []);
+  if (tabela === "site_leads") {
     if (conta)
       return contagem(
         banco.leads.filter(
@@ -83,7 +83,7 @@ const mock = Deno.serve({ port: 0, hostname: "127.0.0.1", onListen() {} }, async
       ? json(livres)
       : new Response(null, { status: 204 });
   }
-  if (tabela === "dicas") {
+  if (tabela === "site_dicas") {
     if (conta) return contagem(banco.dicas.size);
     const id = valor(q, "avaliacao_id");
     if (req.method === "GET") return json(banco.dicas.has(id) ? [banco.dicas.get(id)] : []);
@@ -96,12 +96,12 @@ const mock = Deno.serve({ port: 0, hostname: "127.0.0.1", onListen() {} }, async
     if (req.method === "PATCH") Object.assign(banco.dicas.get(id) ?? {}, corpo);
     return new Response(null, { status: 204 });
   }
-  if (tabela === "emails") {
+  if (tabela === "site_emails") {
     if (conta) return contagem(banco.emails.filter((e) => e.tipo === valor(q, "tipo")).length);
     banco.emails.push(corpo);
     return new Response(null, { status: 201 });
   }
-  if (tabela === "atividades") {
+  if (tabela === "site_atividades") {
     banco.atividades.push(corpo);
     return new Response(null, { status: 201 });
   }

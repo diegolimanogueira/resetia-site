@@ -5,7 +5,7 @@
 --
 -- Mesmo desenho dos leads: o anônimo só insere; data e ambiente de servidor; só admin lê.
 
-create table public.pedidos (
+create table public.site_pedidos (
   id uuid primary key,
   criado_em timestamptz not null default now(),
   tipo text not null check (tipo in ('vaga', 'lista', 'empresa')),
@@ -23,25 +23,25 @@ create table public.pedidos (
   ambiente text not null default 'producao' check (ambiente in ('producao', 'staging', 'dev'))
 );
 
-create index pedidos_criado_em on public.pedidos (criado_em desc);
+create index site_pedidos_criado_em on public.site_pedidos (criado_em desc);
 
 -- A data é sempre a do servidor: o anônimo não escolhe criado_em.
-create function public.pedido_ao_inserir() returns trigger
+create function public.site_pedido_ao_inserir() returns trigger
 language plpgsql set search_path = '' as $$
 begin
   new.criado_em := now();
   return new;
 end $$;
 
-create trigger pedidos_ao_inserir before insert on public.pedidos
-  for each row execute function public.pedido_ao_inserir();
+create trigger pedidos_ao_inserir before insert on public.site_pedidos
+  for each row execute function public.site_pedido_ao_inserir();
 
-revoke all on public.pedidos from anon, authenticated;
-grant insert on public.pedidos to anon;
-grant select on public.pedidos to authenticated;
-revoke execute on function public.pedido_ao_inserir() from public, anon, authenticated;
+revoke all on public.site_pedidos from anon, authenticated;
+grant insert on public.site_pedidos to anon;
+grant select on public.site_pedidos to authenticated;
+revoke execute on function public.site_pedido_ao_inserir() from public, anon, authenticated;
 
-alter table public.pedidos enable row level security;
+alter table public.site_pedidos enable row level security;
 
-create policy "anon insere pedido" on public.pedidos for insert to anon with check (ambiente is not null);
-create policy "admin le pedidos" on public.pedidos for select to authenticated using ((select public.eh_admin()));
+create policy "anon insere pedido" on public.site_pedidos for insert to anon with check (ambiente is not null);
+create policy "admin le pedidos" on public.site_pedidos for select to authenticated using ((select public.site_eh_admin()));

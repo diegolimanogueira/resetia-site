@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 /**
  * Mini CRM do RESET AI Score. A página é estática e pública; os dados só aparecem para quem entra com
- * um usuário cadastrado em public.admins (RLS no Supabase). Fora do menu, do rodapé e do sitemap.
+ * um usuário cadastrado em public.site_admins (RLS no Supabase). Fora do menu, do rodapé e do sitemap.
  */
 export default function PaginaAdmin() {
   const nomesSolucoes = Object.fromEntries(solucoes.lista.map((s) => [s.slug, s.nome]));

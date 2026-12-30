@@ -4,7 +4,7 @@ import { pedir, type Sessao } from "@/lib/supabase-admin";
 
 /**
  * Materiais no /admin: lista, publicação, edição e exclusão, com o token do admin (o RLS barra quem não está em
- * public.admins). O PDF vai para o bucket "materiais" do Storage num caminho novo a cada envio ("<uuid>/<palavra>.pdf"),
+ * public.site_admins). O PDF vai para o bucket "site-materiais" do Storage num caminho novo a cada envio ("<uuid>/<palavra>.pdf"),
  * então trocar o arquivo nunca deixa uma versão antiga em cache no mesmo endereço.
  */
 
@@ -40,7 +40,7 @@ export function conferirArquivo(arquivo: { type: string; name: string; size: num
 
 export async function listarMateriais(s: Sessao): Promise<MaterialLinha[] | Falha> {
   try {
-    const r = await pedir(s, "materiais?select=*&order=criado_em.desc&limit=500");
+    const r = await pedir(s, "site_materiais?select=*&order=criado_em.desc&limit=500");
     if (r === "sessao") return r;
     return r.ok ? ((await r.json()) as MaterialLinha[]) : "erro";
   } catch {
@@ -94,7 +94,7 @@ export async function criarMaterial(
   if (enviado === "sessao") return enviado;
   if (enviado === "erro") return "envio";
   try {
-    const r = await pedir(s, "materiais", {
+    const r = await pedir(s, "site_materiais", {
       method: "POST",
       headers: { Prefer: "return=representation" },
       body: JSON.stringify({ ...campos, ...enviado }),
@@ -127,7 +127,7 @@ export async function atualizarMaterial(
   if (enviado === "erro") return "envio";
   const mudancas = { ...campos, ...enviado };
   try {
-    const r = await pedir(s, `materiais?id=eq.${encodeURIComponent(atual.id)}`, {
+    const r = await pedir(s, `site_materiais?id=eq.${encodeURIComponent(atual.id)}`, {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
       body: JSON.stringify(mudancas),
@@ -148,7 +148,7 @@ export async function atualizarMaterial(
 /** Exclui o material e, em seguida, o PDF. */
 export async function excluirMaterial(s: Sessao, m: MaterialLinha): Promise<"ok" | Falha> {
   try {
-    const r = await pedir(s, `materiais?id=eq.${encodeURIComponent(m.id)}`, {
+    const r = await pedir(s, `site_materiais?id=eq.${encodeURIComponent(m.id)}`, {
       method: "DELETE",
       headers: { Prefer: "return=minimal" },
     });

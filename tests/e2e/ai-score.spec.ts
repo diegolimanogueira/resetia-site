@@ -243,7 +243,12 @@ test.describe("RESET AI Score", () => {
 
     if (modo === "producao") {
       // Avaliação ao concluir, de novo (idempotente) na etapa 1 com o lead sem empresa, e a etapa 2 completando o lead.
-      expect(gravados.map((g) => g.tabela)).toEqual(["avaliacoes", "avaliacoes", "leads", "completar_lead"]);
+      expect(gravados.map((g) => g.tabela)).toEqual([
+        "site_avaliacoes",
+        "site_avaliacoes",
+        "site_leads",
+        "site_completar_lead",
+      ]);
       const [avaliacao, , lead, completar] = gravados.map((g) => g.corpo);
       expect(avaliacao).toMatchObject({
         escopo: "empresa",
@@ -367,7 +372,7 @@ test.describe("RESET AI Score", () => {
     test.skip((await page.locator("main").getAttribute("data-ai-score-modo")) !== "producao", "só com Supabase");
     const lead = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
     const consultas: unknown[] = [];
-    await page.route("**/rest/v1/rpc/lead_liberado", async (rota) => {
+    await page.route("**/rest/v1/rpc/site_lead_liberado", async (rota) => {
       const corpo = rota.request().postDataJSON() as { p_lead: string };
       consultas.push(corpo);
       await rota.fulfill({ json: corpo.p_lead === lead ? { nome: "Maria Teste", empresa: "Empresa Teste" } : null });

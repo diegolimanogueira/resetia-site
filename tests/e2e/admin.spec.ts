@@ -104,12 +104,12 @@ async function simularSupabase(page: Page) {
     const r = rota.request();
     const caminho = new URL(r.url()).pathname;
     expect(r.headers()["authorization"]).toBe("Bearer token");
-    if (caminho.endsWith("/rpc/eh_admin")) return rota.fulfill({ json: true });
+    if (caminho.endsWith("/rpc/site_eh_admin")) return rota.fulfill({ json: true });
     if (r.method() === "PATCH") {
       patches.push(r.postDataJSON());
       return rota.fulfill({ status: 204 });
     }
-    if (caminho.endsWith("/atividades")) {
+    if (caminho.endsWith("/site_atividades")) {
       if (r.method() === "POST") {
         const nova = r.postDataJSON() as Record<string, unknown>;
         atividades.unshift({
@@ -122,8 +122,8 @@ async function simularSupabase(page: Page) {
       }
       return rota.fulfill({ json: atividades });
     }
-    if (caminho.endsWith("/emails") || caminho.endsWith("/dicas")) return rota.fulfill({ json: [] });
-    if (caminho.endsWith("/pedidos")) return rota.fulfill({ json: PEDIDOS });
+    if (caminho.endsWith("/site_emails") || caminho.endsWith("/site_dicas")) return rota.fulfill({ json: [] });
+    if (caminho.endsWith("/site_pedidos")) return rota.fulfill({ json: PEDIDOS });
     await rota.fulfill({ json: AVALIACOES });
   });
   // E-mail ainda não configurado: a função responde "nao-configurado".
