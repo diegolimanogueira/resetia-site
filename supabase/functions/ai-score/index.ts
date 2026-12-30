@@ -127,7 +127,7 @@ async function gerarComIa(fatos: unknown, alvos: string[]) {
 }
 
 /**
- * Dicas de uma avaliação, geradas uma vez e guardadas em public.dicas. Uma linha "gerando" serve de trava para
+ * Dicas de uma avaliação, geradas uma vez e guardadas em public.site_dicas. Uma linha "gerando" serve de trava para
  * que a tela e o e-mail não gerem em dobro. Só o que veio da IA fica guardado: sem chave ou com falha, devolve
  * a biblioteca e tenta de novo na próxima vez.
  */
