@@ -57,6 +57,7 @@ Configurado em 28/10/2026 no projeto **`site_resetia`** (`pjjzjbjamalwkjtlifgm`,
 - **Chaves no site:** `.env.production` (versionado) traz a URL e a chave `sb_publishable_…`. O `next build` lê esse arquivo na DigitalOcean, sem configurar o painel. O CI sobrescreve com um Supabase fictício e o staging com valores vazios (modo demonstração). Não declarar essas variáveis no painel da DO: um valor vazio lá venceria o arquivo.
 - **Keep-alive:** as variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` estão em GitHub → Settings → Variables; o `keepalive.yml` chama `public.ping()` a cada dois dias.
 
+- **Pedidos do site (`0007_pedidos.sql`): ainda não aplicada.** Cria a tabela `pedidos` do formulário de `/contato/` (o anônimo só insere, só admin lê). Aplicar quando o projeto do Supabase voltar a ficar ativo; até lá o formulário cai no WhatsApp com os dados preenchidos. O número `0006` é da contagem de uso do Laboratório de IA, que está em outro branch.
 - **Materiais (`0005_materiais.sql`):** tabela `materiais`, as políticas e o bucket público `materiais` do Storage (só PDF, até 20 MB). Aplicada em 25/11 pelo MCP do Supabase e conferida pela API pública: o anônimo lê só os publicados, não lê contadores, não insere e não envia arquivo. Num projeto novo, aplicar **antes** de publicar o site: sem a tabela, a página `/materiais` mostra o aviso de erro e a área Materiais do admin não carrega.
 
 **Cadastrar outro admin.** Com o cadastro fechado, o usuário nasce pelo SQL Editor (troque e-mail e senha):

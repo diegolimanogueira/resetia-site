@@ -2,8 +2,9 @@ import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { formacoes, formacoesComPagina } from "@/content/formacoes";
 import { home } from "@/content/home";
+import { pendencias, preenchido } from "@/content/pendencias";
 import { footer, site } from "@/content/site";
-import { solucoes } from "@/content/solucoes";
+import { solucoes, subtituloSolucao } from "@/content/solucoes";
 import { waGeral } from "@/lib/whatsapp";
 
 const linkRodape = "text-fg mb-[9px] block text-[13px]";
@@ -41,6 +42,9 @@ export function Footer() {
           {solucoes.lista.map((s) => (
             <Link key={s.slug} href={`/solucoes/${s.slug}`} className={linkRodape}>
               {s.nome}
+              {subtituloSolucao(s) ? (
+                <span className="text-fg-2 mt-0.5 block text-[12px]">{subtituloSolucao(s)}</span>
+              ) : null}
             </Link>
           ))}
         </div>
@@ -57,6 +61,11 @@ export function Footer() {
           <a href={waGeral()} target="_blank" rel="noopener" data-cta="footer" className={linkRodape}>
             {footer.contato.whatsapp} <span aria-hidden="true">↗</span>
           </a>
+          <a href={`mailto:${site.email}`} className={linkRodape}>
+            {/* Em coluna estreita, o endereço quebra depois do @, e não no meio do domínio. */}
+            {site.email.split("@")[0]}@<wbr />
+            {site.email.split("@")[1]}
+          </a>
           {footer.contato.redes.map((r) => (
             <a key={r.href} href={r.href} target="_blank" rel="noopener" className={linkRodape}>
               {r.label} <span aria-hidden="true">↗</span>
@@ -65,7 +74,10 @@ export function Footer() {
         </div>
       </div>
       <div className="container-site border-line text-fg-2 mt-[50px] flex flex-col gap-2 border-t pt-5 text-[12px] md:flex-row md:justify-between md:gap-6">
-        <span>{footer.legal}</span>
+        <span>
+          {footer.legal}
+          {preenchido(pendencias.rodape.cnpj) ? ` ${footer.cnpj} ${pendencias.rodape.cnpj}.` : null}
+        </span>
         <span className="flex flex-col gap-2 md:flex-row md:gap-6">
           <span>
             {footer.aviso} {home.avisoImagens}

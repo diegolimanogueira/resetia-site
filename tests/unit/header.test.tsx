@@ -23,18 +23,16 @@ describe("Header", () => {
     }
   });
 
-  it("tem as seis páginas e o RESET AI Score como último item", () => {
-    renderHeader("/");
+  it("tem as seis páginas no menu e o botão do RESET AI Score ao lado, fora dele, visível em qualquer largura", () => {
+    const { container } = renderHeader("/");
     const links = Array.from(principal().querySelectorAll("a")).map((a) => a.getAttribute("href"));
-    expect(links).toEqual([
-      "/formacoes",
-      "/solucoes",
-      "/agentes-de-ia",
-      "/mentorias",
-      "/agenda",
-      "/sobre",
-      "/ai-score",
-    ]);
+    expect(links).toEqual(["/formacoes", "/solucoes", "/agentes-de-ia", "/mentorias", "/agenda", "/sobre"]);
+    const botao = container.querySelector("header a[data-cta='menu']")!;
+    expect(botao.getAttribute("href")).toBe("/ai-score");
+    expect(botao.getAttribute("aria-label")).toBe("Descubra seu AI Score");
+    // O botão não depende do menu: não fica dentro da navegação que some no celular.
+    expect(principal().contains(botao)).toBe(false);
+    expect(botao.className).not.toMatch(/(^|\s)hidden(\s|$)/);
   });
 
   it("marca a página ativa, inclusive em subpáginas e com barra final", () => {

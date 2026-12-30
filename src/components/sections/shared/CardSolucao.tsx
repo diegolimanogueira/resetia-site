@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Icone } from "@/components/ui/icone";
-import { solucoes } from "@/content/solucoes";
+import { solucoes, subtituloSolucao } from "@/content/solucoes";
 import type { Solucao } from "@/content/types";
 import { cn } from "@/lib/utils";
 
@@ -28,7 +28,11 @@ export function CardSolucao({
         </span>
         <span className="text-fg-2 text-[11px] tracking-[.18em]">{s.num}</span>
       </span>
-      <h3 className="mt-6 mb-2.5 text-[24px] leading-[1.15] font-bold tracking-[-0.02em]">{s.nome}</h3>
+      <h3 className="mt-6 text-[24px] leading-[1.15] font-bold tracking-[-0.02em]">{s.nome}</h3>
+      {subtituloSolucao(s) ? (
+        <p className="text-verde mt-1.5 text-[13px] font-semibold">{subtituloSolucao(s)}</p>
+      ) : null}
+      <span aria-hidden="true" className="block h-2.5" />
       <p className="text-fg-2 text-[15px] leading-[1.6]">{explicativo ? s.descricao[0] : s.frase}</p>
       {detalhado ? (
         <ul className="text-fg mt-5 flex flex-col gap-1.5 text-[14px]">

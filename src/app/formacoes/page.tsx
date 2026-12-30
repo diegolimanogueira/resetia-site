@@ -11,7 +11,7 @@ import { Botao } from "@/components/ui/botao";
 import { Linhas } from "@/components/ui/linhas";
 import { Section } from "@/components/ui/section";
 import { type FormatoId, formacoes, formatos, publicos } from "@/content/formacoes";
-import { waEmpresa, waListaEspera } from "@/lib/pedidos";
+import { linkPedido } from "@/lib/pedidos";
 
 export const metadata: Metadata = {
   title: formacoes.seo.title,
@@ -38,7 +38,7 @@ export default function Formacoes() {
     <main data-tom="carvao" className="text-fg bg-(--bg)">
       <HeroPagina kicker={h.kicker} titulo={<Linhas itens={h.titulo} />} lead={h.lead} cena="lideres" tituloMenor>
         <div className="flex flex-wrap gap-3">
-          <Botao href={waListaEspera()} origem="espera-topo">
+          <Botao href={linkPedido("lista", { de: "espera-topo" })} origem="espera-topo">
             {c.botao}
           </Botao>
           <Botao href={formacoes.rotulos.agenda.href} variante="secundario">
@@ -65,8 +65,12 @@ export default function Formacoes() {
       <CtaFinal
         cta={c}
         origem="formacoes"
-        primario={{ label: c.botao, href: waListaEspera(), origem: "espera-final" }}
-        secundario={{ label: c.secundario, href: waEmpresa(), origem: "empresa-final" }}
+        primario={{ label: c.botao, href: linkPedido("lista", { de: "espera-final" }), origem: "espera-final" }}
+        secundario={{
+          label: c.secundario,
+          href: linkPedido("empresa", { de: "empresa-final" }),
+          origem: "empresa-final",
+        }}
       />
     </main>
   );

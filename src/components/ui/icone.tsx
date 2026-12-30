@@ -7,6 +7,13 @@ import { cn } from "@/lib/utils";
  * copiados como SVG puro: renderizam no servidor e não levam JS ao cliente (o lucide-react 1.x é client).
  */
 const tracos: Record<IconeId, ReactNode> = {
+  /** Balão de conversa com um telefone dentro: o botão flutuante do WhatsApp. Desenho próprio, sem a marca. */
+  whatsapp: (
+    <>
+      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+      <path d="M9.4 8.6c-.3 2.9 2.9 6.3 6 6l.9-1.5-1.8-1.1-.8.7a4.6 4.6 0 0 1-2.2-2.2l.7-.8-1.1-1.8z" />
+    </>
+  ),
   champions: (
     <>
       <path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z" />

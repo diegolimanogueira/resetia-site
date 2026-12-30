@@ -16,7 +16,8 @@ test.describe("navegação", () => {
     for (const l of linksNav) await expect(nav.getByRole("link", { name: l.label, exact: true })).toBeVisible();
     await expect(nav.getByRole("link", { name: "Mentorias" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "Formações" })).not.toHaveAttribute("aria-current", /.*/);
-    await nav.getByRole("link", { name: navDiagnostico.label }).click();
+    // O botão do AI Score fica ao lado do menu, fora da lista de links, e aparece em todas as larguras.
+    await page.locator("header a[data-cta='menu']").click();
     await expect(page).toHaveURL(/\/ai-score\/$/);
     await nav.getByRole("link", { name: "Para empresas" }).click();
     await expect(page).toHaveURL(/\/solucoes\/$/);
@@ -38,6 +39,9 @@ test.describe("navegação", () => {
     test.skip(!isMobile, "só mobile");
     await page.goto("/");
     await expect(page.getByRole("navigation", { name: "Principal" })).toBeHidden();
+    // Mesmo com o menu fechado, o AI Score fica à vista no cabeçalho, com fundo sólido por trás.
+    await expect(page.locator("header a[data-cta='menu']")).toBeVisible();
+    await expect(page.locator("header a[data-cta='menu']")).toHaveAccessibleName(navDiagnostico.label);
     const botao = page.getByRole("button", { name: "Menu" });
     await botao.click();
     await expect(botao).toHaveAttribute("aria-expanded", "true");
@@ -58,7 +62,7 @@ test.describe("navegação", () => {
     );
   });
 
-  test("o botão principal do hero leva às formações, e cada formação tem a própria página", async ({ page }) => {
+  test("o hero leva às formações, e cada formação tem a própria página", async ({ page }) => {
     await page.goto("/");
     await page.locator("a[data-cta='formacoes-hero']").click();
     await expect(page).toHaveURL(/\/formacoes\/$/);
@@ -66,5 +70,25 @@ test.describe("navegação", () => {
     await expect(page).toHaveURL(/\/formacoes\/ia-para-lideres\/$/);
     // O título do topo é o nome da formação seguido do gancho.
     await expect(page.getByRole("heading", { level: 1 })).toContainText("IA para Líderes");
+  });
+
+  test("WhatsApp flutuante: ícone redondo depois da primeira rolagem, fora do caminho dos outros botões", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const flutuante = page.locator("[data-barra-mobile]");
+    // No topo, os botões do hero bastam.
+    await expect(flutuante).toBeHidden();
+    // No começo das três frentes não há botão de ação na tela: o ícone aparece, redondo e sem texto.
+    await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>("#camadas")!.offsetTop));
+    await expect(flutuante).toBeVisible();
+    await expect(flutuante).toHaveAccessibleName(site.barraMobile);
+    await expect(flutuante).toHaveText("");
+    const caixa = (await flutuante.boundingBox())!;
+    expect(Math.round(caixa.width)).toBe(56);
+    expect(Math.round(caixa.height)).toBe(56);
+    // Com o botão do AI Score na tela, ele sai da frente.
+    await page.locator("a[data-cta='ai-score-home']").scrollIntoViewIfNeeded();
+    await expect(flutuante).toBeHidden();
   });
 });

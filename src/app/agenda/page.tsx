@@ -6,7 +6,7 @@ import { Botao } from "@/components/ui/botao";
 import { Linhas } from "@/components/ui/linhas";
 import { Section } from "@/components/ui/section";
 import { agenda } from "@/content/agenda";
-import { waEmpresa, waListaEspera } from "@/lib/pedidos";
+import { linkPedido } from "@/lib/pedidos";
 
 export const metadata: Metadata = {
   title: agenda.seo.title,
@@ -20,7 +20,7 @@ export default function Agenda() {
   return (
     <main data-tom="carvao" className="text-fg bg-(--bg)">
       <HeroPagina kicker={a.hero.kicker} titulo={<Linhas itens={a.hero.titulo} />} lead={a.hero.lead} cena={a.cena}>
-        <Botao href={waListaEspera()} origem="espera-topo">
+        <Botao href={linkPedido("lista", { de: "espera-topo" })} origem="espera-topo">
           {a.cta.botao}
         </Botao>
       </HeroPagina>
@@ -36,7 +36,12 @@ export default function Agenda() {
               <h2 className="mb-2 text-[22px] font-bold tracking-[-0.02em]">{a.empresa.titulo}</h2>
               <p className="text-fg-2 max-w-[60ch] text-[15px] leading-[1.65]">{a.empresa.texto}</p>
             </div>
-            <Botao href={waEmpresa()} origem="empresa-agenda" tamanho="sm" className="shrink-0 self-start md:self-auto">
+            <Botao
+              href={linkPedido("empresa", { de: "empresa-agenda" })}
+              origem="empresa-agenda"
+              tamanho="sm"
+              className="shrink-0 self-start md:self-auto"
+            >
               {a.empresa.botao}
             </Botao>
           </div>
@@ -46,7 +51,7 @@ export default function Agenda() {
       <CtaFinal
         cta={a.cta}
         origem="agenda"
-        primario={{ label: a.cta.botao, href: waListaEspera(), origem: "espera-final" }}
+        primario={{ label: a.cta.botao, href: linkPedido("lista", { de: "espera-final" }), origem: "espera-final" }}
         secundario={{ ...a.cta.secundario, origem: "formacoes-agenda" }}
       />
     </main>

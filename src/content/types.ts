@@ -34,7 +34,8 @@ export type IconeId =
   | "marketing"
   | "vendas"
   | "customer-success"
-  | "eventos";
+  | "eventos"
+  | "whatsapp";
 
 /**
  * Cenas da direção de arte de 2027 (public/cenas), geradas por IA: peões de vidro são pessoas, cubos verdes são
@@ -70,6 +71,11 @@ export interface Solucao {
   slug: string;
   num: string;
   nome: string;
+  /**
+   * Nome em português. Em Para empresas e no rodapé é o subtítulo do nome RESET; na home, só ele aparece
+   * (pedido do Diego em 29/12).
+   */
+  nomePt: string;
   icone: IconeId;
   /** Frase curta: cards da home e da página de soluções. */
   frase: string;

@@ -11,8 +11,9 @@ import { cn } from "@/lib/utils";
 const semBarra = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
 
 /**
- * Header sticky em todas as páginas, carvão translúcido com blur. O RESET AI Score é o botão verde. Com seis itens,
- * o menu aberto só cabe a partir de 1100 px; abaixo disso entra o menu do celular.
+ * Header sticky em todas as páginas, com fundo sólido: o conteúdo não aparece por baixo ao rolar. O RESET AI Score
+ * é o botão verde e fica à vista em todas as larguras (em tela estreita, com o rótulo curto). Os seis links
+ * abrem a partir de 1024 px; abaixo disso entra o menu do celular.
  */
 export function Header() {
   const pathname = semBarra(usePathname() ?? "/");
@@ -20,14 +21,14 @@ export function Header() {
   return (
     <header
       data-tom="carvao"
-      className="gutter border-line bg-fundo/94 text-fg sticky top-0 z-50 flex h-[72px] items-center justify-between border-b backdrop-blur-[18px]"
+      className="gutter border-line bg-fundo text-fg sticky top-0 z-50 flex h-[72px] items-center justify-between border-b"
     >
       {/* Sem pré-carregamento: a home traz o simulador, e a logo aparece em toda página. Quem entra pelo AI Score
           não baixa o simulador à toa (era isso que estourava o orçamento de JS do Lighthouse). */}
-      <Link href="/" prefetch={false} aria-label={site.nome} className="mr-5 flex shrink-0 items-center">
+      <Link href="/" prefetch={false} aria-label={site.nome} className="mr-4 flex shrink-0 items-center">
         <Logo altura={36} />
       </Link>
-      <nav aria-label="Principal" className="hidden items-center gap-[18px] min-[1100px]:flex xl:gap-7">
+      <nav aria-label="Principal" className="hidden items-center gap-[10px] min-[1100px]:gap-[18px] lg:flex xl:gap-7">
         {nav.map((l) => {
           const ativo = rotaAtiva(pathname, l.href);
           return (
@@ -44,16 +45,20 @@ export function Header() {
             </Link>
           );
         })}
+      </nav>
+      <div className="flex shrink-0 items-center gap-1.5 min-[1100px]:ml-[18px] lg:ml-[10px] xl:ml-7">
         <Botao
           href={navDiagnostico.href}
           tamanho="sm"
           origem="menu"
+          aria-label={navDiagnostico.label}
           aria-current={rotaAtiva(pathname, navDiagnostico.href) ? "page" : undefined}
         >
-          {navDiagnostico.label}
+          <span className="min-[480px]:hidden">{site.ctaMenuCurto}</span>
+          <span className="hidden min-[480px]:inline">{navDiagnostico.label}</span>
         </Botao>
-      </nav>
-      <MobileMenu pathname={pathname} />
+        <MobileMenu pathname={pathname} />
+      </div>
     </header>
   );
 }

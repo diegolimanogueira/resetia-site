@@ -27,6 +27,7 @@ grant all on storage.objects to anon, authenticated;
 \i supabase/migrations/0003_captura_em_duas_etapas.sql
 \i supabase/migrations/0004_crm_email_dicas.sql
 \i supabase/migrations/0005_materiais.sql
+\i supabase/migrations/0007_pedidos.sql
 
 \set ON_ERROR_STOP 0
 \set VERBOSITY terse
@@ -186,3 +187,35 @@ set role authenticated;
 delete from public.materiais where palavra = 'rascunho';
 select 'admin ve depois de excluir' as quem, count(*)::text as n from public.materiais;
 reset role;
+
+-- Pedidos do site (0007): o anônimo só insere, a data é do servidor e só admin lê.
+\echo '--- pedidos: anon insere, com a data do servidor'
+set role anon;
+insert into public.pedidos (id, criado_em, tipo, nome, email, whatsapp, empresa, cargo, cidade, interesse, formato, origem, ambiente)
+  values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', '2020-01-01', 'vaga', 'Pessoa Teste', 'pessoa@empresa.com.br',
+          '5511999990000', 'Empresa Teste', 'Gerente', 'Campinas', 'ia-para-lideres', 'turma-aberta',
+          '{"botao": "lista-ia-para-lideres-turma-aberta"}', 'dev');
+\echo '--- pedidos: anon nao le, nao altera, nao apaga (esperado: permission denied x3)'
+select count(*) from public.pedidos;
+update public.pedidos set nome = 'Outro';
+delete from public.pedidos;
+\echo '--- pedidos: tipo, e-mail, WhatsApp e interesse invalidos (esperado: check x4)'
+insert into public.pedidos (id, tipo, nome, email, empresa, cargo, cidade, interesse)
+  values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee01', 'outro', 'Pessoa Teste', 'pessoa@empresa.com.br', 'E', 'C', 'Cidade', 'nao-sei');
+insert into public.pedidos (id, tipo, nome, email, empresa, cargo, cidade, interesse)
+  values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee02', 'lista', 'Pessoa Teste', 'sem-arroba', 'E', 'C', 'Cidade', 'nao-sei');
+insert into public.pedidos (id, tipo, nome, email, whatsapp, empresa, cargo, cidade, interesse)
+  values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee03', 'lista', 'Pessoa Teste', 'pessoa@empresa.com.br', '123', 'E', 'C', 'Cidade', 'nao-sei');
+insert into public.pedidos (id, tipo, nome, email, empresa, cargo, cidade, interesse)
+  values ('eeeeeeee-eeee-4eee-8eee-eeeeeeeeee04', 'lista', 'Pessoa Teste', 'pessoa@empresa.com.br', 'E', 'C', 'Cidade', 'Texto livre <b>');
+reset role;
+set role authenticated;
+set request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
+select 'sem admin ve pedidos' as quem, count(*)::text as n from public.pedidos;
+set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
+select 'admin ve pedidos' as quem, count(*)::text as n, bool_and(criado_em > now() - interval '1 minute') as data_do_servidor
+  from public.pedidos;
+\echo '--- pedidos: admin nao altera (esperado: permission denied)'
+update public.pedidos set nome = 'Outro';
+reset role;
+

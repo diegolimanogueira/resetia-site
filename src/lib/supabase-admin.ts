@@ -243,6 +243,29 @@ async function lerLista<T>(s: Sessao, caminho: string): Promise<T[] | "sessao" |
   }
 }
 
+/** Um pedido do formulário de contato (vaga, lista de espera ou proposta), como está na tabela `pedidos`. */
+export interface PedidoLinha {
+  id: string;
+  criado_em: string;
+  tipo: "vaga" | "lista" | "empresa";
+  nome: string;
+  email: string;
+  whatsapp: string | null;
+  empresa: string;
+  cargo: string;
+  cidade: string;
+  interesse: string;
+  formato: string | null;
+  ambiente: string;
+}
+
+/** Pedidos do formulário de contato, dos mais recentes para os mais antigos. */
+export const listarPedidos = (s: Sessao) =>
+  lerLista<PedidoLinha>(
+    s,
+    "pedidos?select=id,criado_em,tipo,nome,email,whatsapp,empresa,cargo,cidade,interesse,formato,ambiente&order=criado_em.desc&limit=500",
+  );
+
 export const listarAtividades = (s: Sessao, leadId: string) =>
   lerLista<Atividade>(
     s,

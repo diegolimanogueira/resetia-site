@@ -15,7 +15,7 @@ import { waDiagnostico } from "@/lib/whatsapp";
 export function Scan() {
   const s = home.scan;
   return (
-    <Section id="ai-score">
+    <Section id="ai-score" espaco="comecoCurto">
       <div className="container-site border-verde/40 grid items-center gap-8 border bg-[radial-gradient(circle_at_100%_0%,rgba(0,230,118,0.14)_0%,rgba(0,230,118,0)_55%)] p-[26px] md:grid-cols-[minmax(0,1fr)_auto] md:gap-[70px] md:p-[56px]">
         <div>
           <Eyebrow className="flex items-center gap-2.5">

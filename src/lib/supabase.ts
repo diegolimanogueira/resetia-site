@@ -17,7 +17,7 @@ export const supabase = {
 /** Separa produção de staging e testes locais no admin. */
 export const ambiente = STAGING ? "staging" : process.env.NODE_ENV === "production" ? "producao" : "dev";
 
-export type Tabela = "avaliacoes" | "leads";
+export type Tabela = "avaliacoes" | "leads" | "pedidos";
 type Pendente =
   | { tipo?: "inserir"; tabela: Tabela; linha: Record<string, unknown> }
   | { tipo: "rpc"; funcao: string; args: Record<string, unknown> }

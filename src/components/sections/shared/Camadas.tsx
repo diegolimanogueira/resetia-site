@@ -6,16 +6,18 @@ import { home } from "@/content/home";
 
 /**
  * Uma oferta, três camadas: a ilustração mostra os três andares (liderança, time e agentes) e a lista ao lado
- * explica cada um, com o programa que o atende. Em carvão nos dois temas, por causa da ilustração.
+ * explica cada um, com o programa que o atende. Em carvão nos dois temas, por causa da ilustração. No desktop a
+ * ilustração acompanha a rolagem da lista (overflow-clip no lugar de hidden, para o sticky funcionar).
  */
 export function Camadas({ comLink = true }: { comLink?: boolean }) {
   const c = home.camadas;
   return (
-    <Section tom="noite" id="camadas" className="overflow-hidden">
+    <Section tom="noite" id="camadas" espaco="fimCurto" className="overflow-clip">
       <div className="container-site">
         <CabecalhoSecao kicker={c.kicker} titulo={c.titulo} lead={c.lead} />
-        <div className="grid items-center gap-8 md:grid-cols-[minmax(0,.8fr)_minmax(0,1.2fr)] md:gap-[70px]">
-          <div className="mx-auto w-full max-w-[340px] md:max-w-none">
+        <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:gap-[70px]">
+          {/* A ilustração tem os três andares: fica presa abaixo do cabeçalho enquanto a pessoa lê os três itens. */}
+          <div className="mx-auto w-full max-w-[340px] md:sticky md:top-[96px] md:max-w-none">
             <Cena id={c.cena} fundir />
           </div>
           <div>

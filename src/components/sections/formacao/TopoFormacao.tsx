@@ -1,11 +1,11 @@
 import { Botao } from "@/components/ui/botao";
+import { PedidoDeVaga } from "@/components/sections/shared/LinkPedido";
 import { Linhas } from "@/components/ui/linhas";
 import { LinkSeta } from "@/components/ui/link-seta";
 import { Section } from "@/components/ui/section";
 import { type ItemAgenda, agenda } from "@/content/agenda";
-import { type Formacao, formacoes, mensagemFormacao, prateleiras } from "@/content/formacoes";
-import { slugCta } from "@/lib/pedidos";
-import { waUrl } from "@/lib/whatsapp";
+import { type Formacao, formacoes, prateleiras } from "@/content/formacoes";
+import { linkPedido, slugCta } from "@/lib/pedidos";
 
 type Turma = Extract<ItemAgenda, { formacao: string }>;
 
@@ -33,15 +33,13 @@ function ProximasTurmas({ f, turmas }: { f: Formacao; turmas: Turma[] }) {
                 {i.tipo} <span aria-hidden="true">·</span> {i.local}
               </p>
             </div>
-            <a
-              href={waUrl(mensagemFormacao(f, i.formato))}
-              target="_blank"
-              rel="noopener"
-              data-cta={`lista-${f.slug}-${i.formato}-${slugCta(i.mes)}-topo`}
-              className="text-verde hover:text-fg text-[14px] font-bold whitespace-nowrap"
+            <PedidoDeVaga
+              formacao={f.slug}
+              formato={i.formato}
+              de={`lista-${f.slug}-${i.formato}-${slugCta(i.mes)}-topo`}
             >
-              {formacoes.detalhe.vaga} <span aria-hidden="true">↗</span>
-            </a>
+              {formacoes.detalhe.vaga}
+            </PedidoDeVaga>
           </li>
         ))}
       </ol>
@@ -87,12 +85,12 @@ export function TopoFormacao({ f }: { f: Formacao }) {
           </h1>
           <p className="text-fg-2 mt-7 max-w-[620px] text-[clamp(18px,1.7vw,21px)] leading-[1.55]">{p.lead}</p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Botao href={waUrl(mensagemFormacao(f))} origem={`lista-${f.slug}`}>
+            <Botao href={linkPedido("lista", { formacao: f.slug, de: `lista-${f.slug}` })} origem={`lista-${f.slug}`}>
               {c.botao}
             </Botao>
             {empresa ? (
               <Botao
-                href={waUrl(mensagemFormacao(f, "in-company"))}
+                href={linkPedido("empresa", { formacao: f.slug, de: `lista-${f.slug}-in-company-topo` })}
                 origem={`lista-${f.slug}-in-company-topo`}
                 variante="secundario"
               >

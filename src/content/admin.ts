@@ -207,8 +207,27 @@ export const admin = {
     abrirEmail: "Abrir no meu e-mail",
     erro: "Não foi possível enviar. Tente de novo.",
   },
-  /** As duas áreas do admin: os leads do AI Score e os materiais (iscas dos posts). */
-  areas: { rotulo: "Áreas do admin", leads: "Leads", materiais: "Materiais" },
+  /** As três áreas do admin: os leads do AI Score, os pedidos do formulário de contato e os materiais dos posts. */
+  areas: { rotulo: "Áreas do admin", leads: "Leads", pedidos: "Pedidos", materiais: "Materiais" },
+  /** Pedidos do formulário de /contato/: vaga em turma, lista de espera e proposta para a empresa. Só leitura. */
+  pedidos: {
+    kicker: "Admin · Pedidos",
+    titulo: "Pedidos",
+    vazio: "Nenhum pedido ainda. Eles chegam pelo formulário de vaga, lista de espera e proposta.",
+    erroCarga: "Não foi possível carregar os pedidos. Tente atualizar.",
+    colunas: {
+      data: "Data",
+      pedido: "Pedido",
+      pessoa: "Pessoa",
+      empresa: "Empresa",
+      contato: "Contato",
+    },
+    tipos: { vaga: "Vaga", lista: "Lista de espera", empresa: "Proposta" },
+    naoSei: "Ainda não sei",
+    teste: "teste",
+    /** Rótulo acessível do link de WhatsApp de cada linha. */
+    whatsapp: (nome: string) => `Abrir o WhatsApp de ${nome}`,
+  },
   /** Materiais para baixar: um PDF por palavra-chave, com o link que vai para o post ou para o ManyChat. */
   materiais: {
     kicker: "Admin · Materiais",

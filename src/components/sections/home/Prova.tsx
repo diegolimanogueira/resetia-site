@@ -1,5 +1,6 @@
 import { Imagem } from "@/components/ui/imagem";
 import { clientes } from "@/content/clientes";
+import { home } from "@/content/home";
 
 /** Logos no tamanho de referência: a faixa é a prova de que a Reset não é novata (pedido do Diego em 24/12). */
 const ESCALA = 1;
@@ -49,6 +50,9 @@ export function Prova() {
           </div>
         </div>
       </div>
+      <p className="container-site text-fg-2 mt-8 max-w-[70ch] text-center text-[16px] leading-[1.6] md:mt-10 md:text-[18px]">
+        {home.prova.frase}
+      </p>
     </section>
   );
 }

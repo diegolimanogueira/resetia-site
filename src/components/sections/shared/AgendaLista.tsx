@@ -1,7 +1,8 @@
+import { DetalhesTurma } from "@/components/sections/shared/DetalhesTurma";
+import { LinkPedido } from "@/components/sections/shared/LinkPedido";
 import { type ItemAgenda, agenda } from "@/content/agenda";
-import { formacaoPorSlug, mensagemFormacao } from "@/content/formacoes";
 import { mensagemMentoria, mentoriaPorId } from "@/content/mentorias";
-import { slugCta } from "@/lib/pedidos";
+import { linkPedido, slugCta } from "@/lib/pedidos";
 import { waUrl } from "@/lib/whatsapp";
 
 /** O pedido de cada linha: lista de espera daquela turma ou conversa sobre aquela mentoria. */
@@ -14,9 +15,10 @@ function pedido(item: ItemAgenda) {
       label: agenda.rotulos.ctaMentoria,
     };
   }
+  const origem = `lista-${item.formacao}-${item.formato}-${mes}`;
   return {
-    href: waUrl(mensagemFormacao(formacaoPorSlug(item.formacao)!, item.formato)),
-    origem: `lista-${item.formacao}-${item.formato}-${mes}`,
+    href: linkPedido("lista", { formacao: item.formacao, formato: item.formato, de: origem }),
+    origem,
     label: agenda.rotulos.cta,
   };
 }
@@ -44,17 +46,12 @@ export function AgendaLista({ itens }: { itens: ItemAgenda[] }) {
                 {item.tipo} <span aria-hidden="true">·</span> <span className="md:hidden">{item.local}</span>
                 <span className="hidden md:inline">{item.status === "confirmada" ? r.confirmada : r.previsao}</span>
               </p>
+              <DetalhesTurma item={item} className="mt-2" />
             </div>
             <p className="text-fg hidden text-[15px] md:block">{item.local}</p>
-            <a
-              href={p.href}
-              target="_blank"
-              rel="noopener"
-              data-cta={p.origem}
-              className="text-verde hover:text-fg inline-flex items-center gap-1.5 text-[14px] font-bold whitespace-nowrap"
-            >
-              {p.label} <span aria-hidden="true">↗</span>
-            </a>
+            <LinkPedido href={p.href} origem={p.origem}>
+              {p.label}
+            </LinkPedido>
           </li>
         );
       })}

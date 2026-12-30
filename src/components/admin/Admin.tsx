@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { DetalheLead } from "@/components/admin/DetalheLead";
 import { Kanban } from "@/components/admin/Kanban";
+import { Pedidos } from "@/components/admin/Pedidos";
 import { Materiais } from "@/components/admin/Materiais";
 import { BotaoAcao } from "@/components/ui/botao";
 import { Campo, classesEntrada } from "@/components/ui/campo";
@@ -37,13 +38,15 @@ import {
 } from "@/lib/supabase-admin";
 import { cn } from "@/lib/utils";
 
+type Nomes = Record<string, string>;
+
 const caixa = "gutter text-fg pt-[40px] pb-[90px] md:pt-[60px]";
 
 /**
- * /admin: login e as duas áreas, o mini CRM dos leads e os materiais para baixar.
+ * /admin: login e as três áreas: o mini CRM dos leads, os pedidos do formulário de contato e os materiais.
  * Sem Supabase configurado, avisa que é modo demonstração.
  */
-export function Admin({ nomesSolucoes }: { nomesSolucoes: Record<string, string> }) {
+export function Admin({ nomesSolucoes, nomesPedidos }: { nomesSolucoes: Nomes; nomesPedidos: Nomes }) {
   const texto = useSyncExternalStore(sessao.assinar, sessao.ler, () => null);
   const s = useMemo(() => lerSessao(texto), [texto]);
 
@@ -56,13 +59,13 @@ export function Admin({ nomesSolucoes }: { nomesSolucoes: Record<string, string>
         </div>
       </section>
     );
-  return s ? <Logado email={s.email} nomesSolucoes={nomesSolucoes} /> : <Login />;
+  return s ? <Logado email={s.email} nomesSolucoes={nomesSolucoes} nomesPedidos={nomesPedidos} /> : <Login />;
 }
 
-const AREAS = ["leads", "materiais"] as const;
+const AREAS = ["leads", "pedidos", "materiais"] as const;
 
-/** Depois do login: a troca de área em cima e, embaixo, os leads (padrão) ou os materiais. */
-function Logado({ email, nomesSolucoes }: { email: string; nomesSolucoes: Record<string, string> }) {
+/** Depois do login: a troca de área em cima e, embaixo, os leads (padrão), os pedidos ou os materiais. */
+function Logado({ email, nomesSolucoes, nomesPedidos }: { email: string; nomesSolucoes: Nomes; nomesPedidos: Nomes }) {
   const [area, setArea] = useState<(typeof AREAS)[number]>("leads");
   return (
     <>
@@ -86,7 +89,13 @@ function Logado({ email, nomesSolucoes }: { email: string; nomesSolucoes: Record
           </div>
         </div>
       </nav>
-      {area === "leads" ? <Painel email={email} nomesSolucoes={nomesSolucoes} /> : <Materiais email={email} />}
+      {area === "leads" ? (
+        <Painel email={email} nomesSolucoes={nomesSolucoes} />
+      ) : area === "pedidos" ? (
+        <Pedidos email={email} nomes={nomesPedidos} />
+      ) : (
+        <Materiais email={email} />
+      )}
     </>
   );
 }

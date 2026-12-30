@@ -1,4 +1,5 @@
 import { agenda } from "@/content/agenda";
+import { contato } from "@/content/contato";
 import { formacaoPorSlug, formacoes } from "@/content/formacoes";
 import { mentorias } from "@/content/mentorias";
 import { simulador } from "@/content/simulador";
@@ -11,8 +12,8 @@ const champions = solucaoPorSlug("ai-champions")!;
 const lideres = formacaoPorSlug("ia-para-lideres")!;
 
 /**
- * Páginas públicas. `semIndice` marca a que saiu do menu e do sitemap no site de 2027 (noindex): segue no ar
- * e nos testes de acessibilidade, visual e CTAs.
+ * Páginas públicas. `semIndice` marca as que ficam fora do menu e do sitemap (noindex): a que saiu no site de
+ * 2027 e o formulário de contato. Seguem no ar e nos testes de acessibilidade, visual e CTAs.
  */
 export const rotas: readonly { nome: string; caminho: string; titulo: string; semIndice?: true }[] = [
   { nome: "home", caminho: "/", titulo: seo.home.title },
@@ -28,6 +29,7 @@ export const rotas: readonly { nome: string; caminho: string; titulo: string; se
   { nome: "sobre", caminho: "/sobre/", titulo: seo.sobre.title },
   { nome: "ai-score", caminho: "/ai-score/", titulo: seo.aiScore.title },
   { nome: "diagnostico-gratuito", caminho: "/diagnostico-gratuito/", titulo: seo.diagnostico.title },
+  { nome: "contato", caminho: "/contato/", titulo: contato.seo.title, semIndice: true },
   { nome: "privacidade", caminho: "/privacidade/", titulo: seo.privacidade.title },
 ];
 

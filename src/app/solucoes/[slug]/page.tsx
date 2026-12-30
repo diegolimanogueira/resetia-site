@@ -15,7 +15,7 @@ import { LinkSeta } from "@/components/ui/link-seta";
 import { Section } from "@/components/ui/section";
 import { categoriasAgentes, consolidacao } from "@/content/agentes";
 import { site } from "@/content/site";
-import { seoSolucao, solucaoPorSlug, solucoes } from "@/content/solucoes";
+import { seoSolucao, solucaoPorSlug, solucoes, subtituloSolucao } from "@/content/solucoes";
 import { ferramentas } from "@/content/tecnologias";
 import type { Solucao } from "@/content/types";
 import { waUrl } from "@/lib/whatsapp";
@@ -157,7 +157,7 @@ export default async function SolucaoPagina({ params }: PageProps<"/solucoes/[sl
             {d.voltar.label}
           </LinkSeta>
         }
-        kicker={s.nome}
+        kicker={subtituloSolucao(s) ? `${s.nome} · ${subtituloSolucao(s)}` : s.nome}
         icone={s.icone}
         titulo={<Linhas itens={s.headline} />}
         tituloMenor

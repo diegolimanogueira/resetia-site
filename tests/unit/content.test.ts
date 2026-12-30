@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { agentes, areas, categoriasAgentes, consolidacao } from "@/content/agentes";
 import { aiScore } from "@/content/ai-score";
-import { agenda } from "@/content/agenda";
+import { agenda, detalhesDaTurma } from "@/content/agenda";
 import { clientes } from "@/content/clientes";
 import * as questionario from "@/content/ai-score-questionario";
 import { diagnostico } from "@/content/diagnostico";
@@ -11,13 +11,14 @@ import {
   formacoes,
   formacoesComPagina,
   formatos,
-  mensagemFormacao,
   perguntasDaFormacao,
   produto,
 } from "@/content/formacoes";
+import { mensagemFormacao } from "@/content/formacoes-mensagens";
 import { depoimentos } from "@/content/depoimentos";
 import { home } from "@/content/home";
 import { mensagemMentoria, mentoriaPorId, mentorias } from "@/content/mentorias";
+import { pendencias, preenchido } from "@/content/pendencias";
 import { privacidade } from "@/content/privacidade";
 import { areas as areasPrompt, criador, formatos as formatosPrompt, regras, tons } from "@/content/prompt";
 import { achados, blocos, cenarios, simulador } from "@/content/simulador";
@@ -127,7 +128,10 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     expect(site.ctaAiScore).toBe("Descobrir meu AI Score");
     expect(site.ctaDiagnostico).toBe("Falar com um especialista");
     expect(site.mensagens.diagnostico).toMatch(/Análise Estratégica RESET/);
-    expect(home.hero.ctaPrimario.href).toBe("/formacoes/");
+    // O AI Score é o botão principal do topo, com a nota logo abaixo; as formações são o segundo caminho.
+    expect(home.hero.ctaPrimario).toEqual({ label: site.ctaAiScore, href: "/ai-score/" });
+    expect(home.hero.notaCta).toBe("Gratuito · 5 minutos · Resultado imediato");
+    expect(home.hero.ctaSecundario).toEqual({ label: "Ver as formações de 2027", href: "/formacoes/" });
     expect(home.scan.kicker).toBe("RESET AI Score");
     expect(ctaPadrao.botao).toBe(site.ctaAiScore);
     expect(diagnostico.hero.kicker).toBe("Análise Estratégica RESET");
@@ -186,9 +190,9 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     for (const t of titulos) expect((t.match(/\*/g) ?? []).length % 2, t).toBe(0);
   });
 
-  it("Sobre apresenta Diego (CEO e CAIO) e Élida com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
+  it("Sobre apresenta Diego (founder) e Élida com foto, cargo, descrição e LinkedIn; rodapé sem CNPJ", () => {
     expect(sobre.fundadores.pessoas.map((p) => [p.nome, p.cargo])).toEqual([
-      ["Diego Nogueira", "Founder, CEO & CAIO"],
+      ["Diego Nogueira", "Founder"],
       ["Élida Almeida", "Co-founder"],
     ]);
     for (const p of sobre.fundadores.pessoas) {
@@ -200,6 +204,15 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
       "/brand/elida",
     ]);
     expect(footer.legal).not.toMatch(/CNPJ/);
+    // Rodapé: Instagram e e-mail entram; o CNPJ fica oculto até o Diego informar o número.
+    expect(footer.contato.redes[0]).toEqual({
+      label: "Instagram @odiegonog",
+      href: "https://www.instagram.com/odiegonog/",
+    });
+    expect(site.email).toBe("contato@resetia.com.br");
+    expect(preenchido(pendencias.rodape.cnpj)).toBe(false);
+    expect(preenchido("12.345.678/0001-00")).toBe(true);
+    expect(preenchido("Campinas", "")).toBe(false);
   });
 
   it("títulos e descrições cabem nos limites de SEO, inclusive nas cinco soluções", () => {
@@ -222,11 +235,20 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
   });
 
   it("não há pendências [FALTA] visíveis; FAQ e política de privacidade completas", () => {
+    // O que falta fica só em pendencias.ts, e cada bloco que depende disso some enquanto faltar.
+    for (const item of agenda.itens)
+      for (const d of detalhesDaTurma(item)) expect(d.valor, `${item.mes} ${item.nome}`).not.toContain(FALTA);
+    const fevereiro = agenda.itens.find((i) => i.detalhes)!;
+    expect([fevereiro.mes, fevereiro.nome]).toEqual(["Fevereiro", "Agentes de IA na Prática"]);
+    expect(detalhesDaTurma(fevereiro)).toEqual([]);
+    expect(
+      detalhesDaTurma({ ...fevereiro, detalhes: { data: "20 de fevereiro", local: FALTA, investimento: "" } }),
+    ).toEqual([{ campo: "data", rotulo: "Data", valor: "20 de fevereiro" }]);
     const tudo = JSON.stringify({
       home,
       formacoes,
       mentorias,
-      agenda,
+      agenda: { ...agenda, itens: agenda.itens.map((i) => ({ ...i, detalhes: undefined })) },
       solucoes,
       agentes,
       ferramentas,
@@ -493,7 +515,11 @@ describe("conteúdo do site (reestruturação RESET 360)", () => {
     const bio = sobre.fundadores.pessoas[0]!.descricao;
     expect(bio).toMatch(/Como consultor/);
     expect(bio).not.toMatch(/\b250\b|100 líderes|arquiteto/i);
-    for (const empresa of home.prova.empresas) expect(bio).not.toContain(empresa);
+    // A trajetória anterior é texto do Diego (29/12) e pode citar onde ele trabalhou. Os projetos de consultoria
+    // continuam sem dizer para qual cliente foram.
+    expect(bio).toMatch(/trajetória em Fortes Tecnologia, Nestlé e RD Station/);
+    const comoConsultor = bio.slice(bio.indexOf("Como consultor"));
+    for (const empresa of home.prova.empresas) expect(comoConsultor).not.toContain(empresa);
     expect(home.quemConduz.numeros.map((n) => n.valor)).toEqual(["5", "28", "+15"]);
     expect(home.prova.empresas).toHaveLength(5);
     // O que a Reset constrói: seis soluções, cada uma com a sua tela, sem nunca dizer para qual empresa foi.

@@ -409,24 +409,6 @@ const lista: Formacao[] = [
   },
 ];
 
-/** Mensagem de WhatsApp de cada pedido: lista de espera, aula aberta ou proposta para a empresa. */
-export function mensagemFormacao(f: Pick<Formacao, "nome">, formato?: FormatoId) {
-  switch (formato) {
-    case "in-company":
-      return `Olá! Quero levar a formação ${f.nome} para a minha empresa.`;
-    case "turma-aberta":
-      return `Olá! Quero entrar na lista de espera da turma aberta de ${f.nome}, na região de Campinas.`;
-    case "oficina":
-      return `Olá! Quero entrar na lista de espera da oficina de sábado de ${f.nome}.`;
-    case "aula-aberta":
-      return `Olá! Quero participar da aula aberta de ${f.nome}.`;
-    case "online":
-      return `Olá! Quero saber da próxima oficina online de ${f.nome}.`;
-    default:
-      return `Olá! Quero entrar na lista de espera de ${f.nome}.`;
-  }
-}
-
 const perguntas: Pergunta[] = [
   {
     pergunta: "Preciso saber programar?",
@@ -554,11 +536,8 @@ export const formacoes = {
     apoio:
       "Diga qual formação e qual cidade interessam. Quem está na lista recebe data, local e condições antes de todo mundo.",
     botao: "Quero entrar na lista de espera",
-    /** Lista de espera geral: a pessoa completa com a formação e a cidade. */
-    mensagem:
-      "Olá! Quero entrar na lista de espera das formações de 2027 da Reset IA. Formação e cidade que me interessam:",
+    /** Os dois botões abrem o formulário de /contato/ (textos e mensagens em contato.ts). */
     secundario: "Quero levar para a minha empresa",
-    mensagemEmpresa: "Olá! Quero levar uma formação da Reset IA para a minha empresa.",
   },
   seo: {
     title: "Formações 2027: IA para Líderes e Champions de IA | Reset IA",

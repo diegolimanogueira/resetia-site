@@ -6,7 +6,7 @@ import type { AreaId, CenaId, Link } from "./types";
  * e deixa a IA rodando, com resultado medido. Bandeira do ano: liderar pessoas e agentes de IA.
  * Títulos em linhas; *trecho* = destaque verde.
  *
- * Home enxuta (pedido do Diego em 24/12: "nada de site gigante"): nove blocos, contando a dobra pequena das entregas. Mentorias, agenda, formatos e
+ * Home enxuta (pedido do Diego em 24/12: "nada de site gigante"): dez blocos, contando a dobra pequena das entregas e os depoimentos (29/12). Mentorias, agenda, formatos e
  * perguntas ficam nas páginas próprias; a palestra em Para empresas e o produto digital em Formações.
  *
  * A Reset não é só formação: também desenvolve agentes para Marketing, Vendas e Customer Success. Isso aparece
@@ -17,8 +17,13 @@ export const home = {
     eyebrow: site.assinatura,
     titulo: ["Lidere *pessoas*", "*e agentes de IA.*"],
     lead: "A Reset IA ensina líderes e equipes a trabalhar com IA e desenvolve agentes de IA para Marketing, Vendas e Customer Success. Especialista em Claude para negócios.",
-    ctaPrimario: { label: "Quero ver as formações de 2027", href: "/formacoes/" } satisfies Link,
-    ctaSecundario: "Falar com a Reset",
+    /** A Reset é especialista em Claude, mas o método vale para a ferramenta que a empresa já usa. */
+    apoio:
+      "Trabalhamos principalmente com o Claude, e o método se aplica à ferramenta que a sua empresa já usa, como ChatGPT ou Gemini.",
+    /** O AI Score é a porta de entrada (pedido do Diego em 29/12): botão principal, com a nota logo abaixo. */
+    ctaPrimario: { label: site.ctaAiScore, href: "/ai-score/" } satisfies Link,
+    notaCta: "Gratuito · 5 minutos · Resultado imediato",
+    ctaSecundario: { label: "Ver as formações de 2027", href: "/formacoes/" } satisfies Link,
     /** O que a empresa encontra aqui, em três palavras. */
     pilulas: ["Formação de líderes", "Equipes que constroem com IA", "Agentes de IA funcionando"],
   },
@@ -27,6 +32,9 @@ export const home = {
     antes: "Equipes treinadas em empresas como",
     empresas: ["IEL", "Fortes Tecnologia", "FortesPay", "Somapay", "Longevidade Saudável"],
     depois: "entre outras.",
+    /** O que a Reset é, em uma frase, logo abaixo dos clientes. Vem da resposta do FAQ de Para empresas. */
+    frase:
+      "A Reset treina pessoas, redesenha processos e desenvolve agentes de IA, com regras de uso e acompanhamento de resultados, tudo em um mesmo trabalho.",
   },
   /** Uma oferta, três camadas: liderança, time e operação. A empresa pode entrar por qualquer uma. */
   camadas: {
@@ -56,7 +64,7 @@ export const home = {
         frase: "A IA continua funcionando depois do curso.",
         texto:
           "A Reset mantém os agentes de IA funcionando, participa da reunião mensal do comitê de IA e atualiza tudo a cada trimestre, com o resultado medido.",
-        programa: "Agentes e Performance",
+        programa: "Fábrica de agentes de IA e Resultados medidos",
       },
     ] satisfies Array<{ num: string; nome: string; frase: string; texto: string; programa: string }>,
     rotuloPrograma: "Programa:",
@@ -68,7 +76,7 @@ export const home = {
    * pelo Diego em 18/11); cada item abre o catálogo já filtrado.
    */
   agentes: {
-    kicker: "Também desenvolvemos",
+    kicker: "A Reset desenvolve",
     titulo: "Agentes de IA para Marketing, Vendas e Customer Success.",
     itens: [
       {

@@ -20,12 +20,13 @@ export const site = {
       "Olá! Conheci a Reset pelo site e gostaria de conversar com um especialista sobre a Análise Estratégica RESET para a minha empresa.",
   },
   email: "contato@resetia.com.br",
+  instagram: "https://www.instagram.com/odiegonog/",
   // [FALTA] confirmar os dois perfis do LinkedIn (vieram do estudo de conteúdo RESET 360).
   fundadores: {
     elida: { nome: "Élida Almeida", cargo: "Co-founder", linkedin: "https://www.linkedin.com/in/elidaalmeida/" },
     diego: {
       nome: "Diego Nogueira",
-      cargo: "Founder, CEO & CAIO",
+      cargo: "Founder",
       linkedin: "https://www.linkedin.com/in/diegonogueira1/",
     },
   },
@@ -42,6 +43,8 @@ export const site = {
   ano: 2026,
   /** Item destacado do menu: leva ao RESET AI Score. */
   ctaMenu: "Descubra seu AI Score",
+  /** O mesmo botão em tela estreita, onde o rótulo inteiro não cabe ao lado da logo e do menu. */
+  ctaMenuCurto: "AI Score",
   /** Botões que abrem o WhatsApp com a mensagem da Análise Estratégica (caminho secundário). */
   ctaDiagnostico: "Falar com um especialista",
   /** Botões que levam ao RESET AI Score (/ai-score), a porta de entrada do site. */
@@ -92,10 +95,13 @@ export const footer = {
     titulo: "Fale com a Reset",
     whatsapp: "WhatsApp",
     redes: [
+      { label: "Instagram @odiegonog", href: site.instagram },
       { label: "Élida no LinkedIn", href: site.fundadores.elida.linkedin },
       { label: "Diego no LinkedIn", href: site.fundadores.diego.linkedin },
     ] satisfies Link[],
   },
+  /** Rótulo do CNPJ na linha legal. O número fica em pendencias.ts e só aparece quando for informado. */
+  cnpj: "CNPJ",
   legal: `© ${site.ano} Reset IA. ${site.cidades}.`,
   aviso: "Conteúdo institucional. Resultados dependem do contexto e da implantação.",
   privacidade: { label: "Política de privacidade", href: "/privacidade" } satisfies Link,
@@ -125,7 +131,7 @@ export const seo = {
   sobre: {
     title: "Sobre a Reset: Diego Nogueira e Élida Almeida | Reset IA",
     description:
-      "Quem está por trás da Reset IA: Diego Nogueira, founder, CEO e CAIO, e Élida Almeida, co-founder, à frente das formações de líderes e Champions.",
+      "Quem está por trás da Reset IA: Diego Nogueira, founder, e Élida Almeida, co-founder, à frente das formações de líderes e Champions.",
   },
   diagnostico: {
     title: "Análise Estratégica RESET: IA com especialistas | Reset IA",

@@ -14,7 +14,7 @@ import { Perguntas } from "@/components/sections/shared/Perguntas";
 import { CabecalhoSecao } from "@/components/ui/cabecalho-secao";
 import { Section } from "@/components/ui/section";
 import { formacaoPorSlug, formacoes, formacoesComPagina, perguntasDaFormacao } from "@/content/formacoes";
-import { waEmpresa, waListaEspera } from "@/lib/pedidos";
+import { linkPedido } from "@/lib/pedidos";
 
 // Export estático: só as formações com página própria existem; qualquer outro slug é 404.
 export const dynamicParams = false;
@@ -71,8 +71,16 @@ export default async function PaginaFormacao({ params }: PageProps<"/formacoes/[
         cta={c}
         origem={`formacao-${f.slug}`}
         tom="marinho-2"
-        primario={{ label: c.botao, href: waListaEspera(), origem: "espera-final" }}
-        secundario={{ label: c.secundario, href: waEmpresa(), origem: "empresa-final" }}
+        primario={{
+          label: c.botao,
+          href: linkPedido("lista", { formacao: f.slug, de: "espera-final" }),
+          origem: "espera-final",
+        }}
+        secundario={{
+          label: c.secundario,
+          href: linkPedido("empresa", { formacao: f.slug, de: "empresa-final" }),
+          origem: "empresa-final",
+        }}
       />
     </main>
   );
