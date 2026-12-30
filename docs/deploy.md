@@ -66,7 +66,7 @@ Estado:
 - **Função `ai-score`:** publicada no projeto em 30/12 pelo MCP do Supabase, com a verificação de JWT desligada. Os segredos (tabela mais abaixo) precisam ser cadastrados de novo neste projeto; sem eles ela roda em modo reserva.
 - **Admin:** o login do `/admin/` é um usuário do Auth do projeto `spotlite` que esteja em `public.site_admins`. Para dar acesso a uma conta que já existe: `insert into public.site_admins (user_id) select id from auth.users where email = 'E-MAIL';`
 - **Chaves no site:** `.env.production` (versionado) traz a URL e a chave `sb_publishable_…`. O `next build` lê esse arquivo na DigitalOcean, sem configurar o painel. O CI sobrescreve com um Supabase fictício e o staging com valores vazios (modo demonstração). Não declarar essas variáveis no painel da DO: um valor vazio lá venceria o arquivo.
-- **Keep-alive:** as variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` estão em GitHub → Settings → Variables; o `keepalive.yml` chama `public.site_ping()` a cada dois dias. O Spotlite já mantém o projeto acordado; a chamada fica como conferência de que o site alcança o banco.
+- **Keep-alive:** o `keepalive.yml` chama `public.site_ping()` a cada dois dias, lendo a URL e a chave do `.env.production` (não há variável para manter no painel do GitHub). O Spotlite já mantém o projeto acordado; a chamada fica como conferência de que o site alcança o banco.
 
 **Cadastrar um admin que ainda não tem conta.** O usuário pode nascer pelo painel (Authentication → Users → Add user) ou pelo SQL Editor (troque e-mail e senha):
 
